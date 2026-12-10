@@ -63,3 +63,37 @@ export const LINK_STATUS = {
     rejected: { label: 'Rejected', tone: 'danger' },
     revoked: { label: 'Revoked', tone: 'neutral' },
 };
+
+// Customer details a seller may see: name, district, state and state code — never the
+// phone number or street address (the server does not send them either).
+const STATE_CODES = {
+    'andaman and nicobar islands': 'AN', 'andhra pradesh': 'AP', 'arunachal pradesh': 'AR', assam: 'AS', bihar: 'BR', chandigarh: 'CH',
+    chhattisgarh: 'CG', 'dadra and nagar haveli and daman and diu': 'DN', 'dadra and nagar haveli': 'DN', 'daman and diu': 'DD', delhi: 'DL',
+    'nct of delhi': 'DL', goa: 'GA', gujarat: 'GJ', haryana: 'HR', 'himachal pradesh': 'HP', 'jammu and kashmir': 'JK', jharkhand: 'JH',
+    karnataka: 'KA', kerala: 'KL', ladakh: 'LA', lakshadweep: 'LD', 'madhya pradesh': 'MP', maharashtra: 'MH', manipur: 'MN', meghalaya: 'ML',
+    mizoram: 'MZ', nagaland: 'NL', odisha: 'OD', orissa: 'OD', puducherry: 'PY', pondicherry: 'PY', punjab: 'PB', rajasthan: 'RJ', sikkim: 'SK',
+    'tamil nadu': 'TN', telangana: 'TS', tripura: 'TR', 'uttar pradesh': 'UP', uttarakhand: 'UK', 'west bengal': 'WB',
+};
+
+export const stateCode = (place) => {
+    if (!place) return '';
+    if (place.state_code) return place.state_code;
+    return STATE_CODES[String(place.state || '').toLowerCase().replace(/&/g, 'and').replace(/\s+/g, ' ').trim()] || '';
+};
+
+/** 'Ernakulam, KL' (district + state code; the state name when it has no code). */
+export const customerPlace = (place) => {
+    if (!place) return '';
+    return [place.district, stateCode(place) || place.state].filter(Boolean).join(', ');
+};
+
+/** The only customer fields shown anywhere in the dashboard. */
+export const customerInfo = (address, fallbackName) => {
+    const a = address || {};
+    return {
+        name: a.fullName || a.full_name || a.name || fallbackName || '—',
+        district: a.district || '—',
+        state: a.state || '—',
+        'state code': stateCode(a) || '—',
+    };
+};

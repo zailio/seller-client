@@ -8,6 +8,7 @@ import config from '../../../../utils/config';
 import { MdArrowRight } from 'react-icons/md';
 import { FaEllipsisV, FaInfoCircle, FaBoxOpen, FaLink } from 'react-icons/fa';
 import { ImSpinner2 } from 'react-icons/im';
+import { customerPlace } from '../../ui/format';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 const COMBO_TINT_COUNT = 5; // number of tint classes defined in the CSS (.comboTint0..4)
@@ -273,7 +274,7 @@ const ConfirmOrders = ({
                                     <td className={styles.cell}>
                                         <div className={styles.stackedInfo}>
                                             <span className={styles.primaryLine}>{order.address.fullName}</span>
-                                            <span className={styles.secondaryLine}>{order.address.phone}</span>
+                                            <span className={styles.secondaryLine}>{customerPlace(order.address)}</span>
                                         </div>
                                         <button className={styles.linkBtn} onClick={() => setShowSomeThing({ type: 'customer', id: order.id })}>
                                             Details <MdArrowRight />

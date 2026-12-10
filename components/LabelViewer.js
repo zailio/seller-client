@@ -239,3 +239,42 @@ export default function LabelViewer({ blob, fileName, title, onClose, addNotific
     if (typeof document === 'undefined') return null;
     return createPortal(<div className={styles.printHost}>{content}</div>, document.body);
 }
+
+/**
+ * Inline (non-modal) preview of a PDF Blob — every page drawn with pdf.js at the
+ * width of its container. Used for the sample label on Warehouse → Labels.
+ */
+export function PdfPreview({ blob, className }) {
+    const [doc, setDoc] = useState(null);
+    const [error, setError] = useState(null);
+    useEffect(() => {
+        if (!blob) return undefined;
+        let cancelled = false;
+        let loaded = null;
+        setError(null);
+        setDoc(null);
+        (async () => {
+            try {
+                const pdfjs = await loadPdfjs();
+                loaded = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+                if (!cancelled) setDoc(loaded);
+            } catch (e) {
+                console.error('PdfPreview: pdf.js failed', e);
+                if (!cancelled) setError('Preview unavailable — use "Open" to view the PDF.');
+            }
+        })();
+        return () => {
+            cancelled = true;
+            if (loaded) loaded.destroy();
+        };
+    }, [blob]);
+    if (error) return <div className={className}>{error}</div>;
+    if (!doc) return <div className={className} />;
+    return (
+        <div className={className}>
+            {Array.from({ length: doc.numPages }, (_, i) => (
+                <PageCanvas key={i} doc={doc} pageNumber={i + 1} zoom={1} />
+            ))}
+        </div>
+    );
+}

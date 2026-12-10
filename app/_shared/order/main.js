@@ -6,6 +6,7 @@ import config from '../../../utils/config';
 import Wait from '../../../components/wait';
 
 import PopUp from './sub/popUp';
+import { customerInfo } from '../ui/format';
 import Reason from './sub/cancel';
 import Overall from './sub/overall';
 import Options from './sub/options';
@@ -133,9 +134,9 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
             const currentTab = currentList.find(a => a.id === showSomething.id);
             if (!currentTab) return;
             if (showSomething.type === 'customer') {
+                // name, district, state and state code only — never phone or address
                 current[showSomething.type][showSomething.id] = {
-                    name: { customer: currentTab.customer },
-                    address: currentTab.address
+                    'customer info': customerInfo(currentTab.address, currentTab.customer),
                 };
             } else if (showSomething.type === 'full-timeline') {
                 current[showSomething.type][showSomething.id] = {
@@ -165,8 +166,7 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
             } else if (showSomething.type === 'full-detiles') {
                 current[showSomething.type][showSomething.id] = {
                     productData: currentTab.product,
-                    name: { customer: currentTab.customer },
-                    address: currentTab.address,
+                    'customer info': customerInfo(currentTab.address, currentTab.customer),
                     'basic details': {
                         orderID: `#${currentTab.id}`,
                         date: new Date(currentTab.date).toLocaleDateString('en-US', config.time_option)

@@ -259,6 +259,23 @@
   color: #991b1b;
 }
 
+.statusPending {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.statusReview {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.approvalNote {
+  margin-top: 0.25rem;
+  max-width: 14rem;
+  font-size: 0.7rem;
+  color: #991b1b;
+}
+
 .actionButtons {
   display: flex;
   gap: 0.25rem;

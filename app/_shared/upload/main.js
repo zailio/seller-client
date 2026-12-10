@@ -17,6 +17,7 @@ import ExtrasAttachmentsTab from './extra';
 import ProductAttachmentTab from './productAttachment';
 import ReviewUploadTab from './reviewAndUpload';
 import TabNavigation from './tab';
+import WebViewTab, { EMPTY_WEBVIEW } from './webview';
 
 // utils/predefinedOptions.js
 const predefinedOptions = {
@@ -118,6 +119,7 @@ const getInitialForm = () => ({
     hs_code: '',
     battery_type: '',
     assembly_required: false,
+    webview: EMPTY_WEBVIEW, // seller page on the product page (Web View tab)
 });
 
 // Move the item at `from` to index `to`. Always returns a NEW array (never mutates).
@@ -589,6 +591,9 @@ export default function ProductUploadPage({
                     json.have_BA = Boolean(json.before_img && json.after_img);
                     json.allow_affiliation = Boolean(result.data.data.allow_affiliation);
                     json.allow_event_offer = Boolean(result.data.data.allow_event_offer);
+                    json.webview = result.data.data.webview
+                        ? { ...EMPTY_WEBVIEW, ...result.data.data.webview }
+                        : EMPTY_WEBVIEW;
 
                     setFormData(json);
                     setQuickPoints(result.data.data.quick_msg || []);
@@ -693,7 +698,11 @@ export default function ProductUploadPage({
             shipment_width: parseFloat(formData.shipment_width) || 0,
             shipment_height: parseFloat(formData.shipment_height) || 0,
             shipment_length: parseFloat(formData.shipment_length) || 0,
-            affiliate_commission: parseFloat(formData.affiliate_commission) || 0
+            affiliate_commission: parseFloat(formData.affiliate_commission) || 0,
+            // new product: only when written; update: always, so clearing / hiding it saves
+            webview: loadedSku || formData.webview.html.trim()
+                ? { html: formData.webview.html, css: formData.webview.css, js: formData.webview.js, is_active: formData.webview.is_active !== false, has_sound: formData.webview.has_sound === true }
+                : undefined,
         };
 
         try {
@@ -718,7 +727,7 @@ export default function ProductUploadPage({
             const result = await res.json();
 
             if (result.data.status) {
-                addNotification({ h2: 'Uploaded!', desc: `Product uploaded successfully.`, tag: 'done' });
+                addNotification({ h2: 'Submitted for approval', desc: 'Your product goes live once our team approves it.', tag: 'done' });
                 setOnUpload(false);
                 setSelectedWareHouse('');
                 // Reset form
@@ -864,6 +873,12 @@ export default function ProductUploadPage({
                 selectedCategory={selectedCategory}
                 linkedProducts={linkedProducts}
                 setLinkedProducts={setLinkedProducts}
+            />}
+
+            {activeTab === 'webview' && <WebViewTab
+                value={formData.webview}
+                onChange={(webview) => setFormData((prev) => ({ ...prev, webview }))}
+                addNotification={addNotification}
             />}
 
             {activeTab === 'upload' && <ReviewUploadTab

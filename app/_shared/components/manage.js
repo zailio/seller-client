@@ -24,6 +24,9 @@ const filterOptions = [
     { value: false, label: 'All Products' },
     { value: 'active', label: 'Active Only' },
     { value: 'inactive', label: 'Out of Stock' },
+    { value: 'pending', label: 'Pending Approval' },
+    { value: 'in_review', label: 'In Review' },
+    { value: 'rejected', label: 'Rejected' },
 ];
 
 
@@ -230,7 +233,10 @@ const ProductManagement = ({
                 if (result.data.status) {
                     const total = [...initialProducts].map(a => {
                         if (a.id === result.data.data.id) {
-                            return { ...a, isAvailable: result.data.data.updated_to }
+                            const updated_to = result.data.data.updated_to;
+                            // the stock switch only shows once the product is approved
+                            const approved = !a.listing_status || ['active', 'inactive'].includes(a.listing_status);
+                            return { ...a, isAvailable: updated_to, ...(approved ? { listing_status: updated_to } : {}) }
                         } else return a;
                     });
                     setInitialProducts(total);
@@ -247,20 +253,25 @@ const ProductManagement = ({
         serverData();
     }, [modal]);
 
-    const StatusBadge = ({ status }) => {
-        const badgeClass = `${styles.statusBadge} ${status === 'active' ?
-            styles.statusActive :
-            styles.statusOutOfStock
-            }`;
+    // status = listing_status from the server: active | inactive | pending | in_review | rejected
+    const StatusBadge = ({ status, note }) => {
+        const tone = {
+            'active': styles.statusActive,
+            'pending': styles.statusPending,
+            'in_review': styles.statusReview,
+        }[status] || styles.statusOutOfStock;
 
         const statusText = {
             'active': 'Active',
-            'inactive': 'Out of Stock'
+            'inactive': 'Out of Stock',
+            'pending': 'Pending Approval',
+            'in_review': 'In Review',
+            'rejected': 'Rejected'
         };
 
         return (
-            <span className={badgeClass}>
-                {statusText[status]}
+            <span className={`${styles.statusBadge} ${tone}`} title={note || undefined}>
+                {statusText[status] || status}
             </span>
         );
     };
@@ -525,13 +536,19 @@ const ProductManagement = ({
                                                     <span className={styles.productSku}>₹{product.discount.toFixed(2)}</span>
                                                 </td>
                                                 <td className={styles.tableCell}>
-                                                    <StatusBadge status={product.isAvailable} />
+                                                    <StatusBadge
+                                                        status={product.listing_status || product.isAvailable}
+                                                        note={product.approval_note}
+                                                    />
+                                                    {product.listing_status === 'rejected' && product.approval_note && (
+                                                        <div className={styles.approvalNote}>{product.approval_note}</div>
+                                                    )}
                                                 </td>
                                                 <td className={styles.tableCell}>
                                                     <div className={styles.actionButtons}>
                                                         <button
                                                             className={styles.promoteButton}
-                                                            disabled={product.isAvailable !== 'active'}
+                                                            disabled={(product.listing_status || product.isAvailable) !== 'active'}
                                                             onClick={() => setModal({
                                                                 show: true,
                                                                 type: 'promote',

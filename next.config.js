@@ -3,6 +3,7 @@ const require = createRequire(import.meta.url);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  output: 'standalone', // Docker image runs .next/standalone/server.js (see Dockerfile)
   turbopack: {},
   reactStrictMode: true,
 

@@ -12,11 +12,20 @@ const isOk = (json) => {
   return !!d && d.status !== false && json?.status !== false;
 };
 
-const storageKey = (ctx) => `kreya.storefront.v1:${ctx.sub || ctx.session || 'default'}`;
+const storageKey = (ctx) => `aajteq.storefront.v1:${ctx.sub || ctx.session || 'default'}`;
+// drafts saved before the rename are moved to the new key on first read
+const legacyStorageKey = (ctx) => `kreya.storefront.v1:${ctx.sub || ctx.session || 'default'}`;
 
 function readLocal(ctx) {
   try {
-    const raw = localStorage.getItem(storageKey(ctx));
+    let raw = localStorage.getItem(storageKey(ctx));
+    if (!raw) {
+      raw = localStorage.getItem(legacyStorageKey(ctx));
+      if (raw) {
+        localStorage.setItem(storageKey(ctx), raw);
+        localStorage.removeItem(legacyStorageKey(ctx));
+      }
+    }
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

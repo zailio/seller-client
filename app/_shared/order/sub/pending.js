@@ -5,6 +5,7 @@ import Wait from '../../../../components/wait';
 import MoreActions from './actions';
 import { MdArrowRight } from "react-icons/md";
 import { FaEllipsisV, FaInfoCircle, FaBoxOpen } from 'react-icons/fa';
+import { customerPlace } from '../../ui/format';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 
@@ -85,7 +86,7 @@ const PendingOrders = ({
                             <td className={styles.cell}>
                                 <div className={styles.stackedInfo}>
                                     <span className={styles.primaryLine}>{order.address.fullName}</span>
-                                    <span className={styles.secondaryLine}>{order.address.phone}</span>
+                                    <span className={styles.secondaryLine}>{customerPlace(order.address)}</span>
                                 </div>
                                 <button
                                     className={styles.linkBtn}

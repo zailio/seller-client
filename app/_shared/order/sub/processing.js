@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import styles from './css/processing.module.css';
 import { MdArrowRight } from 'react-icons/md';
 import { FaInfoCircle, FaBoxOpen, FaLink, FaCheckCircle, FaCircle, FaTruck } from 'react-icons/fa';
+import { customerPlace } from '../../ui/format';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 const COMBO_TINT_COUNT = 5; // must match .comboTint0..4 in the CSS module
@@ -185,7 +186,7 @@ const ProcessingOrders = ({
                                     <td className={styles.cell}>
                                         <div className={styles.stackedInfo}>
                                             <span className={styles.primaryLine}>{order.address?.fullName}</span>
-                                            <span className={styles.secondaryLine}>{order.address?.phone}</span>
+                                            <span className={styles.secondaryLine}>{customerPlace(order.address)}</span>
                                         </div>
                                         <button className={styles.linkBtn} onClick={() => setShowSomeThing({ type: 'customer', id: order.id })}>
                                             Details <MdArrowRight />

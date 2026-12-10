@@ -6,6 +6,7 @@ import config from '../../../../utils/config';
 import { FaBoxOpen, FaChevronDown, FaChevronUp, FaRegCommentDots, FaPaperPlane } from 'react-icons/fa';
 import { MdArrowRight } from 'react-icons/md';
 import { ImSpinner2 } from 'react-icons/im';
+import { customerPlace } from '../../ui/format';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 
@@ -187,7 +188,7 @@ const CompletedOrders = ({
                                         <td className={styles.cell}>
                                             <div className={styles.stackedInfo}>
                                                 <span className={styles.primaryLine}>{o.address.fullName}</span>
-                                                <span className={styles.secondaryLine}>{o.address.phone}</span>
+                                                <span className={styles.secondaryLine}>{customerPlace(o.address)}</span>
                                             </div>
                                             <button className={styles.linkBtn} onClick={() => setShowSomeThing({ type: 'customer', id: o.id })}>
                                                 Details <MdArrowRight />

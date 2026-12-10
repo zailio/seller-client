@@ -1,5 +1,5 @@
 {
-  "name": "kreyaFit",
+  "name": "aajteq-seller",
   "version": "2.0.0",
   "private": true,
   "description": "Zailio Seller Panel — standalone Next.js app with the Storefront Studio",
@@ -8,7 +8,10 @@
     "dev": "next dev -p 3001",
     "build": "next build",
     "build:obfuscated": "OBFUSCATE=1 next build --webpack",
-    "start": "next start -p 3001",
+    "start": "sh scripts/docker-start.sh",
+    "start:local": "next start -p 4800",
+    "stop": "docker rm -f sellers-nextjs",
+    "logs": "docker logs -f sellers-nextjs",
     "postinstall": "node -e \"require('fs').copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')\""
   },
   "dependencies": {

@@ -7,7 +7,7 @@ import {
 import ui from '../ui/ui.module.css';
 import styles from './salesV2.module.css';
 import { bizPost, downloadText } from '../../../utils/bizApi';
-import { rupees, compactRupees, shortDate, dateTime, PROFIT_STATUS, orderStatus } from '../ui/format';
+import { rupees, compactRupees, shortDate, dateTime, PROFIT_STATUS, orderStatus, stateCode, customerPlace } from '../ui/format';
 import { Badge, Drawer, Empty, Pager, SkeletonRows, Spinner, Thumb, cx, useDebouncedEffect } from '../ui/parts';
 
 const RANGES = [
@@ -351,10 +351,10 @@ const SalesManage = ({ auth, session, addNotification, setSales }) => {
                                         <td>
                                             {/* Customer, district, state and pincode in one column */}
                                             <span className={ui.cellTitle} style={{ maxWidth: 200 }}>{o.customer.name || '—'}</span>
-                                            <span className={ui.cellSub} style={{ maxWidth: 220 }} title={[o.customer.pincode, o.customer.district, o.customer.state].filter(Boolean).join(' · ')}>
+                                            <span className={ui.cellSub} style={{ maxWidth: 220 }} title={[o.customer.pincode, o.customer.district, o.customer.state, stateCode(o.customer)].filter(Boolean).join(' · ')}>
                                                 {/* pincode first so it is never cut off */}
                                                 {o.customer.pincode && <><span className={ui.mono}>{o.customer.pincode}</span> · </>}
-                                                {[o.customer.district, o.customer.state].filter(Boolean).join(', ') || '—'}
+                                                {customerPlace(o.customer) || '—'}
                                             </span>
                                         </td>
                                         {view === 'full' && FULL_COLUMNS.map((c) => <td key={c.key} className={c.num ? ui.num : undefined}>{c.render(o)}</td>)}
@@ -389,7 +389,6 @@ function OrderDrawer({ open, loading, order, onClose }) {
     const b = order?.breakdown;
     const st = order ? orderStatus(order.status, order.visible_status) : null;
     const profitState = b ? (PROFIT_STATUS[b.profit_status] || PROFIT_STATUS.estimated) : null;
-    const address = order?.customer?.address;
 
     return (
         <Drawer
@@ -470,10 +469,10 @@ function OrderDrawer({ open, loading, order, onClose }) {
                         <h4 className={ui.sectionTitle}><FiMapPin size={11} /> Customer</h4>
                         <dl className={ui.kv}>
                             <dt>Name</dt><dd>{order.customer.name || '—'}</dd>
-                            {address?.phone && <><dt>Phone</dt><dd className={ui.mono}>{address.phone}</dd></>}
-                            {(address?.line1 || address?.line2 || address?.city) && <><dt>Address</dt><dd>{[address.line1, address.line2, address.city].filter(Boolean).join(', ')}</dd></>}
+                            {/* never the phone or street address */}
                             <dt>District</dt><dd>{order.customer.district || '—'}</dd>
                             <dt>State</dt><dd>{order.customer.state || '—'}</dd>
+                            <dt>State code</dt><dd className={ui.mono}>{stateCode(order.customer) || '—'}</dd>
                             <dt>Pincode</dt><dd className={ui.mono}>{order.customer.pincode || '—'}</dd>
                         </dl>
                     </section>

@@ -1,17 +1,14 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import styles from './css/deliveryWarehouse.module.css';
 import { ImSpinner2 } from 'react-icons/im';
 import { CiEdit } from "react-icons/ci";
 import {
   FaShippingFast, FaExternalLinkAlt, FaWarehouse,
-  FaTags, FaWallet, FaHistory, FaRupeeSign, FaImage,
-  FaTimes, FaCheck, FaSearchMinus, FaSearchPlus,
-  FaSave, FaCrop, FaRedo, FaUndo,
-  FaClock
+  FaTags, FaWallet, FaHistory, FaRupeeSign, FaClock
 } from 'react-icons/fa';
 import config from '../../../utils/config';
-import 'cropperjs/dist/cropper.css';
 import { Spinner } from '../ui/parts';
+import LabelBranding from './LabelBranding';
 
 const DeliveryWarehousePage = ({
   auth,
@@ -21,14 +18,6 @@ const DeliveryWarehousePage = ({
   setWareHouse
 }) => {
   const [activeTab, setActiveTab] = useState('warehouses');
-  const [sellerLogo, setSellerLogo] = useState(null);
-  const [tempImg, setTempImg] = useState(null);
-  const [showCropper, setShowCropper] = useState(false);
-  const fileInputRef = useRef(null);
-  const cropperRef = useRef(null);
-  const previewRef = useRef(null);
-  const [isSavingLogo, setIsSavingLogo] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(1);
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingWarehouse, setEditingWarehouse] = useState(null);
   const [subm, setSubm] = useState(false);
@@ -116,42 +105,6 @@ const DeliveryWarehousePage = ({
     return abbreviations[day] || day.substring(0, 3);
   };
 
-  // Initialize cropper when image is loaded
-  useEffect(() => {
-    if (showCropper && tempImg) {
-      const image = document.getElementById('cropper-image');
-      if (image && !cropperRef.current) {
-        cropperRef.current = new window.Cropper(image, {
-          aspectRatio: 2,
-          viewMode: 1,
-          preview: previewRef.current,
-          zoomable: true,
-          scalable: true,
-          autoCropArea: 0.8,
-          guides: true,
-          center: true,
-          highlight: false,
-          cropBoxMovable: true,
-          cropBoxResizable: true,
-          zoomOnWheel: true,
-          ready() {
-            console.log('Cropper initialized');
-          },
-          crop(event) {
-            setZoomLevel(event.detail.scaleX || 1);
-          }
-        });
-      }
-    }
-
-    return () => {
-      if (cropperRef.current) {
-        cropperRef.current.destroy();
-        cropperRef.current = null;
-      }
-    };
-  }, [showCropper, tempImg]);
-
   const handleInputChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -179,92 +132,6 @@ const DeliveryWarehousePage = ({
       // Handle regular inputs
       setFormData(prev => ({ ...prev, [name]: value }));
     }
-  };
-
-  const handleLogoSelect = (e) => {
-    if (e.target.files && e.target.files.length > 0) {
-      const file = e.target.files[0];
-      const reader = new FileReader();
-      reader.addEventListener('load', () => {
-        setTempImg(reader.result);
-        setShowCropper(true);
-      });
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const handleCrop = async () => {
-    if (cropperRef.current) {
-      try {
-        const canvas = cropperRef.current.getCroppedCanvas({
-          width: 200,
-          height: 100,
-          fillColor: '#fff',
-          imageSmoothingEnabled: true,
-          imageSmoothingQuality: 'high',
-        });
-
-        if (canvas) {
-          const croppedImage = canvas.toDataURL('image/jpeg', 0.92);
-          setSellerLogo(croppedImage);
-          setShowCropper(false);
-          setTempImg(null);
-          if (fileInputRef.current) fileInputRef.current.value = '';
-
-          if (cropperRef.current) {
-            cropperRef.current.destroy();
-            cropperRef.current = null;
-          }
-
-          addNotification({ h2: "Success", desc: "Logo cropped successfully. Click Save to apply." });
-        }
-      } catch (e) {
-        console.error(e);
-        addNotification({ h2: "Error", desc: "Failed to crop image" });
-      }
-    }
-  };
-
-  const handleZoomIn = () => {
-    if (cropperRef.current) {
-      cropperRef.current.zoom(0.1);
-    }
-  };
-
-  const handleZoomOut = () => {
-    if (cropperRef.current) {
-      cropperRef.current.zoom(-0.1);
-    }
-  };
-
-  const handleRotateLeft = () => {
-    if (cropperRef.current) {
-      cropperRef.current.rotate(-90);
-    }
-  };
-
-  const handleRotateRight = () => {
-    if (cropperRef.current) {
-      cropperRef.current.rotate(90);
-    }
-  };
-
-  const handleReset = () => {
-    if (cropperRef.current) {
-      cropperRef.current.reset();
-    }
-  };
-
-  const handleSaveBranding = async () => {
-    if (!sellerLogo) {
-      addNotification({ h2: "Info", desc: "No logo selected to save." });
-      return;
-    }
-    setIsSavingLogo(true);
-    setTimeout(() => {
-      setIsSavingLogo(false);
-      addNotification({ h2: "Saved", desc: "Branding settings saved successfully." });
-    }, 1500);
   };
 
   const handleSubmit = async (e) => {
@@ -425,28 +292,17 @@ const DeliveryWarehousePage = ({
     }
   };
 
-  const triggerFileInput = () => fileInputRef.current?.click();
-
-  const closeCropper = () => {
-    setShowCropper(false);
-    setTempImg(null);
-    if (cropperRef.current) {
-      cropperRef.current.destroy();
-      cropperRef.current = null;
-    }
-  };
 
   useEffect(() => {
     const handleEscape = (e) => {
       if (e.key === 'Escape') {
         if (showCreateForm) resetForm();
         if (showPaymentModal) setShowPaymentModal(false);
-        if (showCropper) closeCropper();
       }
     };
     document.addEventListener('keydown', handleEscape);
     return () => document.removeEventListener('keydown', handleEscape);
-  }, [showCreateForm, showPaymentModal, showCropper]);
+  }, [showCreateForm, showPaymentModal]);
 
   const renderWarehousesTab = () => (
     <div className={styles.tabContent}>
@@ -639,176 +495,11 @@ const DeliveryWarehousePage = ({
     </div>
   );
 
+  // Real label branding (icon + server-drawn sample). Customer phone / address are
+  // never printed on seller labels — only name, district and state (with code).
   const renderLabelsTab = () => (
-    <div className={styles.tabContent} style={{ background: '#f8fafc' }}>
-      <div className={styles.labelsContainer}>
-        <div className={styles.brandingSection}>
-          <div className={styles.brandingCard}>
-            <div className={styles.cardHeader}>
-              <h3 className={styles.cardTitle}>Branding Settings</h3>
-            </div>
-
-            <div className={styles.formGroup}>
-              <label className={styles.label}>Upload Brand Logo</label>
-              <div
-                className={styles.logoUploadArea}
-                onClick={triggerFileInput}
-              >
-                {sellerLogo ? (
-                  <img src={sellerLogo} alt="Seller Logo" className={styles.logoImage} />
-                ) : (
-                  <div className={styles.logoUploadPlaceholder}>
-                    <FaImage className={styles.uploadIcon} />
-                    <div className={styles.uploadText}>Click to upload<br />(2:1 Ratio recommended)</div>
-                  </div>
-                )}
-              </div>
-              <input type="file" ref={fileInputRef} onChange={handleLogoSelect} accept="image/*" className={styles.fileInput} />
-
-              {sellerLogo && (
-                <div className={styles.logoActions}>
-                  <button
-                    className={styles.removeBtn}
-                    onClick={() => { setSellerLogo(null); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                  >
-                    Remove
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className={styles.saveBranding}>
-              <button
-                className={styles.saveBtn}
-                onClick={handleSaveBranding}
-                disabled={isSavingLogo}
-              >
-                {isSavingLogo ? <ImSpinner2 className={styles.spinner} /> : <><FaSave /> Save Branding</>}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div className={styles.previewSection}>
-          <div className={styles.previewLabel}>LIVE PREVIEW (A4)</div>
-          <div className={styles.labelPreview}>
-            <div className={styles.shippingLabel}>
-              <div className={styles.labelHeader}>
-                <h1>KreyaFit</h1>
-              </div>
-
-              <div className={styles.labelColumns}>
-                <div className={styles.column}>
-                  <div className={styles.labelSection}>
-                    <div className={styles.sectionTitle}>Customer Information</div>
-                    <div className={styles.address}>
-                      <strong>Name:</strong> Name<br />
-                      Sample Address [automatic]<br />
-                      <strong>PIN:</strong> [Picode]
-                    </div>
-                  </div>
-                </div>
-
-                <div className={styles.column}>
-                  <div className={styles.labelSection}>
-                    <div className={styles.sectionTitle}>Payment Details</div>
-                    <div className={styles.paymentDetails}>
-                      <strong>Type:</strong> prepaid<br />
-                      <strong>Paid:</strong> ₹249<br />
-                      <strong>Saved:</strong> ₹-200<br />
-                      <strong>Date:</strong> {new Date().toLocaleDateString()}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className={`${styles.labelSection} ${styles.sellerAddress}`}>
-                <div className={styles.sectionTitle}>Seller Address:</div>
-                <div className={styles.address}>
-                  sample address , pincode: 673000, calicut, kerala
-                </div>
-              </div>
-
-              <div className={styles.divider}></div>
-
-              <div className={styles.labelSection}>
-                <table className={styles.labelTable}>
-                  <thead>
-                    <tr>
-                      <th>Product</th>
-                      <th>Qty</th>
-                      <th>Price</th>
-                      <th>Discount</th>
-                      <th>Total</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Sealing Machine for Food Packaging</td>
-                      <td>1</td>
-                      <td>₹449</td>
-                      <td>₹249</td>
-                      <td>₹249</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-
-              <div className={styles.returnQrSection}>
-                <div className={styles.returnAddress}>
-                  <div className={styles.labelSection}>
-                    <div className={styles.sectionTitle}>Return Address:</div>
-                    <div className={styles.address}>
-                      sample address , pincode: 673000, calicut, kerala
-                    </div>
-                  </div>
-
-                  <div
-                    className={styles.labelLogo}
-                    onClick={triggerFileInput}
-                  >
-                    {sellerLogo ? (
-                      <img src={sellerLogo} alt="Seller Logo" className={styles.logoImage} />
-                    ) : (
-                      <div className={styles.logoUploadText}>
-                        Click to upload<br />Seller Logo
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                <div className={styles.qrSection}>
-                  <div className={styles.qrCode}>
-                    [QR CODE]
-                  </div>
-                  <div className={styles.qrText}>
-                    <strong>Scan & Review</strong><br />
-                    Share your review by<br />
-                    scanning this code
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.barcodeSection}>
-                <div className={styles.barcode}>
-                  [BARCODE IMAGE - 0000000000000]
-                </div>
-                <div className={styles.awbNumber}>
-                  0 0 0 0 0 0 0 0 0 0 0 0 0<br />
-                  AWB# 0000000000000
-                </div>
-                <div className={styles.thankYou}>
-                  Thank you for shopping with us!
-                </div>
-              </div>
-
-              <div className={styles.copyright}>
-                &copy; 2025 KreyaFit Online. All rights reserved.
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className={styles.tabContent}>
+      <LabelBranding auth={auth} session={session} addNotification={addNotification} />
     </div>
   );
 
@@ -990,86 +681,6 @@ const DeliveryWarehousePage = ({
         </div>
       )}
 
-      {showCropper && (
-        <div className={styles.cropperModalOverlay}>
-          <div className={styles.cropperModal}>
-            <div className={styles.cropperModalContent}>
-              <div className={styles.cropperHeader}>
-                <h3>Adjust Logo (2:1 Ratio)</h3>
-                <button className={styles.cropperCloseBtn} onClick={closeCropper}>×</button>
-              </div>
-
-              <div className={styles.cropperContainer}>
-                <div className={styles.cropperMain}>
-                  <img
-                    id="cropper-image"
-                    src={tempImg}
-                    alt="Crop"
-                    crossOrigin="anonymous"
-                  />
-                </div>
-
-                <div className={styles.cropperSidebar}>
-                  <div className={styles.previewBox}>
-                    <h4>Preview</h4>
-                    <div
-                      ref={previewRef}
-                      className={styles.preview}
-                    />
-                    <div className={styles.previewInfo}>
-                      <div>Zoom: {Math.round(zoomLevel * 100)}%</div>
-                      <div>Ratio: 2:1 (200×100px)</div>
-                    </div>
-                  </div>
-
-                  <div className={styles.cropperControls}>
-                    <div className={styles.zoomControls}>
-                      <button onClick={handleZoomOut} className={styles.controlBtn}>
-                        <FaSearchMinus />
-                      </button>
-                      <input
-                        type="range"
-                        min={1}
-                        max={3}
-                        step={0.1}
-                        value={zoomLevel}
-                        onChange={(e) => {
-                          setZoomLevel(e.target.value);
-                          if (cropperRef.current) {
-                            cropperRef.current.zoomTo(parseFloat(e.target.value));
-                          }
-                        }}
-                        className={styles.zoomSlider}
-                      />
-                      <button onClick={handleZoomIn} className={styles.controlBtn}>
-                        <FaSearchPlus />
-                      </button>
-                    </div>
-
-                    <div className={styles.actionControls}>
-                      <button onClick={handleReset} className={styles.actionBtn}>
-                        <FaUndo /> Reset
-                      </button>
-                      <button onClick={handleRotateLeft} className={styles.actionBtn}>
-                        <FaRedo style={{ transform: 'scaleX(-1)' }} /> Rotate
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className={styles.cropperFooter}>
-                <button onClick={closeCropper} className={styles.cancelBtn}>
-                  <FaTimes /> Cancel
-                </button>
-                <button onClick={handleCrop} className={styles.applyBtn}>
-                  <FaCheck /> Apply Crop
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
