@@ -27,13 +27,13 @@ export default {
         hour12: true // or false for 24-hour time
     },
     google_client_id: '1056886157027-1rtdbomgd8nsjk96p9rsl447ibo3mmpu.apps.googleusercontent.com',
-    WS_URL: 'wss://theoretical-calypso-inrl-bot-68dd3a69.koyeb.app/ws',
-    SERVER_URL: 'https://theoretical-calypso-inrl-bot-68dd3a69.koyeb.app',
-    NEXT_PUBLIC_SITE_URL: 'https://theoretical-calypso-inrl-bot-68dd3a69.koyeb.app',
-    NEXT_SERVER_URL: 'https://theoretical-calypso-inrl-bot-68dd3a69.koyeb.app',
-    client_url: process.env.NEXT_PUBLIC_CLIENT_URL || 'https://uniyel.com',
+    WS_URL: 'wss://api.aajteq.com/ws',
+    SERVER_URL: 'https://api.aajteq.com',
+    NEXT_PUBLIC_SITE_URL: 'https://api.aajteq.com',
+    NEXT_SERVER_URL: 'https://api.aajteq.com',
+    client_url: process.env.NEXT_PUBLIC_CLIENT_URL || 'https://aajteq.com',
     demo: process.env.NEXT_PUBLIC_DEMO === '1',
     android_link: 'https://play.google.com/store/apps/details?id=com.inrloverinfra.zailio',
-    domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || 'uniyel.com',
+    domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || 'aajteq.com',
     DEFAULT_OG_IMAGE: 'https://uniyel.com/og-image.png'
 };
