@@ -9,6 +9,8 @@ import { ImSpinner2 } from 'react-icons/im';
 import { FaEllipsisV, FaInfoCircle, FaBoxOpen, FaLink } from 'react-icons/fa';
 import LabelViewer from '../../../../components/LabelViewer';
 import { customerPlace } from '../../ui/format';
+import { sellerPost, rupees } from '../../../../utils/sellerApi';
+import PickupScheduler from './PickupScheduler';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
 const COMBO_TINT_COUNT = 5; // number of tint classes defined in the CSS (.comboTint0..4)
@@ -44,6 +46,10 @@ const PickupOrders = ({
     // so the downloaded Blob is kept here to view / print / download again.
     const [recentLabels, setRecentLabels] = useState([]);
     const [viewing, setViewing] = useState(null);
+    const [schedulerKey, setSchedulerKey] = useState(0);
+    const scheduler = (
+        <PickupScheduler auth={auth} session={session} addNotification={addNotification} refreshKey={`${schedulerKey}-${Array.isArray(pickup) ? pickup.length : 0}`} />
+    );
 
     // orders visible under the current label-count filter
     const selectList = useMemo(() => {
@@ -232,49 +238,40 @@ const PickupOrders = ({
         setOpen(prev => (prev === order_id ? false : order_id));
     };
 
+    // Cancels the Delhivery booking before pickup. Every order in that parcel goes back
+    // to "confirmed" and the charge returns to the wallet.
     const setToConfirm = async (id) => {
         setBackToConfirm(true);
-        try {
-            const res = await fetch(config.SERVER_URL + '/seller/set-back-to-confirm', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${auth}`
-                },
-                body: JSON.stringify({
-                    session_id: session,
-                    order_id: id
-                }),
-            });
-            if (!res.ok) {
-                throw new Error(`Error: ${res.statusText}`);
-            };
-            const result = await res.json();
-            if (result.data.status) {
-                setOpen(false);
-                setChecked(prev => prev.filter(item => item !== id));
-                if (onOrderMoved) onOrderMoved(id, 'pickup', 'confirmed');
-            };
-        } catch (e) {
-            console.log(e);
-            addNotification({
-                h2: 'Error',
-                desc: 'back set Creation Faild, try again latter',
-                tag: 'error',
-            });
-        } finally {
-            setBackToConfirm(false);
+        const r = await sellerPost('/seller/set-back-to-confirm', { session_id: session, order_id: id }, auth);
+        setBackToConfirm(false);
+        if (!r.ok) {
+            addNotification({ h2: 'Not cancelled', desc: r.data.message, tag: 'error' });
+            return;
         }
+        const moved = Array.isArray(r.data.order_ids) && r.data.order_ids.length ? r.data.order_ids : [id];
+        setOpen(false);
+        setChecked(prev => prev.filter(item => !moved.includes(item)));
+        addNotification({
+            h2: 'Shipment cancelled',
+            desc: `Order${moved.length === 1 ? '' : 's'} ${moved.map(x => `#${x}`).join(', ')} back to confirmed.`
+                + (r.data.refunded != null ? ` ${rupees(r.data.refunded)} returned to your wallet (balance ${rupees(r.data.wallet_balance)}).` : ''),
+            tag: 'done',
+        });
+        if (onOrderMoved) moved.forEach(x => onOrderMoved(x, 'pickup', 'confirmed'));
+        setSchedulerKey(k => k + 1);
     };
 
     if (pickup === false) return <Wait />;
 
     if (!pickup.length) {
         return (
-            <div className={styles.emptyState}>
-                <FaBoxOpen className={styles.emptyIcon} />
-                <p className={styles.emptyTitle}>No pickup orders yet</p>
-                <p className={styles.emptyBody}>Orders move here once you confirm and schedule them for pickup.</p>
+            <div className={styles.wrapper}>
+                {scheduler}
+                <div className={styles.emptyState}>
+                    <FaBoxOpen className={styles.emptyIcon} />
+                    <p className={styles.emptyTitle}>No orders waiting for pickup</p>
+                    <p className={styles.emptyBody}>Book shipments from the Confirmed tab; they wait here for the courier.</p>
+                </div>
             </div>
         );
     }
@@ -283,6 +280,7 @@ const PickupOrders = ({
 
     return (
         <div className={styles.wrapper}>
+            {scheduler}
             <div className={styles.toolbar}>
                 <div className={styles.toolbarActions}>
                     <select className={styles.selectBox} defaultValue="">
@@ -392,6 +390,7 @@ const PickupOrders = ({
                                 <th className={styles.headCell}>Amount</th>
                                 <th className={styles.headCell}>Payment</th>
                                 <th className={styles.headCell}>Warehouse</th>
+                                <th className={styles.headCell}>Tracking</th>
                                 <th className={styles.headCell}>Delivery charge</th>
                                 <th className={styles.headCell}>
                                     <span>Collected fee</span>
@@ -483,6 +482,12 @@ const PickupOrders = ({
                                         </td>
 
                                         <td className={styles.cell}>
+                                            {order.tracking || order.tracking_id
+                                                ? <span className={styles.whPill}>{order.tracking || order.tracking_id}</span>
+                                                : <span className={styles.naText}>—</span>}
+                                        </td>
+
+                                        <td className={styles.cell}>
                                             {order.delivery_charge != null
                                                 ? <span className={styles.money}>{formatMoney(order.delivery_charge)}</span>
                                                 : <span className={styles.naText}>Not available</span>}
@@ -518,7 +523,7 @@ const PickupOrders = ({
                                                                 ? <span className={styles.btnSpinner}><ImSpinner2 className={styles.spin} /> Please wait…</span>
                                                                 : <>
                                                                     <MdOutlineSettingsBackupRestore className={styles.moreActionsIcon} />
-                                                                    <span>Set back to confirmed</span>
+                                                                    <span>Cancel shipment (refund to wallet)</span>
                                                                 </>
                                                             }
                                                         </button>

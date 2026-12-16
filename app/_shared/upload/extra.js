@@ -39,7 +39,7 @@ const predefinedOptions = {
 const isHosted = (src) => typeof src === 'string' && /^https?:\/\//.test(src);
 
 // The tab unmounts when the seller switches tabs, so fetched creator payouts
-// are cached at module level (keyed by sub-category) to avoid calling the API
+// are cached at module level (keyed by sub-category + cost + discount) to avoid calling the API
 // every time the tab opens.
 const affiliateCache = new Map();
 
@@ -133,8 +133,12 @@ const ExtrasAttachmentsTab = memo(({
     // Fetched from the server here. It is NEVER sent with upload / update —
     // only the `allow_affiliation` boolean is saved with the product.
     const subCategoryName = selectedSubCategory?.name || '';
+    const productCost = parseFloat(formData.cost) || 0;
+    const productDiscount = parseFloat(formData.discount) || 0;
+    // payout depends on sub-category, cost and selling price (discount)
+    const cacheKey = `${subCategoryName}|${productCost}|${productDiscount}`;
     const [affiliateAmount, setAffiliateAmount] = useState(
-        () => affiliateCache.get(subCategoryName) ?? null
+        () => affiliateCache.get(cacheKey) ?? null
     );
     const [affiliateLoading, setAffiliateLoading] = useState(false);
     const [affiliateError, setAffiliateError] = useState(false);
@@ -142,26 +146,33 @@ const ExtrasAttachmentsTab = memo(({
     // keep the latest notifier without making it an effect dependency
     const notifyRef = useRef(addNotification);
     notifyRef.current = addNotification;
-    // sub-category of the latest request, to ignore out-of-date responses
-    const requestKeyRef = useRef(subCategoryName);
+    // key of the latest request, to ignore out-of-date responses
+    const requestKeyRef = useRef(cacheKey);
 
     const fetchAffiliateAmount = useCallback(async () => {
-        const key = subCategoryName;
+        const key = cacheKey;
         requestKeyRef.current = key;
         setAffiliateLoading(true);
         setAffiliateError(false);
         try {
-            const res = await fetch(`${config.SERVER_URL}/seller/upload/affiliation-amount`, {
+            const res = await fetch(`${config.SERVER_URL}/seller/affiliation-amount`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     Authorization: `Bearer ${auth}`
                 },
-                body: JSON.stringify({ session_id, sub_category: key }),
+                body: JSON.stringify({
+                    session_id,
+                    sub_category: subCategoryName,
+                    cost: productCost,
+                    discount: productDiscount,
+                }),
             });
             if (!res.ok) throw new Error(`Error: ${res.statusText}`);
             const result = await res.json();
-            const amount = Number(result?.data?.amount);
+            const d = result?.data;
+            // server returns the payout as `commsison` (sic); accept the other spellings too
+            const amount = Number(d?.commsison ?? d?.commission ?? d?.amount);
             if (!result?.data?.status || !Number.isFinite(amount)) {
                 throw new Error('Invalid affiliation amount');
             }
@@ -178,13 +189,13 @@ const ExtrasAttachmentsTab = memo(({
         } finally {
             if (requestKeyRef.current === key) setAffiliateLoading(false);
         }
-    }, [auth, session_id, subCategoryName]);
+    }, [auth, session_id, cacheKey, subCategoryName, productCost, productDiscount]);
 
-    // Load when affiliation is on (and again if the sub-category changes).
+    // Load when affiliation is on (and again if sub-category / cost / discount change).
     // A failed request is not retried automatically — the seller uses Retry.
     useEffect(() => {
         if (!formData.allow_affiliation) return;
-        const cached = affiliateCache.get(subCategoryName);
+        const cached = affiliateCache.get(cacheKey);
         if (cached !== undefined) {
             setAffiliateAmount(cached);
             setAffiliateError(false);
@@ -192,7 +203,7 @@ const ExtrasAttachmentsTab = memo(({
         }
         setAffiliateAmount(null);
         fetchAffiliateAmount();
-    }, [formData.allow_affiliation, subCategoryName, fetchAffiliateAmount]);
+    }, [formData.allow_affiliation, cacheKey, fetchAffiliateAmount]);
 
     return (
         <div className={styles.form_section}>

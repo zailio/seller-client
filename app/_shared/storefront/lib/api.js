@@ -141,6 +141,7 @@ export async function uploadImage(ctx, file) {
     const json = await res.json();
     const url = json.url || json?.data?.url;
     if (!url) throw new Error('Upload failed: no URL returned');
+    if (json.placeholder === true) throw new Error('The image server is unreachable. Please try this image again.');
     return url;
   }
   return compressToDataUrl(file);

@@ -3,10 +3,11 @@
 // The dashboard frame shared by the seller, brand and distributor apps: sign-in form,
 // sidebar, top bar with notifications, and the screens every role has (app/_shared).
 // Each role passes its own menu (`nav`) and its role-only screens (`renderRoleView`).
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import Cookies from 'js-cookie';
 import { useSearchParams } from 'next/navigation';
 import { FaSolarPanel } from 'react-icons/fa';
+import { MdLogout } from 'react-icons/md';
 import { MdMenu } from 'react-icons/md';
 import { IoClose } from 'react-icons/io5';
 
@@ -21,6 +22,7 @@ import Alert from '../../components/alert';
 import { useStore } from '../../context/store';
 import { useWebSocket } from '../../context/ws';
 import config from '../../utils/config';
+import { createCdnToken } from '../../utils/cdnToken';
 
 import Settlements from '../_shared/settlements/main';
 import DeliveryWarehousePage from '../_shared/components/delivery';
@@ -61,6 +63,22 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [warehouse, setWareHouse] = useState(result?.data?.warehouse);
     const [store, setStore] = useState(result?.data?.store || false);
+
+    // CDN token for direct reel uploads (data.cdn from /seller/login; null = feature off).
+    // Memory / React state only — never cookies, storage, URLs or logs.
+    const [cdn, setCdn] = useState(result?.data?.cdn || null);
+    const [loggingOut, setLoggingOut] = useState(false);
+    const sessionRef = useRef(session);
+    sessionRef.current = session;
+    const revokedRef = useRef(() => { });
+    const cdnToken = useMemo(() => createCdnToken({
+        initial: result?.data?.cdn || null,
+        auth: result?.auth,
+        getSession: () => sessionRef.current,
+        onRevoked: () => revokedRef.current(),
+        onChange: (next) => setCdn(next || null),
+    }), [result?.auth]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => cdnToken.watch(), [cdnToken]);
 
     // Per-screen caches, kept here so switching screens does not refetch everything.
     const [coupons, setCoupons] = useState([]);
@@ -170,6 +188,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
                     sameSite: 'Lax',
                 });
                 setSession(data.data.session_id);
+                cdnToken.set(data.data.cdn || null);
                 setAccountRole(isRole(data.data.account_type) ? data.data.account_type : 'seller');
                 setWareHouse(data.data.warehouse);
                 setStore(data.data.store);
@@ -183,6 +202,44 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             setIsSubmitting(false);
         }
     };
+
+    // Forget the seller session here (cookie + state) and show the sign-in form.
+    // AUTH-T is the shared aajteq.com sign-in and is left alone.
+    const endLocalSession = () => {
+        const onRootDomain = window.location.hostname.endsWith(config.domain);
+        Cookies.remove('seller-token', { ...(onRootDomain ? { domain: `.${config.domain}` } : {}), path: '/' });
+        cdnToken.clear();
+        setSession(undefined);
+        setMenu(false);
+    };
+
+    // A CDN / token call said the seller's tokens were revoked (logged out elsewhere, blocked).
+    revokedRef.current = () => {
+        endLocalSession();
+        addNotification({ h2: 'Signed out', desc: 'You were logged out. Please sign in again.', tag: 'error' });
+    };
+
+    // POST /seller/logout revokes the CDN tokens; its errors are ignored (still log out here).
+    const logout = async () => {
+        setLoggingOut(true);
+        try {
+            await fetch(`${config.SERVER_URL}/seller/logout`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${result?.auth}` },
+                body: JSON.stringify({ session_id: sessionRef.current }),
+            });
+        } catch (_) { /* ignore */ }
+        setLoggingOut(false);
+        endLocalSession();
+    };
+
+    const confirmLogout = () => genAlert({
+        title: 'Log out?',
+        message: 'You will need your ID to sign in again.',
+        confirmText: 'Log out',
+        cancelText: 'Cancel',
+        onConfirm: logout,
+    });
 
     // Everything a screen may need.
     const ctx = {
@@ -198,6 +255,9 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         setSellerInfo,
         homeMetrics,
         setHomeMetrics,
+        cdnToken,
+        cdnEnabled: Boolean(cdn),
+        logout,
     };
     const common = { auth: result?.auth, session, addNotification };
 
@@ -262,7 +322,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             case 'analytics':
                 return <ProductAnalytics auth={result?.auth} session={session} />;
             case 'profile':
-                return <SellerProfileEdit {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} />;
+                return <SellerProfileEdit {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} />;
             default:
                 return <SupportCenter {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} />;
         }
@@ -346,6 +406,15 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
                                             </li>
                                         );
                                     })}
+                                    <li
+                                        className={styles.logoutItem}
+                                        onClick={loggingOut ? undefined : confirmLogout}
+                                        role="button"
+                                        aria-disabled={loggingOut}
+                                    >
+                                        {loggingOut ? <Spinner /> : <MdLogout size={22} color="#64748b" />}
+                                        {loggingOut ? 'Logging out…' : 'Log out'}
+                                    </li>
                                 </ul>
                             </div>
                         </div>

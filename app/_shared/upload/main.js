@@ -18,6 +18,7 @@ import ProductAttachmentTab from './productAttachment';
 import ReviewUploadTab from './reviewAndUpload';
 import TabNavigation from './tab';
 import WebViewTab, { EMPTY_WEBVIEW } from './webview';
+import ProductVideos, { MAX_PRODUCT_VIDEOS, loadProductVideos, toVideoItem } from './videos';
 
 // utils/predefinedOptions.js
 const predefinedOptions = {
@@ -170,6 +171,11 @@ export default function ProductUploadPage({
     const [currentQuickPoint, setCurrentQuickPoint] = useState('');
     const [pid, setId] = useState(null);
 
+    // ---- product videos (reels): drafts uploaded first, attached on save ----
+    const [videos, setVideos] = useState([]);              // { id, lang, caption, url, status, saved }
+    const [removeVideoIds, setRemoveVideoIds] = useState([]);
+    const [videoUploading, setVideoUploading] = useState(false);
+
     // product attachment (different-product cross-sell, unrelated to size/color)
     const [linkedProducts, setLinkedProducts] = useState([]);
 
@@ -311,8 +317,8 @@ export default function ProductUploadPage({
             .then(res => res.blob())
             .then(blob => {
                 const uploadForm = new FormData();
-                uploadForm.append('formatImg', 'jpg');
-                uploadForm.append('file', blob, 'upload.png');
+                uploadForm.append('format', 'webp');
+                uploadForm.append('file', blob, `upload.${(blob.type.split('/')[1] || 'png').replace('jpeg', 'jpg')}`);
 
                 const xhr = new XMLHttpRequest();
 
@@ -333,6 +339,9 @@ export default function ProductUploadPage({
                     try {
                         const res = JSON.parse(xhr.responseText);
                         if (!res.url) return fail('Error!', `${label} upload failed.`);
+                        // CDN unreachable: the server answers with a placeholder the product
+                        // save would drop, so keep the local image for a retry.
+                        if (res.placeholder === true) return fail('Retry this photo', `${label} could not reach the CDN. Press upload again.`);
                         addNotification({
                             h2: 'Uploaded!',
                             desc: `${label} uploaded successfully.`,
@@ -611,6 +620,16 @@ export default function ProductUploadPage({
                     setLoadedSku(result.data.sku);
                     setSelectedWareHouse(result.data.warehouseName);
                     setId(result.data.data.id);
+
+                    // videos already on this product
+                    setRemoveVideoIds([]);
+                    if (Array.isArray(result.data.data.videos)) {
+                        setVideos(result.data.data.videos.map((v) => toVideoItem(v, true)));
+                    } else {
+                        setVideos([]);
+                        loadProductVideos({ auth, session, productId: result.data.data.id })
+                            .then((list) => setVideos((cur) => [...list, ...cur.filter((v) => !list.some((x) => x.id === v.id))]));
+                    }
                 };
                 genAlert({
                     title: 'Product Found',
@@ -634,7 +653,7 @@ export default function ProductUploadPage({
                 });
             } else {
                 addNotification({ h2: 'Product Not found!', desc: `Invalid SKU.`, tag: 'done' });
-                if (loadedSku) setLoadedSku(false);
+                if (loadedSku) { setLoadedSku(false); setVideos([]); setRemoveVideoIds([]); }
             }
         } catch (e) {
             console.log(e);
@@ -659,6 +678,12 @@ export default function ProductUploadPage({
         if (parseFloat(formData.discount) > parseFloat(formData.price)) return addNotification({ h2: 'Price!', desc: `Discount price cannot be greater than MRP`, tag: 'error' });
         if (!formData.quantity || parseInt(formData.quantity) <= 0) return addNotification({ h2: 'Quantity!', desc: `Please enter a valid quantity`, tag: 'error' });
         if (variantsIds.length > MAX_VARIANTS) return addNotification({ h2: 'Variants!', desc: `A product can link up to ${MAX_VARIANTS} variants.`, tag: 'error' });
+
+        // Videos (Media tab): every video needs a language; uploads must be finished
+        if (videoUploading) return addNotification({ h2: 'Videos!', desc: `Wait for the video upload to finish.`, tag: 'error' });
+        if (videos.length > MAX_PRODUCT_VIDEOS) return addNotification({ h2: 'Videos!', desc: `A product can have at most ${MAX_PRODUCT_VIDEOS} videos.`, tag: 'error' });
+        const noLang = videos.findIndex((v) => !v.lang);
+        if (noLang !== -1) return addNotification({ h2: 'Videos!', desc: `Choose the language of video ${noLang + 1} (Media tab).`, tag: 'error' });
 
         // Before / After (Extras tab): when have_BA is true both images must exist and be uploaded
         if (formData.have_BA) {
@@ -699,6 +724,17 @@ export default function ProductUploadPage({
             shipment_height: parseFloat(formData.shipment_height) || 0,
             shipment_length: parseFloat(formData.shipment_length) || 0,
             affiliate_commission: parseFloat(formData.affiliate_commission) || 0,
+            // videos: new drafts are attached, saved ones get lang / caption updated
+            ...(videos.length || loadedSku
+                ? {
+                    videos: videos.map((v) => ({
+                        id: v.id,
+                        lang: v.lang,
+                        ...(loadedSku || v.caption.trim() ? { caption: v.caption.trim() } : {}),
+                    })),
+                }
+                : {}),
+            ...(loadedSku && removeVideoIds.length ? { remove_video_ids: [...removeVideoIds] } : {}),
             // new product: only when written; update: always, so clearing / hiding it saves
             webview: loadedSku || formData.webview.html.trim()
                 ? { html: formData.webview.html, css: formData.webview.css, js: formData.webview.js, is_active: formData.webview.is_active !== false, has_sound: formData.webview.has_sound === true }
@@ -741,6 +777,8 @@ export default function ProductUploadPage({
                 setImgDon(false);
                 setLoadedSku(false);
                 setId(null);
+                setVideos([]);
+                setRemoveVideoIds([]);
             } else {
                 addNotification({ h2: 'Error!', desc: result.data.message, tag: 'err' });
                 setOnUpload(false);
@@ -757,7 +795,7 @@ export default function ProductUploadPage({
                 <h1>Product Upload Center</h1>
                 <form onSubmit={loadSKUProduct} className={styles.skuSearch}>
                     <input type="text" value={skuSearch} onChange={(e) => setSkuSearch(e.target.value.toUpperCase())} placeholder='Update by SKU' />
-                    {loadedSku ? <MdClose size={20} onClick={() => setLoadedSku(false)} /> : <FaSearch size={20} onClick={loadSKUProduct} />}
+                    {loadedSku ? <MdClose size={20} onClick={() => { setLoadedSku(false); setVideos([]); setRemoveVideoIds([]); }} /> : <FaSearch size={20} onClick={loadSKUProduct} />}
                 </form>
             </div>
 
@@ -848,6 +886,19 @@ export default function ProductUploadPage({
                 onVariantsChange={setVariantsIds}
                 maxVariants={MAX_VARIANTS}
             />}
+
+            {/* kept mounted so a running upload survives switching tabs */}
+            <div hidden={activeTab !== 'media'}><ProductVideos
+                auth={auth}
+                session={session}
+                videos={videos}
+                setVideos={setVideos}
+                removeVideoIds={removeVideoIds}
+                setRemoveVideoIds={setRemoveVideoIds}
+                onBusyChange={setVideoUploading}
+                addNotification={addNotification}
+                isEdit={Boolean(loadedSku)}
+            /></div>
 
             {activeTab === 'extras' && <ExtrasAttachmentsTab
                 formData={formData} handleInputChange={handleInputChange}

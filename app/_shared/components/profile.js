@@ -35,8 +35,39 @@ const SellerProfile = ({
   genAlert,
   formData,
   setFormData,
-
+  onLogout, // logs out here (Shell)
 }) => {
+  const [revokingAll, setRevokingAll] = useState(false);
+
+  // Revokes every CDN token of this seller (all devices), then logs out here too.
+  const logoutAllDevices = () => genAlert({
+    title: 'Log out from all devices?',
+    message: 'Every device signed in to this account is signed out, including this one.',
+    confirmText: 'Log out everywhere',
+    cancelText: 'Cancel',
+    onConfirm: async () => {
+      setRevokingAll(true);
+      try {
+        const res = await fetch(`${config.SERVER_URL}/seller/cdn-token/revoke-all`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
+          body: JSON.stringify({ session_id: session }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok || json?.data?.status === false) {
+          addNotification({ h2: 'Not done', desc: json?.data?.message || 'Could not log out other devices. Try again.', tag: 'error' });
+          return;
+        }
+      } catch (_) {
+        addNotification({ h2: 'Not done', desc: 'Network error. Try again.', tag: 'error' });
+        return;
+      } finally {
+        setRevokingAll(false);
+      }
+      onLogout?.();
+    },
+  });
+
   const [load, setLoad] = useState(true);
   const [activeTab, setActiveTab] = useState('profile');
   const [dom, setDom] = useState(0);
@@ -256,6 +287,10 @@ const SellerProfile = ({
         throw new Error(`Upload failed: ${response.status}`);
       };
       const resp = await response.json();
+      if (!resp.url || resp.placeholder === true) {
+        addNotification({ h2: 'Upload failed', desc: 'The image server is unreachable. Please try this image again.' });
+        return;
+      }
       setFormData(prev => ({
         ...prev,
         icon: resp.url
@@ -600,6 +635,31 @@ const SellerProfile = ({
                     </div>
                   </div>
                 </form>
+              </div>
+            </div>
+          )}
+
+          {/* Security Tab */}
+          {activeTab === 'security' && (
+            <div className={styles.settingsCard}>
+              <div className={styles.cardHeader}>
+                <h5><FaShieldAlt className={styles.icon} />Security</h5>
+              </div>
+              <div className={styles.cardBody}>
+                <div className={styles.section}>
+                  <h6>Sessions</h6>
+                  <p style={{ color: '#64748b', margin: '0 0 12px' }}>
+                    Sign out every device that uses this account. Uploads running on other devices stop.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={logoutAllDevices}
+                    disabled={revokingAll || !onLogout}
+                    style={{ padding: '10px 16px', borderRadius: 8, border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', fontWeight: 600, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }}
+                  >
+                    {revokingAll && <ImSpinner2 />}Log out from all devices
+                  </button>
+                </div>
               </div>
             </div>
           )}

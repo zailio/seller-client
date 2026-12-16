@@ -4,13 +4,13 @@ import { useMemo, useState } from 'react';
 import styles from './css/confirm.module.css';
 import Wait from '../../../../components/wait';
 import MoreActions from './actions';
-import config from '../../../../utils/config';
+import BookShipment from './BookShipment';
 import { MdArrowRight } from 'react-icons/md';
 import { FaEllipsisV, FaInfoCircle, FaBoxOpen, FaLink } from 'react-icons/fa';
-import { ImSpinner2 } from 'react-icons/im';
 import { customerPlace } from '../../ui/format';
 
 const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
+const MAX_ORDERS_PER_BOOKING = 50;
 const COMBO_TINT_COUNT = 5; // number of tint classes defined in the CSS (.comboTint0..4)
 
 const ConfirmOrders = ({
@@ -28,8 +28,11 @@ const ConfirmOrders = ({
     onOrderMoved
 }) => {
     const [checked, setChecked] = useState([]);
-    const [proc, setProce] = useState(false);
-    const [selectedWareHouse, setSellectedWareHouse] = useState(false);
+    const [booking, setBooking] = useState(null); // { orderIds, warehouseName, result? }
+    const whList = Array.isArray(warehouse) ? warehouse : [];
+    const [whName, setWhName] = useState('');
+    // One warehouse → use it without asking.
+    const selectedWareHouse = whList.find(w => w.name === whName) || (whList.length === 1 ? whList[0] : null);
 
     // group orders that share a non-null `apide` — these were packed together
     // and must be picked up as a single unit, so they get one shared checkbox
@@ -109,29 +112,30 @@ const ConfirmOrders = ({
         });
     }, [sortedConfirmed, comboGroups, comboColorIndex]);
 
-    const makePickup = async () => {
+    // Opens the quote → book dialog for the selected orders (1–50).
+    const openBooking = () => {
         if (!selectedWareHouse) {
-            addNotification({ h2: 'Error', desc: 'Please choose a warehouse, if not found create one from the delivery tab' });
+            addNotification({ h2: 'Choose a warehouse', desc: 'Pick the warehouse to ship from. Add one in Delivery & Warehouse if the list is empty.', tag: 'error' });
             return;
         }
-        setProce(true);
-        try {
-            const res = await fetch(config.SERVER_URL + '/seller/create-pickup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
-                body: JSON.stringify({ session_id: session, order_ids: checked, warehouseName: selectedWareHouse.name }),
-            });
-            if (!res.ok) throw new Error(`Error: ${res.statusText}`);
-            const result = await res.json();
-            if (result.data.status) {
-                checked.forEach(id => onOrderMoved?.(id, 'confirmed', 'pickup'));
-                setChecked([]);
-            }
-        } catch (e) {
-            console.log(e);
-        } finally {
-            setProce(false);
+        if (checked.length > MAX_ORDERS_PER_BOOKING) {
+            addNotification({ h2: 'Too many orders', desc: `Book at most ${MAX_ORDERS_PER_BOOKING} orders at a time.`, tag: 'error' });
+            return;
         }
+        setBooking({ orderIds: [...checked], warehouseName: selectedWareHouse.name });
+    };
+
+    // Booked orders leave this tab when the dialog closes (so the "booked" summary stays visible).
+    const closeBooking = () => {
+        const result = booking?.result;
+        if (result) {
+            const moved = new Set();
+            (result.shipments || []).forEach(s => (s.order_ids || []).forEach(id => moved.add(id)));
+            if (!moved.size) booking.orderIds.forEach(id => moved.add(id));
+            moved.forEach(id => onOrderMoved?.(id, 'confirmed', 'pickup'));
+            setChecked(prev => prev.filter(id => !moved.has(id)));
+        }
+        setBooking(null);
     };
 
     // toggling a grouped row's checkbox toggles every id in its group at once —
@@ -176,26 +180,36 @@ const ConfirmOrders = ({
                 <div className={styles.toolbarActions}>
                     <select
                         className={styles.selectBox}
-                        defaultValue=""
-                        onChange={(e) => setSellectedWareHouse(warehouse.find(w => w.name === e.target.value))}
+                        value={selectedWareHouse?.name || ''}
+                        onChange={(e) => setWhName(e.target.value)}
                     >
-                        <option disabled value="">Select warehouse</option>
-                        {Array.isArray(warehouse) ? warehouse.map((w, id) => (
-                            <option key={'wh' + id} value={w.name}>{w.name}</option>
-                        )) : null}
+                        <option disabled value="">{whList.length ? 'Select warehouse' : 'No warehouse — add one in Delivery'}</option>
+                        {whList.map((w) => (
+                            <option key={w.name} value={w.name}>{w.name}</option>
+                        ))}
                     </select>
 
                     <button
                         className={styles.primaryBtn}
-                        onClick={makePickup}
-                        disabled={checked.length === 0 || proc}
+                        onClick={openBooking}
+                        disabled={checked.length === 0 || Boolean(booking)}
                     >
-                        {proc
-                            ? <span className={styles.btnSpinner}><ImSpinner2 className={styles.spin} /> Scheduling…</span>
-                            : `Schedule pickup${checked.length ? ` (${checked.length})` : ''}`}
+                        {`Quote & ship${checked.length ? ` (${checked.length})` : ''}`}
                     </button>
                 </div>
             </div>
+
+            {booking && (
+                <BookShipment
+                    auth={auth}
+                    session={session}
+                    orderIds={booking.orderIds}
+                    warehouseName={booking.warehouseName}
+                    addNotification={addNotification}
+                    onBooked={(result) => setBooking(b => (b ? { ...b, result } : b))}
+                    onClose={closeBooking}
+                />
+            )}
 
             <div className={styles.tableScroll}>
                 <table className={styles.table}>
