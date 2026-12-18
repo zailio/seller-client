@@ -296,17 +296,19 @@ export default function SellerShops({
 
     genAlert({
       title: `Are you sure you want to delete ${shopToDelete.name}?`,
-      message: `
-    If you delete <b>${shopToDelete.name}</b>:
-    <ul style={{ margin: '0.5rem 0 1rem 1rem', paddingLeft: '1rem' }}>
-      <li>Customers won't see this shop</li>
-    </ul>
-    <i style='color:red'>This action can't be retrieved</i>?
-  `,
+      message: (
+        <>
+          If you delete <b>{shopToDelete.name}</b>:
+          <ul>
+            <li>Customers won&apos;t see this shop</li>
+          </ul>
+          <i style={{ color: 'red' }}>This action can&apos;t be undone.</i>
+        </>
+      ),
       confirmText: 'Yes, Delete',
       cancelText: 'No',
       onConfirm: () => deleteShop(index),
-      isHtml: true,
+      block: true,
     });
   };
 
@@ -1182,7 +1184,7 @@ export default function SellerShops({
                         value={activeShop.location?.url || ''}
                         onChange={(e) => updateShop('location.url', e.target.value)}
                         className={styles.formInput}
-                        placeholder="https://maps.uniyel.com/?q=..."
+                        placeholder="https://maps.google.com/?q=..."
                       />
                     </div>
                   </div>

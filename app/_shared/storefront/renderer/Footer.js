@@ -51,7 +51,7 @@ export default function Footer({ data, brand }) {
     <div className={s.ftBottom}>
       <span>{copyright}</span>
       {data.showPayments && data.payments?.length ? <div className={s.pays}>{data.payments.map((p) => <span key={p} className={s.pay}>{p}</span>)}</div> : null}
-      {data.poweredBy && <span className={s.powered}>Powered by <b>Zailio</b></span>}
+      {data.poweredBy && <span className={s.powered}>Powered by <b>AajTeq</b></span>}
     </div>
   );
 

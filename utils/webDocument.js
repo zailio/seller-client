@@ -2,7 +2,7 @@
 // product web views). Every copy builds the exact same document so previews match what
 // customers see:
 //   client/lib/webDocument.js            (this file — the source)
-//   zailio-seller/utils/webDocument.js   (seller web preview)
+//   aajteq-seller/utils/webDocument.js   (seller web preview)
 //   aajteq/lib/widgets/web_document.dart (customer app)
 //   sellers/lib/widgets/web_document.dart (seller app preview)
 // The runtime scripts below (PASSIVE, BRIDGE, SOUND, ENFORCE) are copied verbatim.

@@ -1,9 +1,9 @@
 // The three business dashboards served by this one project.
 //
-//   seller.uniyel.com             → app/seller       (account_type 'seller')
-//   brand.uniyel.com              → app/brand        (account_type 'brand')
-//   distributor.uniyel.com        → app/distributor  (account_type 'brand_distributor')
-//   brand-distributor.uniyel.com  → app/distributor  (alias)
+//   seller.aajteq.com             → app/seller       (account_type 'seller')
+//   brand.aajteq.com              → app/brand        (account_type 'brand')
+//   distributor.aajteq.com        → app/distributor  (account_type 'brand_distributor')
+//   brand-distributor.aajteq.com  → app/distributor  (alias)
 //
 // proxy.js uses SUBDOMAIN_TO_PATH to route a subdomain to its folder. On localhost (no
 // subdomain) open /seller, /brand or /distributor directly; "/" opens /seller.

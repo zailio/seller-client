@@ -221,7 +221,7 @@ export function FooterEditor({ cfg, edit, onBack }) {
                 </div>
               )}
               <Text label="Copyright line" hint="Use {year} and {shop} as placeholders." {...b('footer.copyright')} />
-              <Toggle label="Show “Powered by Zailio”" checked={f.poweredBy} onChange={t('poweredBy')} />
+              <Toggle label="Show “Powered by AajTeq”" checked={f.poweredBy} onChange={t('poweredBy')} />
             </Group>
           </>
         )}

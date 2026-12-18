@@ -26,7 +26,7 @@ const RATES = { commission: 0.08, gst: 0.18, shippingPerOrder: 58.5, tcs: 0.005,
 
 const BANK = {
     name: 'HDFC Bank',
-    holder: 'Zailio Demo Store',
+    holder: 'AajTeq Demo Store',
     last4: '4821',
     ifsc: 'HDFC0001234',
     verified: true,

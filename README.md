@@ -1,6 +1,6 @@
-# Zailio Seller
+# AajTeq Seller Hub
 
-Standalone seller panel for the Zailio marketplace (Next.js 16 · React 19 · CSS Modules), now with **Storefront Studio** — a visual, fully customizable shop home page builder.
+AajTeq® seller, brand and distributor portals for the AajTeq marketplace (Next.js 16 · React 19 · CSS Modules), with **Storefront Studio** — a visual, fully customizable shop home page builder.
 
 ## Run
 ```bash
@@ -13,9 +13,9 @@ No backend yet? Set `NEXT_PUBLIC_DEMO=1` — a fake seller session is used, the 
 ## Three dashboards, one project
 | Subdomain | Folder | Account type |
 |---|---|---|
-| `seller.uniyel.com` | `app/seller/` | `seller` |
-| `brand.uniyel.com` | `app/brand/` | `brand` |
-| `distributor.uniyel.com` (also `brand-distributor.`) | `app/distributor/` | `brand_distributor` |
+| `seller.aajteq.com` | `app/seller/` | `seller` |
+| `brand.aajteq.com` | `app/brand/` | `brand` |
+| `distributor.aajteq.com` (also `brand-distributor.`) | `app/distributor/` | `brand_distributor` |
 
 `proxy.js` routes each subdomain to its folder (the address bar keeps `/`). On localhost open `/seller`, `/brand` or `/distributor` (or `brand.localhost:3001`). An account opened on the wrong dashboard is shown a link to its own.
 
@@ -27,6 +27,13 @@ app/
                                 coupons, event offers, settlements, storefront, ui kit (ui/)
 ```
 Folders starting with `_` never become URLs.
+
+## SEO
+Crawlers never carry the `AUTH-T` cookie, so each subdomain's public, indexable page is its sign-in screen.
+- `utils/brand.js` — brand name, domain and per-dashboard search copy (titles, descriptions, keywords). Edit copy here.
+- `app/_dashboard/seo.js` — per-dashboard `<head>`: canonical (`https://seller.aajteq.com/` etc., never taken from the Host header), Open Graph, Twitter card, and schema.org JSON-LD (Organization + WebSite + WebApplication).
+- `app/robots.js`, `app/sitemap.js`, `app/manifest.js` — served per subdomain; `app/opengraph-image.js` — the 1200×630 share card.
+- `proxy.js` passes these files through untouched (otherwise `/robots.txt` would be rewritten to `/seller/robots.txt`).
 
 ## Storefront Studio (sidebar → "Storefront Studio")
 - **Page** – reorder / hide / duplicate / delete sections; click anything on the live preview to edit it. Announcement bar, header & app bar (3 layouts), hero slider, offers, categories, products (auto or hand-picked), banners, countdown, features, text, testimonials, footer (3 layouts, links, socials, payment badges).

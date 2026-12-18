@@ -2,25 +2,42 @@ import '../styles/globals.css';
 import { SharedDataProvider } from '../context/store';
 import { WebSocketProvider } from '../context/ws';
 import TopLoadingBar from '../components/top_load';
+import { BRAND, ROLE_SEO } from '../utils/brand';
 
+// Brand-wide defaults. Each dashboard page (app/_dashboard/seo.js) adds its own
+// canonical URL, title, description, Open Graph tags and JSON-LD on top.
 export const metadata = {
-  title: { default: 'Zailio Seller Panel', template: '%s | Zailio Seller' },
-  description: 'Manage products, orders, delivery and your storefront from one premium seller workspace.',
-  robots: 'noindex, nofollow',
+  metadataBase: new URL(`https://${ROLE_SEO.seller.subdomain}.${BRAND.domain}`),
+  title: { default: ROLE_SEO.seller.title, template: `%s | ${BRAND.name}` },
+  description: ROLE_SEO.seller.description,
+  applicationName: BRAND.name,
+  authors: [{ name: BRAND.name, url: BRAND.siteUrl }],
+  creator: BRAND.name,
+  publisher: BRAND.name,
+  category: 'business',
+  formatDetection: { telephone: false, email: false, address: false },
+  // The public face of each dashboard is its sign-in screen; let search engines index it
+  // with full snippets. Signed-in views live behind the AUTH-T cookie crawlers never have.
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  },
   icons: {
     icon: [
       { url: '/icons/favicon.ico', sizes: 'any' },
       { url: '/icons/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icons/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
     ],
     apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
 };
 
-export const viewport = { width: 'device-width', initialScale: 1.0, themeColor: '#0f172a' };
+export const viewport = { width: 'device-width', initialScale: 1.0, themeColor: BRAND.themeColor };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en">
+    <html lang={BRAND.lang}>
       <body>
         <SharedDataProvider>
           <WebSocketProvider>

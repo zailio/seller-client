@@ -2,7 +2,7 @@
   "name": "aajteq-seller",
   "version": "2.0.0",
   "private": true,
-  "description": "Zailio Seller Panel — standalone Next.js app with the Storefront Studio",
+  "description": "AajTeq Seller Hub — seller, brand and distributor portals with the Storefront Studio",
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",

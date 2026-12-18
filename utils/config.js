@@ -34,6 +34,5 @@ export default {
     client_url: process.env.NEXT_PUBLIC_CLIENT_URL || 'https://aajteq.com',
     demo: process.env.NEXT_PUBLIC_DEMO === '1',
     android_link: 'https://play.google.com/store/apps/details?id=com.inrloverinfra.zailio',
-    domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || 'aajteq.com',
-    DEFAULT_OG_IMAGE: 'https://uniyel.com/og-image.png'
+    domain: process.env.NEXT_PUBLIC_COOKIE_DOMAIN || 'aajteq.com'
 };

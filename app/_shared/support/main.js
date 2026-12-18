@@ -63,14 +63,16 @@ const fmtResetDate = () => {
   quota resets itself. Loads after mount (safe for Next.js server rendering) and
   never writes until the stored value for the current key has been read.
 */
-function useMonthlyTickets(key) {
+function useMonthlyTickets(key, legacyKey) {
     const [tickets, setTickets] = useState([]);
     const [loadedKey, setLoadedKey] = useState(null);
 
     useEffect(() => {
         let stored = [];
         try {
-            const raw = window.localStorage.getItem(key);
+            // Tickets saved before the AajTeq rebrand sit under the old key: read them once,
+            // they get re-saved under the new key below.
+            const raw = window.localStorage.getItem(key) ?? (legacyKey ? window.localStorage.getItem(legacyKey) : null);
             stored = raw ? JSON.parse(raw) : [];
         } catch {
             stored = [];
@@ -109,7 +111,10 @@ export default function SupportCenter({
     onSendMessage,
 }) {
     const monthKey = getMonthKey();
-    const [tickets, setTickets] = useMonthlyTickets(`zailio-support:${sellerId}:${monthKey}`);
+    const [tickets, setTickets] = useMonthlyTickets(
+        `aajteq-support:${sellerId}:${monthKey}`,
+        `zailio-support:${sellerId}:${monthKey}`, // pre-rebrand key, read-only fallback
+    );
 
     const [activeTab, setActiveTab] = useState(TABS[0].id);
     const [activeId, setActiveId] = useState(null); // null | 'new' | ticket id
@@ -287,12 +292,12 @@ export default function SupportCenter({
     const TabIcon = tab.Icon;
 
     return (
-        <section className={styles.wrap} aria-label="Zailio seller support">
+        <section className={styles.wrap} aria-label="AajTeq seller support">
             {/* Title */}
             <div className={styles.topBar}>
                 <h2 className={styles.pageTitle}><FiLifeBuoy /> Seller support</h2>
                 <p className={styles.pageSub}>
-                    Chat with the Zailio team about your store. Each new chat uses one of your {monthlyLimit} monthly tickets,
+                    Chat with the AajTeq team about your store. Each new chat uses one of your {monthlyLimit} monthly tickets,
                     and replies inside a chat are free.
                 </p>
             </div>
@@ -607,7 +612,7 @@ export default function SupportCenter({
                                         <p className={styles.bubble}>{m.text}</p>
                                         {m.from !== 'system' && (
                                             <span className={styles.time}>
-                                                {m.from === 'agent' ? 'Zailio support, ' : ''}
+                                                {m.from === 'agent' ? 'AajTeq support, ' : ''}
                                                 {fmtTime(m.at)}
                                             </span>
                                         )}

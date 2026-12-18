@@ -91,6 +91,7 @@
 .title {
     color: #1a202c;
     text-align: center;
+    margin-top: 0.83em; /* the sign-in heading is an <h1> (SEO); keep the old <h2> spacing */
     margin-bottom: 1.5rem;
     font-size: 1.5rem;
     font-weight: 600;
@@ -436,7 +437,7 @@
     }
 }
 
-/* Signed in to the wrong dashboard (e.g. a brand account on seller.uniyel.com) */
+/* Signed in to the wrong dashboard (e.g. a brand account on seller.aajteq.com) */
 .wrongRole {
     max-width: 440px;
     margin: 12vh auto 0;

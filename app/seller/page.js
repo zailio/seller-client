@@ -1,9 +1,15 @@
-// seller.uniyel.com (and /seller on localhost)
+// seller.aajteq.com (and /seller on localhost)
 import SellerApp from './SellerApp';
 import { loadSession } from '../_dashboard/session';
+import { roleMetadata, RoleJsonLd } from '../_dashboard/seo';
 
-export const metadata = { title: 'Seller Dashboard' };
+export const generateMetadata = () => roleMetadata('seller');
 
 export default async function SellerPage() {
-    return <SellerApp result={await loadSession()} />;
+    return (
+        <>
+            <RoleJsonLd role="seller" />
+            <SellerApp result={await loadSession()} />
+        </>
+    );
 }

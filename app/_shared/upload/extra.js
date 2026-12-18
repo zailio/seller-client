@@ -453,7 +453,7 @@ const ExtrasAttachmentsTab = memo(({
                         <h3 className={styles.aff_title}>Event Offers</h3>
                         <p className={styles.aff_desc}>
                             Give customers your event discount on this product — on their birthday and during
-                            Uniyel festival events you have joined in Event Offers.
+                            AajTeq festival events you have joined in Event Offers.
                         </p>
                     </div>
 

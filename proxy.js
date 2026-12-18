@@ -3,11 +3,11 @@ import { refreshAuthCookie } from './proxy/cookie';
 import { SUBDOMAIN_TO_PATH, ROLE_PATHS } from './app/_dashboard/roles';
 
 // One project, three dashboards, chosen by subdomain:
-//   seller.uniyel.com             → /seller
-//   brand.uniyel.com              → /brand
-//   distributor.uniyel.com        → /distributor   (brand-distributor.uniyel.com too)
+//   seller.aajteq.com             → /seller
+//   brand.aajteq.com              → /brand
+//   distributor.aajteq.com        → /distributor   (brand-distributor.aajteq.com too)
 // The visitor keeps seeing "/" in the address bar. Another dashboard's path on a role
-// subdomain (e.g. brand.uniyel.com/seller) is sent back to that subdomain's own root.
+// subdomain (e.g. brand.aajteq.com/seller) is sent back to that subdomain's own root.
 // Without a role subdomain (localhost, previews) the paths work directly and "/" opens /seller.
 // Also keeps the shared AUTH-T cookie fresh on every request.
 function roleBase(host) {
@@ -16,11 +16,13 @@ function roleBase(host) {
     return hostname.includes('.') ? SUBDOMAIN_TO_PATH[sub] || null : null;
 }
 
-// Paths the dashboard routing / cookie refresh never touched (the old matcher's exclusions).
-// Proxy now runs on every request so each one is logged, but these pass straight through.
-const PASS_THROUGH = /^\/(_next|favicon\.ico|images|icons|fonts|api)/;
+// Paths the dashboard routing / cookie refresh never touches. Proxy runs on every request
+// so each one is logged, but these pass straight through. The SEO files (robots.txt,
+// sitemap.xml, manifest, Open Graph image) live at the app root and must not be
+// rewritten to /seller/robots.txt etc. on a role subdomain.
+const PASS_THROUGH = /^\/(_next|favicon\.ico|images|icons|fonts|api|robots\.txt$|sitemap\.xml$|manifest\.webmanifest$|opengraph-image|twitter-image)/;
 
-// [sellers-nextjs] 2026-12-10T10:00:00.000Z GET seller.uniyel.com/orders?x=1 ip=1.2.3.4 "Mozilla/5.0 ..."
+// [sellers-nextjs] 2026-12-10T10:00:00.000Z GET seller.aajteq.com/orders?x=1 ip=1.2.3.4 "Mozilla/5.0 ..."
 function logRequest(req) {
     const { pathname, search } = req.nextUrl;
     const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || '-';

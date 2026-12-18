@@ -108,7 +108,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         if (!orderId) return;
         const id = sessionStorage.getItem('delivery_id');
         if (id == orderId) {
-            addNotification({ h2: 'succsuss', desc: 'Payment succsuss. Please refresh the page.' });
+            addNotification({ h2: 'Payment successful', desc: 'Your payment went through. Please refresh the page.' });
             sessionStorage.removeItem('delivery_id');
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -331,7 +331,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
     const renderView = () => (renderRoleView && renderRoleView(view, ctx)) || renderSharedView(view);
 
     // Signed in, but this account belongs to another dashboard (e.g. a brand account on
-    // seller.uniyel.com). The server would refuse role-only actions anyway; send it home.
+    // seller.aajteq.com). The server would refuse role-only actions anyway; send it home.
     if (session && accountRole !== role) {
         const target = ROLES[accountRole];
         return (
@@ -352,7 +352,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             {!session ? (
                 <div className={styles.auth}>
                     <div className={styles.authContainer}>
-                        <h2 className={styles.title}>{meta.label} Authentication</h2>
+                        <h1 className={styles.title}>{meta.label} Authentication</h1>
                         <form onSubmit={handleSubmit} className={styles.authForm}>
                             <div className={styles.formGroup}>
                                 <label htmlFor="sellerId" className={styles.label}>{meta.label} ID</label>

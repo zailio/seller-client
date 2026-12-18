@@ -17,8 +17,11 @@ const Alert = () => {
         <div className={styles.dialogOverlay} onClick={onClose}>
             <div className={styles.dialogContent} onClick={(e) => e.stopPropagation()}>
                 <h3 className={styles.dialogTitle}>{currentAlert.title}</h3>
-                {currentAlert.isHtml
-                    ? <div className={styles.dialogMessage} dangerouslySetInnerHTML={{ __html: currentAlert.message }} />
+                {/* `block` lets a message carry <p>/<ul> (JSX). Messages are never parsed as an
+                    HTML string: they used to include server data (shop names, product titles),
+                    which was an XSS hole. */}
+                {currentAlert.block
+                    ? <div className={styles.dialogMessage}>{currentAlert.message}</div>
                     : <p className={styles.dialogMessage}>{currentAlert.message}</p>
                 }
                 <div className={styles.buttonsContainer}>

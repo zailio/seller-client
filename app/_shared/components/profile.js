@@ -389,26 +389,32 @@ const SellerProfile = ({
     setAccountVisibility(e.target.id);
     genAlert({
       title: `Change Account to ${accountVisibility === 'privateAccount' ? "Private" : 'Public'}?`,
-      message: accountVisibility === 'privateAccount'
-        ? ` By setting your account to private:
-              <ul style={{ margin: '0.5rem 0 1rem 1rem', paddingLeft: '1rem' }}>
-                <li>Only your approved followers will see your profile and products</li>
-                <li>New visitors will need to request to follow you</li>
-                <li>Your existing products won't appear in public searches</li>
-              </ul>
-              Are you sure you want to make this change?`
-        : ` By setting your account to public:
-              <ul style={{ margin: '0.5rem 0 1rem 1rem', paddingLeft: '1rem' }}>
-                <li>Anyone can view your profile and products</li>
-                <li>Your products will appear in public searches</li>
-                <li>New visitors won't need approval to see your content</li>
-              </ul>
-              Are you sure you want to make this change?`,
+      message: accountVisibility === 'privateAccount' ? (
+        <>
+          By setting your account to private:
+          <ul>
+            <li>Only your approved followers will see your profile and products</li>
+            <li>New visitors will need to request to follow you</li>
+            <li>Your existing products won&apos;t appear in public searches</li>
+          </ul>
+          Are you sure you want to make this change?
+        </>
+      ) : (
+        <>
+          By setting your account to public:
+          <ul>
+            <li>Anyone can view your profile and products</li>
+            <li>Your products will appear in public searches</li>
+            <li>New visitors won&apos;t need approval to see your content</li>
+          </ul>
+          Are you sure you want to make this change?
+        </>
+      ),
       confirmText: `Yes, make ${accountVisibility === 'privateAccount' ? "Private" : 'Public'}?`,
       cancelText: `No, keep ${accountVisibility === 'privateAccount' ? 'Public' : "Private"}?`,
       onConfirm: handleConfirm,
       onClose: handleCancel,
-      isHtml: true
+      block: true,
     });
   };
 

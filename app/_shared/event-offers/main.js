@@ -14,7 +14,7 @@ const STATE = {
     upcoming: { label: 'Upcoming', tone: 'neutral' },
 };
 
-// Events are run by Uniyel: festivals from the admin panel, the birthday event by the
+// Events are run by AajTeq: festivals from the admin panel, the birthday event by the
 // system. A seller only turns each one on or off and sets its discount. Discounts apply
 // only to products whose "Event offers" switch is on in Upload | Update.
 export default function EventOffers({ auth, session, addNotification }) {
@@ -80,7 +80,7 @@ export default function EventOffers({ auth, session, addNotification }) {
                     <div className={ui.itemMeta}>
                         <strong className={styles.name}>{e.name}</strong>
                         <Badge tone={st.tone}>{st.label}</Badge>
-                        <span className={styles.by}>{e.created_by === 'system' ? 'System event' : 'Uniyel event'}</span>
+                        <span className={styles.by}>{e.created_by === 'system' ? 'System event' : 'AajTeq event'}</span>
                     </div>
                     <span className={ui.cellSub} style={{ whiteSpace: 'normal' }}>
                         {e.type === 'birthday' ? e.description : `${shortDate(e.starts_at)} – ${shortDate(e.ends_at)}`}
@@ -114,7 +114,7 @@ export default function EventOffers({ auth, session, addNotification }) {
             <div className={ui.header}>
                 <div>
                     <h1 className={ui.title}>Event offers</h1>
-                    <p className={ui.subtitle}>Uniyel runs birthday and festival events. Turn on the ones you want to join and choose how much % off you give. You fund the discount.</p>
+                    <p className={ui.subtitle}>AajTeq runs birthday and festival events. Turn on the ones you want to join and choose how much % off you give. You fund the discount.</p>
                 </div>
             </div>
 
@@ -139,7 +139,7 @@ export default function EventOffers({ auth, session, addNotification }) {
                     <div className={ui.panel}>
                         <div className={ui.panelHead}><h3 className={ui.panelTitle}>Festivals & special events</h3></div>
                         {festivals.length ? festivals.map(renderRow) : (
-                            <Empty icon={FiCalendar} title="No upcoming events">Uniyel will announce festival events like Onam and Diwali here. You can join them when they appear.</Empty>
+                            <Empty icon={FiCalendar} title="No upcoming events">AajTeq will announce festival events like Onam and Diwali here. You can join them when they appear.</Empty>
                         )}
                     </div>
                 </>

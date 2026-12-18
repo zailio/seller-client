@@ -1,4 +1,4 @@
-# Zailio Seller (sellers-nextjs) — production image, served on port 4800.
+# AajTeq Seller Hub (sellers-nextjs) — production image, served on port 4800.
 # Build:  docker build -t sellers-nextjs .     (or just: npm start)
 
 FROM node:22-alpine AS deps

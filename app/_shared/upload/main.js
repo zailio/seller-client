@@ -633,23 +633,21 @@ export default function ProductUploadPage({
                 };
                 genAlert({
                     title: 'Product Found',
-                    message: `
-        <p>
-            <strong>${result.data.data.title}</strong>
-        </p>
-        <p>
-            Is this a <strong>variant</strong> of an existing product?
-        </p>
-        <p>
-            <strong>Yes:</strong> Add as a variant<br>
-            <strong>No:</strong> Update the existing product
-        </p>
-    `,
+                    message: (
+                        <>
+                            <p><strong>{result.data.data.title}</strong></p>
+                            <p>Is this a <strong>variant</strong> of an existing product?</p>
+                            <p>
+                                <strong>Yes:</strong> Add as a variant<br />
+                                <strong>No:</strong> Update the existing product
+                            </p>
+                        </>
+                    ),
                     confirmText: 'Yes, Add as Variant',
                     cancelText: 'No, Update Product',
                     onConfirm: handleConfirm,
                     onClose: handleCancel,
-                    isHtml: true
+                    block: true,
                 });
             } else {
                 addNotification({ h2: 'Product Not found!', desc: `Invalid SKU.`, tag: 'done' });
