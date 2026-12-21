@@ -5,7 +5,7 @@ import {
   FaSave, FaStore, FaPhone, FaMapMarkerAlt, FaClock,
   FaTrash, FaPlus, FaTimes,
   FaCopy, FaChevronDown, FaSort, FaEye,
-  FaExternalLinkAlt, FaEdit, FaInfoCircle, FaGlobe, FaBuilding,
+  FaEdit, FaInfoCircle, FaBuilding,
 } from 'react-icons/fa';
 import { MdEmail, MdInfo, MdLocalOffer } from 'react-icons/md';
 import { BsShop, BsTelephone } from 'react-icons/bs';
@@ -58,11 +58,6 @@ const createShop = (name = 'New Shop') => {
     leaseEndDate: '',
     openingDate: '',
 
-    // External URLs
-    external_url: [
-      { id: Date.now() + Math.floor(Math.random() * 1000) + 1, title: 'Shop Website', url: '' },
-    ],
-
     // Meta
     createdAt: now,
     updatedAt: now,
@@ -89,22 +84,6 @@ const SHOP_TYPES = [
   { id: 'showroom', name: 'Showroom', icon: <FaBuilding /> },
 ];
 
-// Common external URL headings
-const URL_HEADINGS = [
-  'Website',
-  'Product Catalog',
-  'Brochure',
-  'Menu',
-  'Price List',
-  'Catalog PDF',
-  'Video Tour',
-  'Virtual Tour',
-  'Booking Page',
-  'Order Form',
-];
-
-const MAX_EXTERNAL_URLS = 5;
-
 // Validate a single shop. Returns { errors, tab }
 const validateShop = (shop) => {
   const errors = {};
@@ -129,17 +108,6 @@ const validateShop = (shop) => {
     errors.phone = 'Invalid phone number';
     tab = tab || 'contact';
   }
-
-  shop?.external_url?.forEach((url, index) => {
-    if (url.title && url.url) {
-      try {
-        new URL(url.url);
-      } catch (_) {
-        errors[`externalUrl_${index}`] = 'Invalid URL format';
-        tab = tab || 'urls';
-      }
-    }
-  });
 
   return { errors, tab };
 };
@@ -173,7 +141,6 @@ export default function SellerShops({
         type: 'shop',
         location: { address: '', url: '', ...(shop.location || {}) },
         active_time: { ...createDefaultHours(), ...(shop.active_time || {}) },
-        external_url: Array.isArray(shop.external_url) ? shop.external_url : [],
       }))
       : [];
 
@@ -217,45 +184,6 @@ export default function SellerShops({
         }
 
         return updated;
-      })
-    );
-  };
-
-  // External URLs
-  const updateExternalUrl = (urlIndex, field, value) => {
-    setShops((prev) =>
-      prev.map((shop, index) => {
-        if (index !== activeItemIndex) return shop;
-        const updatedUrls = [...(shop.external_url || [])];
-        updatedUrls[urlIndex] = { ...updatedUrls[urlIndex], [field]: value };
-        return { ...shop, external_url: updatedUrls, updatedAt: new Date().toISOString() };
-      })
-    );
-  };
-
-  const addExternalUrl = () => {
-    const newUrl = { id: Date.now(), title: '', url: '' };
-    setShops((prev) =>
-      prev.map((shop, index) => {
-        if (index !== activeItemIndex) return shop;
-        return {
-          ...shop,
-          external_url: [...(shop.external_url || []), newUrl],
-          updatedAt: new Date().toISOString(),
-        };
-      })
-    );
-  };
-
-  const removeExternalUrl = (urlIndex) => {
-    setShops((prev) =>
-      prev.map((shop, index) => {
-        if (index !== activeItemIndex) return shop;
-        return {
-          ...shop,
-          external_url: (shop.external_url || []).filter((_, i) => i !== urlIndex),
-          updatedAt: new Date().toISOString(),
-        };
       })
     );
   };
@@ -326,11 +254,6 @@ export default function SellerShops({
       createdAt: now,
       updatedAt: now,
     };
-    duplicated.external_url = (duplicated.external_url || []).map((url, i) => ({
-      ...url,
-      id: baseId + i + 1,
-    }));
-
     const updated = [...shops, duplicated];
     setShops(updated);
     setActiveItemIndex(updated.length - 1);
@@ -397,7 +320,8 @@ export default function SellerShops({
         },
         body: JSON.stringify({
           session_id: session,
-          data: shops,
+          // external links were dropped from the shop page; stop sending old ones
+          data: shops.map(({ external_url, ...shop }) => shop),
         }),
       });
 
@@ -425,19 +349,6 @@ export default function SellerShops({
     }
   };
 
-  // URL helpers
-  const copyUrlToClipboard = (url) => {
-    navigator.clipboard.writeText(url);
-    addNotification({
-      h2: 'Success',
-      desc: 'URL copied to clipboard!',
-    });
-  };
-
-  const testUrl = (url) => {
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
-
   // Tabs configuration
   const tabs = [
     { id: 'overview', label: 'Overview', icon: <FaEye /> },
@@ -445,7 +356,6 @@ export default function SellerShops({
     { id: 'contact', label: 'Contact', icon: <FaPhone /> },
     { id: 'location', label: 'Location', icon: <FaMapMarkerAlt /> },
     { id: 'hours', label: 'Hours', icon: <FaClock /> },
-    { id: 'urls', label: 'External URLs', icon: <FaGlobe /> },
   ];
 
   // Loading state
@@ -785,32 +695,6 @@ export default function SellerShops({
                             {activeShop.todayStatus === 'open' ? 'Open Today' : 'Closed Today'}
                           </div>
                         </div>
-
-                        {/* External URLs Preview */}
-                        {activeShop.external_url?.filter((url) => url.url).length > 0 && (
-                          <div className={styles.external_urlPreview}>
-                            {activeShop.external_url
-                              .filter((url) => url.url)
-                              .slice(0, 3)
-                              .map((url) => (
-                                <a
-                                  key={url.id}
-                                  href={url.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className={styles.urlPreview}
-                                >
-                                  <FaGlobe />
-                                  <span>{url.title || 'Link'}</span>
-                                </a>
-                              ))}
-                            {activeShop.external_url.filter((url) => url.url).length > 3 && (
-                              <span className={styles.moreUrls}>
-                                +{activeShop.external_url.filter((url) => url.url).length - 3} more
-                              </span>
-                            )}
-                          </div>
-                        )}
                       </div>
 
                       <div className={styles.storeStatus}>
@@ -956,34 +840,6 @@ export default function SellerShops({
                       </div>
                     </div>
 
-                    <div className={styles.overviewCard}>
-                      <div className={styles.overviewCardHeader}>
-                        <h4 className={styles.overviewCardTitle}>
-                          <FaGlobe /> External Links
-                        </h4>
-                        <button onClick={() => setActiveTab('urls')} className={styles.editButton}>
-                          <FaEdit /> Edit
-                        </button>
-                      </div>
-                      <div className={styles.urlsOverview}>
-                        {activeShop.external_url?.filter((url) => url.url).length > 0 ? (
-                          activeShop.external_url
-                            .filter((url) => url.url)
-                            .map((url) => (
-                              <div key={url.id} className={styles.urlOverviewItem}>
-                                <div className={styles.urlHeading}>{url.title || 'Link'}</div>
-                                <div className={styles.urlValue}>
-                                  <a href={url.url} target="_blank" rel="noopener noreferrer">
-                                    {url.url.length > 40 ? `${url.url.substring(0, 40)}...` : url.url}
-                                  </a>
-                                </div>
-                              </div>
-                            ))
-                        ) : (
-                          <div className={styles.noUrls}>No external links added</div>
-                        )}
-                      </div>
-                    </div>
                   </div>
                 </div>
               )}
@@ -1257,108 +1113,6 @@ export default function SellerShops({
                     <div className={styles.hoursNote}>
                       <MdInfo />
                       <p>Set your regular business hours. These will be displayed to customers.</p>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'urls' && activeShop && (
-                <div className={styles.tabSection}>
-                  <h3 className={styles.sectionTitle}>External URLs</h3>
-                  <p className={styles.sectionSubtitle}>Add links to your website, catalogs, or other resources</p>
-
-                  <div className={styles.urlsSection}>
-                    <div className={styles.urlsList}>
-                      {(activeShop.external_url || []).map((url, index) => (
-                        <div key={url.id} className={styles.urlItem}>
-                          <div className={styles.urlItemHeader}>
-                            <div className={styles.urlNumber}>URL #{index + 1}</div>
-                            <button
-                              onClick={() => removeExternalUrl(index)}
-                              className={styles.removeUrlButton}
-                            >
-                              <FaTimes />
-                            </button>
-                          </div>
-
-                          <div className={styles.urlForm}>
-                            <div className={styles.formGroup}>
-                              <label className={styles.formLabel}>
-                                Heading
-                                {formErrors[`externalUrl_${index}`] && (
-                                  <span className={styles.errorText}> - Invalid URL</span>
-                                )}
-                              </label>
-                              <div className={styles.urlHeadingInput}>
-                                <input
-                                  type="text"
-                                  value={url.title}
-                                  onChange={(e) => updateExternalUrl(index, 'title', e.target.value)}
-                                  className={styles.formInput}
-                                  placeholder="e.g., Website, Catalog, Menu"
-                                  list="urlHeadings"
-                                />
-                                <datalist id="urlHeadings">
-                                  {URL_HEADINGS.map((title) => (
-                                    <option key={title} value={title} />
-                                  ))}
-                                </datalist>
-                              </div>
-                            </div>
-
-                            <div className={styles.formGroup}>
-                              <label className={styles.formLabel}>URL *</label>
-                              <div className={styles.urlInputGroup}>
-                                <input
-                                  type="url"
-                                  value={url.url}
-                                  onChange={(e) => updateExternalUrl(index, 'url', e.target.value)}
-                                  className={`${styles.formInput} ${formErrors[`externalUrl_${index}`] ? styles.inputError : ''}`}
-                                  placeholder="https://example.com"
-                                />
-                                <div className={styles.urlActions}>
-                                  {url.url && (
-                                    <>
-                                      <button
-                                        type="button"
-                                        onClick={() => copyUrlToClipboard(url.url)}
-                                        className={styles.urlActionButton}
-                                        title="Copy URL"
-                                      >
-                                        <FaCopy />
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => testUrl(url.url)}
-                                        className={styles.urlActionButton}
-                                        title="Test URL"
-                                      >
-                                        <FaExternalLinkAlt />
-                                      </button>
-                                    </>
-                                  )}
-                                </div>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <button
-                      onClick={addExternalUrl}
-                      className={styles.addUrlButton}
-                      disabled={(activeShop.external_url?.length || 0) >= MAX_EXTERNAL_URLS}
-                    >
-                      <FaPlus /> Add Another URL
-                    </button>
-
-                    <div className={styles.urlsNote}>
-                      <MdInfo />
-                      <p>
-                        Add up to {MAX_EXTERNAL_URLS} external links. Use titles like "Website", "Product Catalog", "Brochure", etc.
-                        Customers will see these links on your shop page.
-                      </p>
                     </div>
                   </div>
                 </div>

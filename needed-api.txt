@@ -1,0 +1,173 @@
+NEEDED BACKEND API CHANGES — seller hub (zailio-seller)
+=========================================================
+Date: 2026-12-21
+All seller endpoints follow the existing convention (utils/bizApi.js):
+  POST {SERVER_URL}/seller/<path>
+  Headers: Authorization: Bearer <auth>, Content-Type: application/json
+  Body:    { "session_id": "...", ...params }
+  Reply:   { "status": true, "data": { "status": true, ...payload } }
+           on error: data.status = false, data.message = "<shown to the seller>"
+The account role is read from the session on the server; the frontend never sends it.
+
+
+-----------------------------------------------------------------
+1. NEW  POST /seller/products/pending
+-----------------------------------------------------------------
+Used by: app/_shared/upload/PendingProducts.js
+         (Upload section → "Pending approval" tab; the tab badge uses counts.pending)
+
+Lists products this seller submitted that are not live yet: waiting for admin
+approval, or rejected by the admin. Approved products leave this list and show in
+Products (products/list) as they do today.
+
+Request body:
+  {
+    "session_id": "...",
+    "page": 1,                     // 1-based
+    "page_size": 20,
+    "search": "mini usb",          // optional — matches title or SKU (case-insensitive)
+    "status": "pending"            // optional — "pending" | "rejected"; omitted = both
+  }
+
+Response data:
+  {
+    "status": true,
+    "products": [
+      {
+        "id": 512,
+        "sku": "USBLIGHT-01",
+        "title": "Mini USB light",
+        "image": "https://cdn.../first-image.webp",   // first product image (thumbnail)
+        "category": "Electronics",                     // optional
+        "sub_category": "Lighting",                    // optional
+        "quantity": 40,                                // optional
+        "weight": 250,                                 // optional, grams
+
+        "mrp": 399,                  // product "price" field
+        "selling_price": 168,        // product "discount" field (what the product sells for)
+        "shipping_collected": 50,    // shipping charge collected from the customer
+        "packing_collected": 10,     // packing charge collected from the customer
+        "gateway_fee": 4.20,         // payment-gateway / COD collection fee
+        "marketplace_fee": 16.80,    // marketplace commission
+        "marketplace_fee_percent": 10,   // optional, shown as a note
+        "customer_pays": 228,        // total the customer pays at checkout
+        "net_amount": 147.00,        // what the seller receives =
+                                     //   customer_pays − shipping_collected − packing_collected
+                                     //   − gateway_fee − marketplace_fee
+                                     //   (before product cost, coupons, affiliate, event offers)
+
+        "status": "pending",         // "pending" | "rejected"
+        "reject_reason": null,       // admin's reason when status = "rejected"
+        "submitted_at": "2026-12-20T10:15:00.000Z"
+      }
+    ],
+    "total": 3,
+    "total_pages": 1,
+    "counts": {
+      "pending": 2,                 // ignores search/status filters
+      "rejected": 1,                // ignores search/status filters
+      "approved_this_month": 7      // optional; card shows "—" if missing
+    }
+  }
+
+Notes:
+- ALL amounts must be calculated on the server with the SAME rules the storefront
+  checkout uses, so the seller sees exactly what the customer will pay. Do not let the
+  frontend compute them (the upload page's current estimate — 95 + 40/kg shipping,
+  2.5% gateway — is only a preview).
+- If shipping/packing are already INCLUDED in the selling price (free-delivery
+  listings), return customer_pays = selling_price; the UI then labels shipping and
+  packing as "Included in the selling price". If they are added on top, return
+  customer_pays = selling_price + shipping_collected + packing_collected.
+- Amounts are numbers (rupees, up to 2 decimals), never strings.
+- Sort: newest submitted first.
+- Only this seller's own products (for brand / distributor accounts: the products
+  that account uploaded).
+
+
+-----------------------------------------------------------------
+2. CHANGE  POST /seller/search-by-sku  and  POST /seller/upload/update-product
+-----------------------------------------------------------------
+Used by: the "Edit details" / "Fix and resubmit" button in the pending drawer. It
+loads the product into the upload form by SKU (same flow as "Update by SKU").
+
+- search-by-sku must also find products that are pending or rejected (not only live).
+- update-product on a pending product: save changes, keep status = pending.
+- update-product on a rejected product: save changes, set status back to pending,
+  clear reject_reason, update submitted_at (so it re-enters the admin queue).
+
+
+-----------------------------------------------------------------
+3. ADMIN SIDE (for the pending list to have data)
+-----------------------------------------------------------------
+- Product approval must record: status (pending | approved | rejected),
+  reject_reason (text, required when rejecting), submitted_at, reviewed_at.
+- New columns on the existing products table go in a hand-run migration script
+  (existing schema policy).
+- When the admin approves or rejects, a seller notification ("Your product <title>
+  was approved / rejected: <reason>") through the existing notification bell would
+  be useful (optional).
+
+
+-----------------------------------------------------------------
+4. STORE "ABOUT" DETAILS TABLE  (customer site: https://aajteq.com/store-info/<id>)
+-----------------------------------------------------------------
+Today the About tab shows only one description paragraph. It should also show a
+details table built from what the seller fills in at Seller Hub → Shop
+(app/_shared/components/shop.js, saved with POST /seller/save-shop, data = shops[]).
+
+Fields the seller already enters per shop (no new seller-side API needed):
+  name, description, shopType (retail | wholesale | outlet | kiosk | showroom),
+  todayStatus ("open" | "closed" — the seller's manual Open/Closed switch),
+  active_time { monday..sunday: { open: "09:00", close: "18:00", closed: false } },
+  location { address, url (Google Maps link) },
+  inchargeName, phone, email, openingDate, isPrimary, status
+
+Needed on the PUBLIC store-info API (whatever endpoint the customer site uses for
+/store-info/<id>) — add a "shops" array to the response, e.g.:
+
+  "about": {
+    "description": "A reliable and innovative e-commerce platform ...",
+    "shops": [
+      {
+        "name": "Main shop",
+        "shop_type": "Retail Shop",
+        "is_primary": true,
+        "status_now": "open",            // computed on the server, see below
+        "status_label": "Open now · closes 6:00 PM",
+        "today_status": "open",          // seller's manual switch
+        "hours": { "monday": { "open": "09:00", "close": "18:00", "closed": false }, ... },
+        "address": "Thaze PHED, Mavoor 673661, Kozhikode, Kerala",
+        "map_url": "https://maps.google.com/...",
+        "incharge_name": "…",
+        "phone": "…",
+        "email": "…",
+        "opening_date": "2021-04-01"
+      }
+    ]
+  }
+
+Rules:
+- status_now = "closed" if today_status = "closed" (seller marked closed today);
+  otherwise "open" only when the current time in Asia/Kolkata is inside today's
+  open–close range and the day is not marked closed; else "closed"
+  (status_label e.g. "Closed · opens Mon 9:00 AM").
+- Return only shops with status = "active"; primary shop first, then the seller's order.
+- Do not expose rentAmount, areaSqft or leaseEndDate publicly (internal fields).
+- Respect privacy: phone/email only if the seller's account is public (or add a
+  "show contact" flag later).
+- Customer site renders a key/value table per shop: Status (Open/Closed badge),
+  Shop type, Address (+ "Open in Maps" link), Today's hours / weekly hours,
+  Contact person, Phone, Email, Since (opening date).
+
+
+-----------------------------------------------------------------
+5. EXTERNAL URLs REMOVED
+-----------------------------------------------------------------
+The "External URLs" tab was removed from Seller Hub → Shop. The frontend no longer
+sends shops[].external_url to POST /seller/save-shop.
+
+- save-shop: ignore / drop external_url if it still arrives (old clients) and remove
+  it from stored shop JSON on the next save.
+- Public store-info API and the customer site: stop returning / rendering
+  external_url links.

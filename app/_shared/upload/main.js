@@ -19,6 +19,7 @@ import ReviewUploadTab from './reviewAndUpload';
 import TabNavigation from './tab';
 import WebViewTab, { EMPTY_WEBVIEW } from './webview';
 import ProductVideos, { MAX_PRODUCT_VIDEOS, loadProductVideos, toVideoItem } from './videos';
+import PendingProducts from './PendingProducts';
 
 // utils/predefinedOptions.js
 const predefinedOptions = {
@@ -163,6 +164,10 @@ export default function ProductUploadPage({
     const [selectedSubCategory, setSelectedSubCategory] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     const [activeTab, setActiveTab] = useState('basic');
+    // 'upload' = the upload form, 'pending' = products waiting for admin approval
+    const [section, setSection] = useState('upload');
+    const [pendingCount, setPendingCount] = useState(null);
+    const [pendingRefresh, setPendingRefresh] = useState(0);
     const [attachments, setAttachments] = useState([]);
     const [selectedHighlight, setSelectedHighlight] = useState([]);
     const [comboOffers, setComboOffers] = useState([]);
@@ -761,7 +766,8 @@ export default function ProductUploadPage({
             const result = await res.json();
 
             if (result.data.status) {
-                addNotification({ h2: 'Submitted for approval', desc: 'Your product goes live once our team approves it.', tag: 'done' });
+                addNotification({ h2: 'Submitted for approval', desc: 'Your product goes live once our team approves it. Track it in Pending approval.', tag: 'done' });
+                setPendingRefresh((n) => n + 1);
                 setOnUpload(false);
                 setSelectedWareHouse('');
                 // Reset form
@@ -791,11 +797,36 @@ export default function ProductUploadPage({
         <div className={styles.container}>
             <div className={styles.titleHeader}>
                 <h1>Product Upload Center</h1>
-                <form onSubmit={loadSKUProduct} className={styles.skuSearch}>
+                {section === 'upload' && <form onSubmit={loadSKUProduct} className={styles.skuSearch}>
                     <input type="text" value={skuSearch} onChange={(e) => setSkuSearch(e.target.value.toUpperCase())} placeholder='Update by SKU' />
                     {loadedSku ? <MdClose size={20} onClick={() => { setLoadedSku(false); setVideos([]); setRemoveVideoIds([]); }} /> : <FaSearch size={20} onClick={loadSKUProduct} />}
-                </form>
+                </form>}
             </div>
+
+            <div className={styles.sectionSwitch} role="tablist" aria-label="Upload sections">
+                <button type="button" role="tab" aria-selected={section === 'upload'} className={section === 'upload' ? styles.sectionActive : ''} onClick={() => setSection('upload')}>
+                    {loadedSku ? 'Edit product' : 'Upload product'}
+                </button>
+                <button type="button" role="tab" aria-selected={section === 'pending'} className={section === 'pending' ? styles.sectionActive : ''} onClick={() => setSection('pending')}>
+                    Pending approval
+                    {pendingCount > 0 && <span className={styles.sectionCount}>{pendingCount}</span>}
+                </button>
+            </div>
+
+            {/* always mounted: loads the pending count for the badge and refreshes after each upload */}
+            <div hidden={section !== 'pending'}>
+                <PendingProducts
+                    auth={auth}
+                    session={session}
+                    addNotification={addNotification}
+                    refreshKey={pendingRefresh}
+                    onCounts={(c) => setPendingCount(c.pending ?? 0)}
+                    onEdit={(sku) => { setSection('upload'); setSkuSearch(sku); setActiveTab('basic'); loadSKUProduct(null, sku); }}
+                />
+            </div>
+
+            {/* upload form stays mounted so a half-filled form or running upload survives switching */}
+            <div hidden={section !== 'upload'}>
 
             {brandContext && !loadedSku && (
                 <div className={styles.brandBanner} data-mode={brandContext.brand_mode}>
@@ -945,6 +976,7 @@ export default function ProductUploadPage({
                 loadedSku={loadedSku}
                 amounts={amounts}
             />}
+            </div>
         </div>
     );
 }
