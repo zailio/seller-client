@@ -74,6 +74,13 @@
     overflow: hidden;
 }
 
+/* The panel is a flex column: only the list may shrink, never the header, chips or footer. */
+.head,
+.chips,
+.footer {
+    flex-shrink: 0;
+}
+
 .head {
     display: flex;
     align-items: center;
@@ -108,8 +115,18 @@
     gap: 6px;
     padding: 4px 16px 12px;
     overflow-x: auto;
+    overflow-y: hidden;
+    scroll-padding: 0 16px;
     scrollbar-width: none;
     border-bottom: 1px solid var(--n-border);
+    /* fade the right edge so it reads as "scroll for more" */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+}
+
+.chips[data-end='true'] {
+    -webkit-mask-image: none;
+    mask-image: none;
 }
 
 .chips::-webkit-scrollbar {
@@ -190,6 +207,18 @@
     white-space: normal !important;
     overflow: visible !important;
     max-width: none !important;
+}
+
+/* globals.css makes everything inside a <button> one line with an ellipsis; rows wrap. */
+.itemMain * {
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    max-width: none !important;
+}
+
+.itemMain .body {
+    overflow: hidden !important;
 }
 
 .itemMain:hover .title {

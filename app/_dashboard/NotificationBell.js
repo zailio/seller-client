@@ -14,6 +14,17 @@ export default function NotificationBell({ auth, session, summary, onNavigate, o
     const [open, setOpen] = useState(false);
     const [category, setCategory] = useState('all');
     const root = useRef(null);
+    const chipsRef = useRef(null);
+    const [chipsAtEnd, setChipsAtEnd] = useState(false);
+
+    const checkChipsEnd = () => {
+        const el = chipsRef.current;
+        if (el) setChipsAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+    };
+
+    useEffect(() => {
+        if (open) checkChipsEnd();
+    }, [open]);
     const serverFilters = Boolean(summary.byCategory && Object.keys(summary.byCategory).length);
 
     const list = useNotificationList({
@@ -72,7 +83,14 @@ export default function NotificationBell({ auth, session, summary, onNavigate, o
                         </button>
                     </div>
 
-                    <div className={styles.chips} role="tablist" aria-label="Filter notifications">
+                    <div
+                        className={styles.chips}
+                        role="tablist"
+                        aria-label="Filter notifications"
+                        ref={chipsRef}
+                        data-end={chipsAtEnd}
+                        onScroll={checkChipsEnd}
+                    >
                         {CATEGORIES.map((c) => {
                             const n = countFor(c.key);
                             return (
@@ -83,7 +101,10 @@ export default function NotificationBell({ auth, session, summary, onNavigate, o
                                     aria-selected={category === c.key}
                                     className={styles.chip}
                                     data-active={category === c.key}
-                                    onClick={() => setCategory(c.key)}
+                                    onClick={(e) => {
+                                        setCategory(c.key);
+                                        e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+                                    }}
                                 >
                                     {c.label}
                                     {n > 0 && <span className={styles.chipCount}>{n > 99 ? '99+' : n}</span>}
