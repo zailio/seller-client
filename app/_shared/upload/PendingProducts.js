@@ -6,10 +6,14 @@ import ui from '../ui/ui.module.css';
 import { bizPost } from '../../../utils/bizApi';
 import { rupees, shortDate, timeAgo } from '../ui/format';
 import { Badge, Drawer, Empty, Pager, SkeletonRows, Spinner, Thumb, cx, useDebouncedEffect } from '../ui/parts';
+import { fieldLabel } from './fields';
 
 // Products the seller submitted that are still waiting for (or failed) admin approval.
 // Every amount comes from the server (POST /seller/products/pending — see needed-api.txt),
 // so this list always matches what the customer will actually pay once it goes live.
+// Changes to a live product are here too (status "pending", is_update: true, changed_fields):
+// the live product stays as it is until approved. A rejected update is not listed — the seller
+// gets a notification with the reason instead.
 
 const STATUS = {
     pending: { label: 'Pending approval', tone: 'warning' },
@@ -23,6 +27,7 @@ const FILTERS = [
 ];
 
 const money = (n) => rupees(n, { decimals: 2 });
+const changedList = (p) => (Array.isArray(p.changed_fields) ? p.changed_fields.map(fieldLabel).join(', ') : '');
 
 export default function PendingProducts({ auth, session, addNotification, onEdit, refreshKey = 0, onCounts }) {
     const creds = useMemo(() => ({ auth, session }), [auth, session]);
@@ -127,7 +132,11 @@ export default function PendingProducts({ auth, session, addNotification, onEdit
                                             <div className={ui.productCell}>
                                                 <Thumb src={p.image} />
                                                 <div style={{ minWidth: 0 }}>
-                                                    <span className={ui.cellTitle} title={p.title}>{p.title}</span>
+                                                    <span className={ui.cellTitle} title={p.title}>
+                                                        {p.is_update && <><Badge tone="info" title="Changes to a live product">Update</Badge>{' '}</>}
+                                                        {p.title}
+                                                    </span>
+                                                    {p.is_update && changedList(p) && <span className={ui.cellSub}>Changed: {changedList(p)}</span>}
                                                     <span className={cx(ui.cellSub, ui.mono)}>{p.sku} · {timeAgo(p.submitted_at)}</span>
                                                 </div>
                                             </div>
@@ -175,7 +184,22 @@ function PendingDrawer({ product, onClose, onEdit, addNotification }) {
     const discount = p.mrp > p.selling_price ? Math.round(((p.mrp - p.selling_price) / p.mrp) * 100) : 0;
 
     return (
-        <Drawer open onClose={onClose} title={p.title} subtitle={`Submitted ${shortDate(p.submitted_at)}`} actions={<Badge tone={st.tone}>{st.label}</Badge>}>
+        <Drawer
+            open
+            onClose={onClose}
+            title={p.title}
+            subtitle={`${p.is_update ? 'Changes sent' : 'Submitted'} ${shortDate(p.submitted_at)}`}
+            actions={<>{p.is_update && <Badge tone="info">Update</Badge>} <Badge tone={st.tone}>{st.label}</Badge></>}
+        >
+            {p.is_update && (
+                <section className={ui.section}>
+                    <div className={ui.notice}>
+                        <strong>Changes to your live product</strong>
+                        {changedList(p) && <><br />Changed: {changedList(p)}</>}
+                        <br />Buyers see the live version until our team approves these changes. Price and stock changes are already live.
+                    </div>
+                </section>
+            )}
             {p.status === 'rejected' && (
                 <section className={ui.section}>
                     <div className={cx(ui.notice, ui.noticeWarn)} style={{ display: 'flex', gap: 8 }}>

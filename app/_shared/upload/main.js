@@ -3,6 +3,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import styles from './css/main.module.css';
+import { fieldLabel } from './fields';
 import config from '../../../utils/config';
 import { useWebSocket } from '../../../context/ws';
 import { FaSearch } from 'react-icons/fa';
@@ -155,6 +156,9 @@ export default function ProductUploadPage({
     const [brandContext, setBrandContext] = useState(null);
     const [selectedBrandId, setSelectedBrandId] = useState('');
     const [loadedSku, setLoadedSku] = useState(false);
+    // the loaded product has changes still waiting for admin approval (search-by-sku already
+    // returns those values, so the seller continues the same edit)
+    const [pendingUpdate, setPendingUpdate] = useState(null); // null | { fields: string[] }
     const [isLoading, setIsLoading] = useState(false);
     const [onUpload, setOnUpload] = useState(false);
     const [searchedCategory, setSearchedCategory] = useState([]);
@@ -623,13 +627,17 @@ export default function ProductUploadPage({
 
                     setImgDon(true);
                     setLoadedSku(result.data.sku);
+                    setPendingUpdate(result.data.update_pending
+                        ? { fields: Array.isArray(result.data.pending_fields) ? result.data.pending_fields : [] }
+                        : null);
                     setSelectedWareHouse(result.data.warehouseName);
                     setId(result.data.data.id);
 
                     // videos already on this product
                     setRemoveVideoIds([]);
                     if (Array.isArray(result.data.data.videos)) {
-                        setVideos(result.data.data.videos.map((v) => toVideoItem(v, true)));
+                        // a "draft" video belongs to the waiting update: not saved on the live product yet
+                        setVideos(result.data.data.videos.map((v) => toVideoItem(v, v.status !== 'draft')));
                     } else {
                         setVideos([]);
                         loadProductVideos({ auth, session, productId: result.data.data.id })
@@ -656,7 +664,7 @@ export default function ProductUploadPage({
                 });
             } else {
                 addNotification({ h2: 'Product Not found!', desc: `Invalid SKU.`, tag: 'done' });
-                if (loadedSku) { setLoadedSku(false); setVideos([]); setRemoveVideoIds([]); }
+                if (loadedSku) { setLoadedSku(false); setPendingUpdate(null); setVideos([]); setRemoveVideoIds([]); }
             }
         } catch (e) {
             console.log(e);
@@ -766,7 +774,15 @@ export default function ProductUploadPage({
             const result = await res.json();
 
             if (result.data.status) {
-                addNotification({ h2: 'Submitted for approval', desc: 'Your product goes live once our team approves it. Track it in Pending approval.', tag: 'done' });
+                // a live product (approval_status "approved"): content changes wait for approval,
+                // price / stock go live at once; a new or not-yet-approved product: as before
+                if (result.data.approval_status === 'approved' && result.data.update_pending) {
+                    addNotification({ h2: 'Changes sent for approval', desc: 'Your live product stays as it is until then. Price and stock are already updated.', tag: 'done' });
+                } else if (result.data.approval_status === 'approved') {
+                    addNotification({ h2: 'Saved', desc: 'Your product is updated.', tag: 'done' });
+                } else {
+                    addNotification({ h2: 'Submitted for approval', desc: 'Your product goes live once our team approves it. Track it in Pending approval.', tag: 'done' });
+                }
                 setPendingRefresh((n) => n + 1);
                 setOnUpload(false);
                 setSelectedWareHouse('');
@@ -780,6 +796,7 @@ export default function ProductUploadPage({
                 setBaUploading(false);
                 setImgDon(false);
                 setLoadedSku(false);
+                setPendingUpdate(null);
                 setId(null);
                 setVideos([]);
                 setRemoveVideoIds([]);
@@ -799,7 +816,7 @@ export default function ProductUploadPage({
                 <h1>Product Upload Center</h1>
                 {section === 'upload' && <form onSubmit={loadSKUProduct} className={styles.skuSearch}>
                     <input type="text" value={skuSearch} onChange={(e) => setSkuSearch(e.target.value.toUpperCase())} placeholder='Update by SKU' />
-                    {loadedSku ? <MdClose size={20} onClick={() => { setLoadedSku(false); setVideos([]); setRemoveVideoIds([]); }} /> : <FaSearch size={20} onClick={loadSKUProduct} />}
+                    {loadedSku ? <MdClose size={20} onClick={() => { setLoadedSku(false); setPendingUpdate(null); setVideos([]); setRemoveVideoIds([]); }} /> : <FaSearch size={20} onClick={loadSKUProduct} />}
                 </form>}
             </div>
 
@@ -827,6 +844,16 @@ export default function ProductUploadPage({
 
             {/* upload form stays mounted so a half-filled form or running upload survives switching */}
             <div hidden={section !== 'upload'}>
+
+            {loadedSku && pendingUpdate && (
+                <div className={styles.brandBanner} data-mode="pending-update" role="status">
+                    <p>
+                        <strong>You are editing changes that are still waiting for approval.</strong>
+                        {pendingUpdate.fields.length > 0 && <> Waiting: {pendingUpdate.fields.map(fieldLabel).join(', ')}.</>}
+                        {' '}Your live product stays as it is until they are approved. Putting a field back to its live value withdraws that change.
+                    </p>
+                </div>
+            )}
 
             {brandContext && !loadedSku && (
                 <div className={styles.brandBanner} data-mode={brandContext.brand_mode}>

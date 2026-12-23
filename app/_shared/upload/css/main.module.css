@@ -90,6 +90,12 @@
     margin: 0;
 }
 
+.brandBanner[data-mode='pending-update'] {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #78350f;
+}
+
 .brandBanner[data-mode='generic'] {
     border-color: #e5e7eb;
     background: #f9fafb;
