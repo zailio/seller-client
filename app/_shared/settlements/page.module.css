@@ -20,7 +20,7 @@
 
     max-width: 1480px;
     margin: 0 auto;
-    padding: 24px 20px 48px;
+    padding: 24px 24px 48px;
     color: var(--text);
     box-sizing: border-box;
 }
@@ -1324,5 +1324,13 @@
     .wrap *::after {
         transition: none !important;
         animation: none !important;
+    }
+}
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .wrap {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }

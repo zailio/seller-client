@@ -5,7 +5,7 @@
     --border: #e8eaf0;
     --bg-soft: #f6f7fb;
     margin: 0 auto;
-    padding: 24px 16px 120px;
+    padding: 24px 24px 120px;
     color: var(--text);
 }
 
@@ -563,5 +563,13 @@
     .actionBtns>* {
         flex: 1;
         justify-content: center;
+    }
+}
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .wrap {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }

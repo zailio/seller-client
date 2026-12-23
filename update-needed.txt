@@ -1,0 +1,303 @@
+BACKEND UPDATES NEEDED — Seller Hub UI refresh (zailio-seller)
+==============================================================
+Date: 2026-12-23
+Server: server-aajteq
+
+Every endpoint follows the existing convention (utils/bizApi.js):
+  POST {SERVER_URL}/seller/<path>
+  Headers: Authorization: Bearer <auth>, Content-Type: application/json
+  Body:    { "session_id": "...", ...params }
+  Reply:   { "status": true, "data": { "status": true, ...payload } }
+           on error: data.status = false, data.message = "<shown to the seller>"
+The account is read from the session on the server (business_route, ALL_ROLES).
+
+The frontend already calls everything below and FALLS BACK safely while it is missing:
+  - no unread-summary      → bell shows the total only, no counts on sidebar items or chips
+  - no `category` on list  → rows are filtered in the browser (only the loaded page)
+  - no `tab` on mark-read  → sidebar counts come back on the next poll
+  - no store-info/*        → Store info saves description, address, map link and hours
+                              through the old save-shop (see 2.4); business fields are lost
+
+Contents
+  1. Notifications: categories, counts per category / screen, filtered list
+  2. Store info: editable from Profile → Store info, shown on aajteq.com/store-info/<id>
+  3. Small fixes found while doing this
+
+
+=================================================================
+1. NOTIFICATIONS
+=================================================================
+Files: business/inbox.js, api/business/routes.js (section "notifications (dashboard inbox)")
+
+Frontend:
+  app/_dashboard/notifications.js       categories, useNotificationSummary, useNotificationList
+  app/_dashboard/NotificationBell.js    bell dropdown with category chips + "View all"
+  app/_shared/notifications/main.js     full Notifications screen (opened from "View all";
+                                         not in the sidebar)
+  app/_dashboard/Shell.js               red count on sidebar items (Orders, Chats, ...)
+
+Categories = SELLER_CATEGORIES in notification/constants/notificationCategories.js:
+  chats, order, promo, review, follower, interaction
+A row's category = NOTIFICATION_EVENTS[row.event].category
+(notification/constants/notificationTypes.js). Today that gives:
+  order        seller_new_order, seller_order_cancelled_by_user, seller_order_status,
+               seller_low_stock, seller_account_activated
+  chats        seller_customer_message
+  review       seller_new_review
+  follower     seller_new_follower
+  interaction  seller_new_comment, seller_new_question, seller_product_review,
+               seller_distributor_request, seller_distributor_decision
+  promo        (no seller event yet — see 1.6)
+
+No migration is needed: filter with `event IN (<events of that category>)`. Build the
+category → events map once from NOTIFICATION_EVENTS (recipient === SELLER) so new events
+are picked up automatically. (Optional later: a `category` column on seller_inbox, set in
+save_to_seller_inbox, if the IN list gets slow. New columns go in a hand-run migration.)
+
+
+-----------------------------------------------------------------
+1.1  NEW  POST /seller/notifications/unread-summary
+-----------------------------------------------------------------
+Used by: bell badge, filter chips, sidebar counts. Polled every 60 s while the tab is
+visible, and on window focus. Must be cheap: one grouped COUNT.
+
+Request:  { "session_id": "..." }
+
+Response data:
+  {
+    "status": true,
+    "total": 14,                       // all unread (same as unread-count today)
+    "by_category": {                   // unread per category; send EVERY category, 0 included
+      "order": 6, "chats": 3, "review": 1, "interaction": 2, "follower": 2, "promo": 0
+    },
+    "by_tab": {                        // unread per dashboard screen = row.ref.tab
+      "orders": 6,
+      "chats": 3,
+      "feedback:reviews": 1,           // the frontend adds feedback:* into "products"
+      "feedback:comments": 1,
+      "feedback:questions": 1,
+      "products": 0,
+      "distributors": 0
+    }
+  }
+
+SQL idea:
+  SELECT event, ref->>'tab' AS tab, COUNT(*) FROM seller_inbox
+   WHERE seller_id = $1 AND read = false GROUP BY event, tab;
+  then fold events into categories in JS.
+
+Notes:
+- by_category MUST be present (even all zeros). The frontend uses its presence to know
+  the server understands `category` on list / mark-all-read (1.2, 1.4). Without it the
+  "Mark all read" button on a category only marks the rows on screen.
+- Keep /notifications/unread-count working (older frontends).
+
+
+-----------------------------------------------------------------
+1.2  CHANGE  POST /seller/notifications/list
+-----------------------------------------------------------------
+New optional request field:
+  "category": "order" | "chats" | "review" | "interaction" | "follower" | "promo"
+  (omitted = all, as today). Unknown value → data.status = false, message "Unknown category".
+
+Existing fields stay: page, limit (max 50), unread_only.
+total / total_pages / has_more must be computed AFTER the category filter.
+
+Add `category` to every row:
+  { "id": 91, "event": "seller_new_order", "category": "order",
+    "title": "...", "body": "...", "ref": { "type": "order", "id": 5512, "tab": "orders" },
+    "read": false, "read_at": null, "createdAt": "..." }
+
+
+-----------------------------------------------------------------
+1.3  CHANGE  POST /seller/notifications/mark-read
+-----------------------------------------------------------------
+Today: { ids: [..] }. Add two optional alternatives (exactly one of ids / tab / category):
+
+  { "tab": "orders" }        mark every unread row whose ref.tab is this screen.
+                             "products" must also match "feedback:reviews",
+                             "feedback:comments", "feedback:questions" and "products".
+  { "category": "chats" }    mark every unread row of this category.
+
+Called when the seller opens a sidebar screen that has a count: opening Orders clears
+the Orders count (and lowers the bell total by the same amount).
+Response unchanged: { updated: <number> }.
+
+
+-----------------------------------------------------------------
+1.4  CHANGE  POST /seller/notifications/mark-all-read
+-----------------------------------------------------------------
+New optional field "category" (same values as 1.2). With it, only that category is
+marked. Without it, everything (as today).
+IMPORTANT: until this is deployed, never return by_category from unread-summary —
+otherwise "Mark all read" on the Orders filter would mark ALL notifications read.
+
+
+-----------------------------------------------------------------
+1.5  ref.tab values (business/inbox.js TAB_FOR_ENTITY / TAB_FOR_EVENT)
+-----------------------------------------------------------------
+The sidebar count for a screen = unread rows with that ref.tab, so every event needs the
+right tab. Please check / add:
+  seller_customer_message      → "chats"            (entity customer_chat: already OK)
+  seller_new_follower          → null today (entity "seller"). No followers screen exists;
+                                  keep null — it is still counted in by_category.follower
+                                  and shows under the "Followers" filter.
+  seller_account_activated     → null is fine.
+  seller_product_review        → "upload"  (product approval / rejection; the seller fixes
+                                  and resubmits from Upload → Pending approval). Today it
+                                  falls to "products" through entity product.
+  promo events (1.6)           → "coupons" or "event-offers"
+
+Existing rows keep their stored ref; only new rows need the change.
+
+
+-----------------------------------------------------------------
+1.6  Promo notifications (SELLER_CATEGORIES.PROMO) — optional
+-----------------------------------------------------------------
+There is no seller event in category "promo" yet, so the "Promotions" filter is always
+empty and Coupons never shows a count. Candidates (add to NOTIFICATION_EVENTS +
+notification/seller/templates.js, recipient SELLER, category PROMO, channels PUSH+INBOX):
+  seller_coupon_used         "Coupon SAVE10 was used on order #5512"   ref.tab "coupons"
+  seller_coupon_expiring     "Coupon SAVE10 expires in 2 days"          ref.tab "coupons"
+  seller_event_offer_started "Diwali offers started — 12 products on offer" ref.tab "event-offers"
+Respect the seller's push_status.promo preference for push; the inbox row is always saved
+(same as the other events).
+
+
+-----------------------------------------------------------------
+1.7  Chats in the inbox
+-----------------------------------------------------------------
+seller_customer_message is the only source of the Chats count. If it is only created
+when the seller has no live socket, the dashboard Chats count stays 0 while the seller is
+online. Please save the inbox row for every new customer conversation message
+(throttled per chat, e.g. FREQUENCY.CHAT_BURST — one row per chat per 2 minutes is
+enough), even when push is skipped because the seller is connected.
+
+
+=================================================================
+2. STORE INFO  (Profile → Store info; public page aajteq.com/store-info/<id>)
+=================================================================
+Frontend: app/_shared/components/profile.js (tab "Store info")
+
+The seller edits, in one place, what customers see in the store page About tab:
+description, business details, location, business hours and (optional) public contact.
+Stored on the sellers row (desc, location, active_time already exist; the rest is new).
+
+
+-----------------------------------------------------------------
+2.1  NEW  POST /seller/store-info/get
+-----------------------------------------------------------------
+Request:  { "session_id": "..." }
+Response data:
+  {
+    "status": true,
+    "seller_id": 1,                        // used for the "Store page" / "Preview" links:
+                                           //   {client_url}/store-info/<seller_id>
+    "store_info": {
+      "description": "A reliable and innovative ...",      // sellers.desc
+      "business_type": "retailer",          // retailer | wholesaler | manufacturer | reseller
+                                            // | handmade | service | other | ""
+      "business_category": "Home decor",    // free text, max 80
+      "established_year": 2019,             // number or null
+      "gstin": "22AAAAA0000A1Z5",           // "" if none — PRIVATE, never on the public page
+      "online_only": false,                 // true = no physical shop
+      "location": {                         // sellers.location (extend the JSON)
+        "address": "Thaze PHED, Mavoor",
+        "district": "Kozhikode",
+        "state": "Kerala",
+        "pincode": "673661",
+        "url": "https://maps.google.com/..."
+      },
+      "active_time": {                      // sellers.active_time (unchanged shape)
+        "monday":    { "open": "09:00", "close": "18:00", "closed": false },
+        ...
+        "sunday":    { "open": "09:00", "close": "18:00", "closed": true }
+      },
+      "show_contact": false,
+      "public_phone": "",
+      "public_email": ""
+    }
+  }
+Missing values: send "" / null / false, never omit the key.
+
+
+-----------------------------------------------------------------
+2.2  NEW  POST /seller/store-info/update
+-----------------------------------------------------------------
+Request:  { "session_id": "...", "data": { <same shape as store_info above> } }
+Response: { "status": true, "store_info": { <saved values, cleaned> } }
+
+Validation (server is the authority; the form checks the same rules):
+  description         string, max 1000 chars (today save-shop cuts desc to 180 — raise the
+                      column / limit; customer page already handles long text with "more")
+  business_type       one of the list above or ""
+  business_category   max 80
+  established_year    null or 1900..current year
+  gstin               "" or /^[0-9A-Z]{15}$/ (store uppercase). Optional: verify checksum.
+  online_only         boolean. When true, clear location.
+  location.address    max 200; district/state max 60; pincode "" or 6 digits
+  location.url        "" or http(s) URL (customer site only opens http/https anyway)
+  active_time         only the 7 day keys; open/close "HH:MM"; closed boolean; an open day
+                      needs both times
+  show_contact        boolean
+  public_phone        max 15, digits / + / spaces; public_email valid email, max 120
+Unknown keys are dropped. Error → data.status = false with a message the seller can act on.
+
+New columns on sellers (hand-run migration script, existing schema policy):
+  business_type VARCHAR(20), business_category VARCHAR(80), established_year SMALLINT,
+  gstin VARCHAR(15), online_only BOOLEAN DEFAULT false, show_contact BOOLEAN DEFAULT false,
+  public_phone VARCHAR(15), public_email VARCHAR(120)
+(or one JSONB column "store_details" holding them — either is fine for the frontend).
+
+
+-----------------------------------------------------------------
+2.3  CHANGE  GET /storefront/get-store?id=<id>  (public; data.storeInfo)
+-----------------------------------------------------------------
+Customer page: client/app/(site)/store-info/[id]/_lib/storeModels.js parseProfile() and
+client.jsx AboutTab. Add to storeInfo:
+  "business_type": "retailer",
+  "business_category": "Home decor",
+  "established_year": 2019,
+  "gst_registered": true,               // boolean only — NEVER send the GSTIN itself
+  "online_only": false,
+  "location": { "address", "district", "state", "pincode", "url" },
+  "contact": { "phone": "...", "email": "..." }   // ONLY when show_contact = true and
+                                                   // the account is public; else omit
+Customer site (client repo) then shows in "Business info": Business type, What they sell,
+Established, GST registered ✓; Location shows address + district, state, pincode;
+online_only shows the existing "Online only" block. Old servers without these keys keep
+working (the page already reads them defensively).
+
+
+-----------------------------------------------------------------
+2.4  Old path still used as fallback: POST /seller/save-shop
+-----------------------------------------------------------------
+Until 2.2 exists, Store info falls back to save-shop with
+  data: [{ type: "store", name, email, desc, active_time, location: { address, url } }]
+(district/state/pincode are joined into address). That keeps description, address, map
+link and hours working today. Once 2.2 is live, nothing else changes on the frontend.
+
+BUG in save-shop (api/seller/shop/shop.js): the Shop screen (app/_shared/components/shop.js)
+sends only `type: "shop"` entries, so `data.find(each => each.type === 'store')` is
+undefined and `storeInfo.name` throws → "Internal server error" on every Shop save.
+Fix: if there is no type "store" entry, skip the seller-column update and only save the
+shops[] list (the shops JSON the Shop screen manages — see needed-api.txt section 4).
+
+
+-----------------------------------------------------------------
+2.5  CHANGE  POST /seller/get-profile
+-----------------------------------------------------------------
+Add "seller_id" next to sub_dom (top level of data). Profile uses it for the
+"Store page" link in the header (falls back to store-info/get's seller_id).
+
+
+=================================================================
+3. SMALL FIXES
+=================================================================
+- get-profile: key "account_isibility" is misspelled. The frontend reads it as is; if you
+  rename it to "account_visibility", send both for one release.
+- Profile no longer has a Notifications tab (it showed sample data). Notification
+  preferences (sellers.push_status: chats, order, promo, review, follower, interaction)
+  stay app-only for now. If the web should edit them later, add
+  notifications/preferences/get + /update returning DEFAULT_SELLER_PREFERENCES merged with
+  sellers.push_status — not needed for this release.

@@ -8,7 +8,7 @@ import { IoChatbubbleEllipsesOutline, IoAdd, IoLogoStackoverflow } from 'react-i
 import { IoIosPricetags } from 'react-icons/io';
 import { BsGraphUp } from 'react-icons/bs';
 import { FaShop, FaMoneyBills } from 'react-icons/fa6';
-import { FiLayout, FiGift, FiUsers, FiTrendingUp } from 'react-icons/fi';
+import { FiLayout, FiGift, FiUsers, FiTrendingUp, FiBell } from 'react-icons/fi';
 
 export const ITEMS = Object.freeze({
     // role-specific
@@ -36,4 +36,6 @@ export const ITEMS = Object.freeze({
     analytics: { label: 'Analytics', icon: BsGraphUp, color: '#059669' },
     profile: { label: 'Profile', icon: CiUser, color: '#DB2777' },
     support: { label: 'Support Agent', icon: MdOutlineSupportAgent, color: '#0284C7' },
+    // opened from the bell ("View all"); not listed in any sidebar
+    notifications: { label: 'Notifications', icon: FiBell, color: '#2563EB' },
 });

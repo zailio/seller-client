@@ -30,7 +30,7 @@
   position: relative;
   max-width: 1400px;
   margin: 0 auto;
-  padding: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
 }
@@ -468,4 +468,12 @@
 .cancelBtn {
   background-color: #DC3545;
   color: white;
+}
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .container {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
 }

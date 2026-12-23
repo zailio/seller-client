@@ -987,3 +987,11 @@
         height: 380px;
     }
 }
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .wrap {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+}

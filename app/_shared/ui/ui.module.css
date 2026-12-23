@@ -1043,3 +1043,10 @@
 .iconBtn > .spinner {
     margin-right: 0;
 }
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .page {
+        padding: 16px 16px 48px;
+    }
+}

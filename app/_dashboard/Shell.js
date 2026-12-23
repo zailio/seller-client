@@ -6,15 +6,14 @@
 import { useState, useEffect, useMemo, useRef } from 'react';
 import Cookies from 'js-cookie';
 import { useSearchParams } from 'next/navigation';
-import { FaSolarPanel } from 'react-icons/fa';
-import { MdLogout } from 'react-icons/md';
-import { MdMenu } from 'react-icons/md';
+import { MdLogout, MdMenu } from 'react-icons/md';
 import { IoClose } from 'react-icons/io5';
 
 import styles from './shell.module.css';
 import { ITEMS } from './items';
 import { ROLES, isRole, dashboardUrl } from './roles';
 import NotificationBell from './NotificationBell';
+import { useNotificationSummary } from './notifications';
 
 import FullPageLoading from '../../components/FullPageLoading';
 import Messages from '../../components/messages';
@@ -42,7 +41,8 @@ import StorefrontStudio from '../_shared/storefront/Studio';
 import SupportCenter from '../_shared/support/main';
 import ProductsHub from '../_shared/products/ProductsHub';
 import EventOffers from '../_shared/event-offers/main';
-import { Spinner } from '../_shared/ui/parts';
+import NotificationsScreen from '../_shared/notifications/main';
+import { Spinner, cx } from '../_shared/ui/parts';
 
 export default function DashboardShell({ result, role, nav, renderRoleView }) {
     const meta = ROLES[role];
@@ -54,6 +54,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
     const [menu, setMenu] = useState(false);
     const [view, setView] = useState(nav[0]);
     const [productsTab, setProductsTab] = useState('products');
+    const [notifCategory, setNotifCategory] = useState('all');
     const [editSku, setEditSku] = useState('');
     const [sellerId, setSellerId] = useState('');
     const [sellerInfo, setSellerInfo] = useState(result?.data?.data || false);
@@ -137,9 +138,19 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         };
     }, [isConnected, socket, currentRoom]);
 
+    // Unread counts: bell, notification filters and the numbers on sidebar items.
+    const notif = useNotificationSummary({ auth: result?.auth, session });
+
     const runShift = (key) => {
         setMenu(false);
         setView(key);
+        notif.clearTab(key);
+    };
+
+    const openNotifications = (category = 'all') => {
+        setNotifCategory(category);
+        setMenu(false);
+        setView('notifications');
     };
 
     // Used by the notification bell, overview tiles and product actions.
@@ -150,6 +161,10 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         if (key === 'feedback') {
             setProductsTab(sub || 'comments');
             runShift('products');
+            return;
+        }
+        if (key === 'notifications') {
+            openNotifications(sub || 'all');
             return;
         }
         if (key === 'products') setProductsTab('products');
@@ -289,6 +304,8 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
                 return <CouponManage {...common} coupons={coupons} setCoupons={setCoupons} />;
             case 'event-offers':
                 return <EventOffers {...common} />;
+            case 'notifications':
+                return <NotificationsScreen key={notifCategory} {...common} summary={notif} initialCategory={notifCategory} onNavigate={navigate} />;
             case 'abandoned':
                 return <AbandonedCartsPage {...common} carts={ABcarts} setCarts={setABCarts} />;
             case 'orders':
@@ -322,7 +339,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             case 'analytics':
                 return <ProductAnalytics auth={result?.auth} session={session} />;
             case 'profile':
-                return <SellerProfileEdit {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} />;
+                return <SellerProfileEdit {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} store={store} setStore={setStore} />;
             default:
                 return <SupportCenter {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} />;
         }
@@ -376,56 +393,65 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
                 </div>
             ) : (
                 <>
-                    {!menu && (
-                        <header className={styles.mb}>
-                            <MdMenu size={23} onClick={(e) => { e.stopPropagation(); setMenu(true); }} />
-                            <h2>Menu</h2>
-                            <div style={{ marginLeft: 'auto' }}>
-                                <NotificationBell auth={result.auth} session={session} onNavigate={navigate} />
-                            </div>
-                        </header>
-                    )}
+                    <header className={styles.mb}>
+                        <button type="button" className={styles.iconButton} onClick={(e) => { e.stopPropagation(); setMenu(true); }} aria-label="Open menu">
+                            <MdMenu size={22} />
+                            {notif.total > 0 && <span className={styles.menuDot} aria-hidden="true" />}
+                        </button>
+                        <span className={styles.mbTitle}>{ITEMS[view]?.label}</span>
+                        <NotificationBell auth={result.auth} session={session} summary={notif} onNavigate={navigate} onViewAll={openNotifications} />
+                    </header>
                     <div className={styles.dashboard}>
-                        <div className={styles.sidebar} style={{ display: menu ? 'block' : '' }}>
+                        {menu && <div className={styles.scrim} onClick={() => setMenu(false)} role="presentation" />}
+                        <nav className={styles.sidebar} data-open={menu} aria-label="Main menu">
                             <div className={styles.sidebar_header}>
-                                <h3>
-                                    <FaSolarPanel size={25} />
-                                    {meta.title}
-                                    <IoClose size={25} className={styles.menu_close} onClick={() => setMenu(false)} />
-                                </h3>
+                                <span className={styles.brandMark} aria-hidden="true">{(sellerInfo?.name || meta.label).trim().charAt(0).toUpperCase()}</span>
+                                <span className={styles.brandText}>
+                                    <strong>{sellerInfo?.name || meta.title}</strong>
+                                    <small>{meta.title}</small>
+                                </span>
+                                <button type="button" className={cx(styles.iconButton, styles.menu_close)} onClick={() => setMenu(false)} aria-label="Close menu">
+                                    <IoClose size={20} />
+                                </button>
                             </div>
-                            <div className={styles.sidebar_menu}>
-                                <ul>
-                                    {nav.map((key) => {
-                                        const item = ITEMS[key];
-                                        const Icon = item.icon;
-                                        return (
-                                            <li key={key} className={view === key ? styles.active : ''} onClick={() => runShift(key)}>
-                                                <Icon size={22} color={item.color} />
-                                                {item.label}
-                                            </li>
-                                        );
-                                    })}
-                                    <li
-                                        className={styles.logoutItem}
-                                        onClick={loggingOut ? undefined : confirmLogout}
-                                        role="button"
-                                        aria-disabled={loggingOut}
-                                    >
-                                        {loggingOut ? <Spinner /> : <MdLogout size={22} color="#64748b" />}
-                                        {loggingOut ? 'Logging out…' : 'Log out'}
-                                    </li>
-                                </ul>
+                            <ul className={styles.sidebar_menu}>
+                                {nav.map((key) => {
+                                    const item = ITEMS[key];
+                                    const Icon = item.icon;
+                                    const count = notif.byTab[key] || 0;
+                                    return (
+                                        <li key={key}>
+                                            <button
+                                                type="button"
+                                                className={view === key ? styles.active : ''}
+                                                aria-current={view === key ? 'page' : undefined}
+                                                onClick={() => runShift(key)}
+                                            >
+                                                <Icon size={18} aria-hidden="true" />
+                                                <span className={styles.navLabel}>{item.label}</span>
+                                                {count > 0 && (
+                                                    <span className={styles.navCount} aria-label={`${count} new`}>{count > 99 ? '99+' : count}</span>
+                                                )}
+                                            </button>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                            <div className={styles.sidebar_footer}>
+                                <button type="button" className={styles.logoutItem} onClick={loggingOut ? undefined : confirmLogout} aria-disabled={loggingOut}>
+                                    {loggingOut ? <Spinner /> : <MdLogout size={18} />}
+                                    {loggingOut ? 'Logging out…' : 'Log out'}
+                                </button>
                             </div>
-                        </div>
-                        <div className={styles.main_content}>
+                        </nav>
+                        <main className={styles.main_content}>
                             <div className={styles.topbar}>
                                 <span className={styles.topbarTitle}>{ITEMS[view]?.label}</span>
                                 <span className={styles.roleChip}>{meta.label}</span>
-                                <NotificationBell auth={result.auth} session={session} onNavigate={navigate} />
+                                <NotificationBell auth={result.auth} session={session} summary={notif} onNavigate={navigate} onViewAll={openNotifications} />
                             </div>
                             {renderView()}
-                        </div>
+                        </main>
                     </div>
                 </>
             )}

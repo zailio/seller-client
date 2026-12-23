@@ -11,7 +11,7 @@
     --danger: #dc2626;
 
     margin: 0 auto;
-    padding: 24px 16px 110px;
+    padding: 24px 24px 110px;
     color: var(--text);
     box-sizing: border-box;
 }
@@ -1108,5 +1108,13 @@
 
     .actionBtns {
         justify-content: flex-end;
+    }
+}
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .wrap {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }

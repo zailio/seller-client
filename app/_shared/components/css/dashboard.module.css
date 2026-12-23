@@ -1,5 +1,5 @@
 .main {
-    padding: 20px 30px;
+    padding: 24px;
 }
 
 .top_bar {
@@ -166,5 +166,13 @@
     .user_info {
         width: 100%;
         justify-content: space-between;
+    }
+}
+
+/* Same side spacing as every other screen on phones */
+@media (max-width: 640px) {
+    .main {
+        padding-left: 16px;
+        padding-right: 16px;
     }
 }
