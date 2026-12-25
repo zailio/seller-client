@@ -13,7 +13,7 @@ No backend yet? Set `NEXT_PUBLIC_DEMO=1` — a fake seller session is used, the 
 ## Three dashboards, one project
 | Subdomain | Folder | Account type |
 |---|---|---|
-| `seller.aajteq.com` | `app/seller/` | `seller` |
+| `sellers.aajteq.com` (old `seller.` → 308) | `app/seller/` | `seller` |
 | `brand.aajteq.com` | `app/brand/` | `brand` |
 | `distributor.aajteq.com` (also `brand-distributor.`) | `app/distributor/` | `brand_distributor` |
 
@@ -31,7 +31,7 @@ Folders starting with `_` never become URLs.
 ## SEO
 Crawlers never carry the `AUTH-T` cookie, so each subdomain's public, indexable page is its sign-in screen.
 - `utils/brand.js` — brand name, domain and per-dashboard search copy (titles, descriptions, keywords). Edit copy here.
-- `app/_dashboard/seo.js` — per-dashboard `<head>`: canonical (`https://seller.aajteq.com/` etc., never taken from the Host header), Open Graph, Twitter card, and schema.org JSON-LD (Organization + WebSite + WebApplication).
+- `app/_dashboard/seo.js` — per-dashboard `<head>`: canonical (`https://sellers.aajteq.com/` etc., never taken from the Host header), Open Graph, Twitter card, and schema.org JSON-LD (Organization + WebSite + WebApplication).
 - `app/robots.js`, `app/sitemap.js`, `app/manifest.js` — served per subdomain; `app/opengraph-image.js` — the 1200×630 share card.
 - `proxy.js` passes these files through untouched (otherwise `/robots.txt` would be rewritten to `/seller/robots.txt`).
 

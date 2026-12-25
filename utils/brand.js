@@ -17,7 +17,7 @@ export const BRAND = Object.freeze({
 // Search copy per dashboard. Keys match ROLES in app/_dashboard/roles.js.
 export const ROLE_SEO = Object.freeze({
     seller: {
-        subdomain: 'seller',
+        subdomain: 'sellers',
         title: 'AajTeq Seller Hub — Sell Online on AajTeq',
         shortName: 'AajTeq Seller',
         description:
@@ -53,7 +53,7 @@ export const ROLE_SEO = Object.freeze({
     },
 });
 
-// Picks the dashboard from a Host header (seller.aajteq.com → seller). Anything else → seller.
+// Picks the dashboard from a Host header (sellers.aajteq.com → seller). Anything else → seller.
 export function roleFromHost(host) {
     const sub = String(host || '').split(':')[0].toLowerCase().split('.')[0];
     if (sub === 'brand') return 'brand';

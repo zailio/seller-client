@@ -9,7 +9,7 @@ import PopUp from './sub/popUp';
 import { customerInfo } from '../ui/format';
 import Reason from './sub/cancel';
 import Overall from './sub/overall';
-import Options from './sub/options';
+import Options, { tabFromSlug, slugFromTab } from './sub/options';
 import PendingOrders from './sub/pending';
 import ConfirmedOrders from './sub/confirmed';
 import PickupOrders from './sub/pickup';
@@ -30,10 +30,17 @@ const EMPTY_CACHE = {
     sc: false
 };
 
-const OrderManagement = ({ auth, session, addNotification, overall, setOverall, warehouse }) => {
+// subTab / onSubTabChange keep the open tab in the URL: /orders/confirmed
+const OrderManagement = ({ auth, session, addNotification, overall, setOverall, warehouse, subTab, onSubTabChange }) => {
     const [showResone, setShowResone] = useState(false);
     const [reshowReason, setReshowReason] = useState(false);
-    const [activeTab, setActiveTab] = useState('pending');
+    const urlTab = tabFromSlug(subTab);
+    const [activeTab, setActiveTabState] = useState(urlTab);
+    useEffect(() => { setActiveTabState(urlTab); }, [urlTab]); // back / forward
+    const setActiveTab = useCallback((tab) => {
+        setActiveTabState(tab);
+        onSubTabChange?.(slugFromTab(tab));
+    }, [onSubTabChange]);
 
     // one slot per tab: false = needs (re)fetch, array = loaded data
     const [ordersCache, setOrdersCache] = useState(EMPTY_CACHE);
@@ -116,7 +123,7 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
 
     useEffect(() => {
         if (!overall) getOrderMetrics();
-        fetchTab('pending');
+        // the open tab (from the URL) is fetched by the effect below
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 

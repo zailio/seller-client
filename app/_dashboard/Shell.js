@@ -3,7 +3,7 @@
 // The dashboard frame shared by the seller, brand and distributor apps: sign-in form,
 // sidebar, top bar with notifications, and the screens every role has (app/_shared).
 // Each role passes its own menu (`nav`) and its role-only screens (`renderRoleView`).
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import Cookies from 'js-cookie';
 import { useSearchParams } from 'next/navigation';
 import { MdLogout, MdMenu } from 'react-icons/md';
@@ -14,6 +14,7 @@ import { ITEMS } from './items';
 import { ROLES, isRole, dashboardUrl } from './roles';
 import NotificationBell from './NotificationBell';
 import { useNotificationSummary } from './notifications';
+import { parseRoute, detectBasePath, currentSegments, buildPath } from './route';
 
 import FullPageLoading from '../../components/FullPageLoading';
 import Messages from '../../components/messages';
@@ -44,7 +45,7 @@ import EventOffers from '../_shared/event-offers/main';
 import NotificationsScreen from '../_shared/notifications/main';
 import { Spinner, cx } from '../_shared/ui/parts';
 
-export default function DashboardShell({ result, role, nav, renderRoleView }) {
+export default function DashboardShell({ result, role, nav, renderRoleView, initialPath }) {
     const meta = ROLES[role];
     const searchParams = useSearchParams();
     const { send, socket, isConnected } = useWebSocket();
@@ -52,9 +53,9 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
 
     const [fullPageLoading, setFullPageLoading] = useState(false);
     const [menu, setMenu] = useState(false);
-    const [view, setView] = useState(nav[0]);
-    const [productsTab, setProductsTab] = useState('products');
-    const [notifCategory, setNotifCategory] = useState('all');
+    // Open screen + its tab, mirrored in the URL (see ./route.js): /orders/confirmed
+    const [route, setRoute] = useState(() => parseRoute(initialPath, nav));
+    const { view, sub } = route;
     const [editSku, setEditSku] = useState('');
     const [sellerId, setSellerId] = useState('');
     const [sellerInfo, setSellerInfo] = useState(result?.data?.data || false);
@@ -141,16 +142,52 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
     // Unread counts: bell, notification filters and the numbers on sidebar items.
     const notif = useNotificationSummary({ auth: result?.auth, session });
 
-    const runShift = (key) => {
+    // Address-bar prefix: '' on sellers.aajteq.com, '/seller' on localhost.
+    const basePathRef = useRef('');
+    useEffect(() => {
+        basePathRef.current = detectBasePath(meta.path);
+        // An unknown section (/foo) falls back to the first screen; fix the address bar too.
+        const wanted = buildPath(basePathRef.current, parseRoute(currentSegments(basePathRef.current), nav), nav);
+        if (wanted !== window.location.pathname) window.history.replaceState(null, '', wanted + window.location.search);
+        // Back / forward buttons move between screens and tabs.
+        const onPop = () => setRoute(parseRoute(currentSegments(basePathRef.current), nav));
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    const routeRef = useRef(route);
+    routeRef.current = route;
+
+    // history: 'push' adds a Back step, 'replace' just corrects the address bar.
+    const applyRoute = useCallback((next, history = 'push') => {
+        const prev = routeRef.current;
+        if (prev.view === next.view && prev.sub === next.sub) return;
+        routeRef.current = next;
+        const path = buildPath(basePathRef.current, next, nav);
+        if (path !== window.location.pathname) window.history[history === 'replace' ? 'replaceState' : 'pushState'](null, '', path);
+        setRoute(next);
+    }, [nav]);
+
+    const goTo = (next) => applyRoute(next);
+
+    // Screens with their own tabs (orders, products, notifications, …) report the tab
+    // here so it lands in the URL: /orders → /orders/confirmed. The first report on a
+    // bare /orders only fills the URL in; later tab clicks add a Back step.
+    const setSubTab = useCallback((tab) => {
+        const prev = routeRef.current;
+        applyRoute({ view: prev.view, sub: tab || '' }, prev.sub ? 'push' : 'replace');
+    }, [applyRoute]);
+
+    const runShift = (key, tab = '') => {
         setMenu(false);
-        setView(key);
+        goTo({ view: key, sub: tab });
         notif.clearTab(key);
     };
 
     const openNotifications = (category = 'all') => {
-        setNotifCategory(category);
         setMenu(false);
-        setView('notifications');
+        goTo({ view: 'notifications', sub: category === 'all' ? '' : category });
     };
 
     // Used by the notification bell, overview tiles and product actions.
@@ -159,16 +196,14 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         if (!target) return;
         const [key, sub] = String(target).split(':');
         if (key === 'feedback') {
-            setProductsTab(sub || 'comments');
-            runShift('products');
+            runShift('products', sub || 'comments');
             return;
         }
         if (key === 'notifications') {
             openNotifications(sub || 'all');
             return;
         }
-        if (key === 'products') setProductsTab('products');
-        if (nav.includes(key)) runShift(key);
+        if (nav.includes(key)) runShift(key, sub || '');
     };
 
     const editProduct = (sku) => {
@@ -266,6 +301,8 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
         setFullPageLoading,
         navigate,
         editProduct,
+        subTab: sub,
+        setSubTab,
         sellerInfo,
         setSellerInfo,
         homeMetrics,
@@ -282,7 +319,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             case 'settlements':
                 return <Settlements {...common} warehouse={warehouse} setWareHouse={setWareHouse} />;
             case 'delivery':
-                return <DeliveryWarehousePage {...common} warehouse={warehouse} setWareHouse={setWareHouse} />;
+                return <DeliveryWarehousePage {...common} warehouse={warehouse} setWareHouse={setWareHouse} subTab={sub} onSubTabChange={setSubTab} />;
             case 'upload':
                 return (
                     <Uploadproduct
@@ -299,17 +336,17 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             case 'sales':
                 return <SalesManage {...common} sales={sales} setSales={setSales} />;
             case 'products':
-                return <ProductsHub {...common} role={role} initialTab={productsTab} onEditProduct={editProduct} />;
+                return <ProductsHub {...common} role={role} initialTab={sub || 'products'} onTabChange={(t) => setSubTab(t === 'products' ? '' : t)} onEditProduct={editProduct} />;
             case 'coupons':
                 return <CouponManage {...common} coupons={coupons} setCoupons={setCoupons} />;
             case 'event-offers':
                 return <EventOffers {...common} />;
             case 'notifications':
-                return <NotificationsScreen key={notifCategory} {...common} summary={notif} initialCategory={notifCategory} onNavigate={navigate} />;
+                return <NotificationsScreen {...common} summary={notif} initialCategory={sub || 'all'} onCategoryChange={(c) => setSubTab(c === 'all' ? '' : c)} onNavigate={navigate} />;
             case 'abandoned':
                 return <AbandonedCartsPage {...common} carts={ABcarts} setCarts={setABCarts} />;
             case 'orders':
-                return <OrderManagement {...common} overall={orderOverall} setOverall={setOrderOverall} warehouse={warehouse} />;
+                return <OrderManagement {...common} overall={orderOverall} setOverall={setOrderOverall} warehouse={warehouse} subTab={sub} onSubTabChange={setSubTab} />;
             case 'preorders':
                 return <PreorderModal {...common} products={preOrderProducts} setProducts={setPreOrderProducts} preorders={preorders} setPreorders={setPreorders} />;
             case 'estimation':
@@ -339,7 +376,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
             case 'analytics':
                 return <ProductAnalytics auth={result?.auth} session={session} />;
             case 'profile':
-                return <SellerProfileEdit {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} store={store} setStore={setStore} />;
+                return <SellerProfileEdit {...common} subTab={sub} onSubTabChange={setSubTab} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} store={store} setStore={setStore} />;
             default:
                 return <SupportCenter {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} />;
         }
@@ -348,7 +385,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
     const renderView = () => (renderRoleView && renderRoleView(view, ctx)) || renderSharedView(view);
 
     // Signed in, but this account belongs to another dashboard (e.g. a brand account on
-    // seller.aajteq.com). The server would refuse role-only actions anyway; send it home.
+    // sellers.aajteq.com). The server would refuse role-only actions anyway; send it home.
     if (session && accountRole !== role) {
         const target = ROLES[accountRole];
         return (
@@ -389,6 +426,11 @@ export default function DashboardShell({ result, role, nav, renderRoleView }) {
                                 {isSubmitting && <Spinner />}{isSubmitting ? 'Authenticating...' : 'Authenticate'}
                             </button>
                         </form>
+                        {/* new sellers apply on the main site's seller form (₹9 application fee) */}
+                        <p className={styles.applyNote}>
+                            No {meta.label.toLowerCase()} account yet?{' '}
+                            <a href={`https://seller-form.${config.domain}`}>Apply to sell</a> (₹9 application fee)
+                        </p>
                     </div>
                 </div>
             ) : (

@@ -1,5 +1,5 @@
 // Per-dashboard SEO: <head> metadata and schema.org JSON-LD for the public sign-in page
-// of seller.aajteq.com / brand.aajteq.com / distributor.aajteq.com.
+// of sellers.aajteq.com / brand.aajteq.com / distributor.aajteq.com.
 // Crawlers never carry the AUTH-T cookie, so what they index is the sign-in screen.
 import { headers } from 'next/headers';
 import { BRAND, ROLE_SEO, originFromHost, jsonLd } from '../../utils/brand';

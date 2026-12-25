@@ -27,6 +27,20 @@ const DOCUMENTS = [
     { value: 'fulfilment_sheet', label: 'Fulfilment sheet' },
 ];
 
+// Label-count filter: 'all' or a number of labels already printed (0, 1, 2, …).
+// Kept in the URL (?labels=1) so a refresh stays on the same filter.
+const readLabelFilter = () => {
+    if (typeof window === 'undefined') return 'all';
+    const v = new URLSearchParams(window.location.search).get('labels');
+    return v !== null && /^\d+$/.test(v) ? Number(v) : 'all';
+};
+const writeLabelFilter = (value) => {
+    const url = new URL(window.location.href);
+    if (value === 'all') url.searchParams.delete('labels');
+    else url.searchParams.set('labels', String(value));
+    window.history.replaceState(null, '', url.pathname + url.search);
+};
+
 const PickupOrders = ({
     pickup,
     session,
@@ -39,7 +53,11 @@ const PickupOrders = ({
     const [proc, setProce] = useState(false);
     const [open, setOpen] = useState(false);
     const [backToConfirm, setBackToConfirm] = useState(false);
-    const [labelFilter, setLabelFilter] = useState(0);
+    const [labelFilter, setLabelFilterState] = useState(readLabelFilter);
+    const setLabelFilter = (value) => {
+        setLabelFilterState(value);
+        writeLabelFilter(value);
+    };
     const [labelSize, setLabelSize] = useState('a4');
     const [documentType, setDocumentType] = useState('shipping_label');
     // Labels created in this tab. The server deletes a PDF after its first download,
@@ -54,8 +72,25 @@ const PickupOrders = ({
     // orders visible under the current label-count filter
     const selectList = useMemo(() => {
         if (!Array.isArray(pickup)) return [];
-        return pickup.filter(e => e.label_created == labelFilter);
+        if (labelFilter === 'all') return pickup;
+        return pickup.filter(e => (Number(e.label_created) || 0) === labelFilter);
     }, [pickup, labelFilter]);
+
+    // filter options: All, then 0, 1, 2, … up to the highest label count seen (at least 3),
+    // each with how many orders it holds
+    const labelOptions = useMemo(() => {
+        const list = Array.isArray(pickup) ? pickup : [];
+        const counts = {};
+        list.forEach(o => {
+            const n = Number(o.label_created) || 0;
+            counts[n] = (counts[n] || 0) + 1;
+        });
+        const max = Math.max(3, ...Object.keys(counts).map(Number));
+        return [
+            { value: 'all', label: `All (${list.length})` },
+            ...Array.from({ length: max + 1 }, (_, n) => ({ value: n, label: `${n} label${n === 1 ? '' : 's'} (${counts[n] || 0})` })),
+        ];
+    }, [pickup]);
 
     // group orders that share a non-null `apide` — these were packed together
     // and must be picked up as a single unit, so they get one shared checkbox
@@ -192,8 +227,10 @@ const PickupOrders = ({
 
                 // label_created counts on the affected orders have changed,
                 // which shifts which rows show under the current filter —
-                // force the pickup tab to refetch rather than mutating locally
+                // force the pickup tab to refetch rather than mutating locally,
+                // and switch to "All" so the just-printed orders stay in view
                 setChecked([]);
+                setLabelFilter('all');
                 if (onOrderMoved) onOrderMoved(null, null, 'pickup');
             } else {
                 const issues = Array.isArray(result.data.issues) ? result.data.issues : [];
@@ -295,18 +332,17 @@ const PickupOrders = ({
                 <div className={styles.toolbarActions}>
                     <select
                         className={styles.selectBox}
-                        value={labelFilter}
+                        value={String(labelFilter)}
                         onChange={(e) => {
-                            setLabelFilter(Number(e.target.value));
+                            const v = e.target.value;
+                            setLabelFilter(v === 'all' ? 'all' : Number(v));
                             setChecked([]);
                         }}
+                        aria-label="Filter by label count"
                     >
-                        <option disabled value=''>Filter label count</option>
-                        <option value={0}>0</option>
-                        <option value={1}>1</option>
-                        <option value={2}>2</option>
-                        <option value={3}>3</option>
-                        <option value={4}>4</option>
+                        {labelOptions.map(opt => (
+                            <option key={opt.value} value={String(opt.value)}>{opt.label}</option>
+                        ))}
                     </select>
 
                     <select

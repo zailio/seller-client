@@ -1,9 +1,10 @@
 import { NextResponse } from 'next/server';
 import { refreshAuthCookie } from './proxy/cookie';
 import { SUBDOMAIN_TO_PATH, ROLE_PATHS } from './app/_dashboard/roles';
+import appConfig from './utils/config';
 
 // One project, three dashboards, chosen by subdomain:
-//   seller.aajteq.com             → /seller
+//   sellers.aajteq.com            → /seller   (old seller.aajteq.com → 308 here)
 //   brand.aajteq.com              → /brand
 //   distributor.aajteq.com        → /distributor   (brand-distributor.aajteq.com too)
 // The visitor keeps seeing "/" in the address bar. Another dashboard's path on a role
@@ -22,7 +23,7 @@ function roleBase(host) {
 // rewritten to /seller/robots.txt etc. on a role subdomain.
 const PASS_THROUGH = /^\/(_next|favicon\.ico|images|icons|fonts|api|robots\.txt$|sitemap\.xml$|manifest\.webmanifest$|opengraph-image|twitter-image)/;
 
-// [sellers-nextjs] 2026-12-10T10:00:00.000Z GET seller.aajteq.com/orders?x=1 ip=1.2.3.4 "Mozilla/5.0 ..."
+// [sellers-nextjs] 2026-12-10T10:00:00.000Z GET sellers.aajteq.com/orders?x=1 ip=1.2.3.4 "Mozilla/5.0 ..."
 function logRequest(req) {
     const { pathname, search } = req.nextUrl;
     const ip = (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || req.headers.get('x-real-ip') || '-';
@@ -33,6 +34,13 @@ function logRequest(req) {
 export default function middleware(req) {
     logRequest(req);
     if (PASS_THROUGH.test(req.nextUrl.pathname)) return NextResponse.next();
+
+    // Old address: seller.aajteq.com/* → sellers.aajteq.com/* (same path and query).
+    const hostname = (req.headers.get('host') || '').split(':')[0].toLowerCase();
+    if (hostname === `seller.${appConfig.domain}`) {
+        const { pathname, search } = req.nextUrl;
+        return NextResponse.redirect(`https://sellers.${appConfig.domain}${pathname}${search}`, 308);
+    }
 
     const url = req.nextUrl.clone();
     const base = roleBase(req.headers.get('host'));

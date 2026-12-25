@@ -32,12 +32,17 @@ const TABS = [
     { id: 'questions', label: 'Questions', icon: FiHelpCircle },
 ];
 
-export default function ProductsHub({ auth, session, addNotification, role, initialTab = 'products', onEditProduct, brandFilterOptions }) {
+const TAB_IDS = ['products', 'comments', 'reviews', 'questions'];
+
+// initialTab comes from the URL (/products/questions); onTabChange writes it back.
+export default function ProductsHub({ auth, session, addNotification, role, initialTab = 'products', onTabChange, onEditProduct, brandFilterOptions }) {
     const creds = useMemo(() => ({ auth, session }), [auth, session]);
-    const [tab, setTab] = useState(initialTab);
+    const validTab = TAB_IDS.includes(initialTab) ? initialTab : 'products';
+    const [tab, setTabState] = useState(validTab);
     const [unanswered, setUnanswered] = useState(null);
 
-    useEffect(() => { setTab(initialTab); }, [initialTab]);
+    useEffect(() => { setTabState(validTab); }, [validTab]);
+    const setTab = (id) => { setTabState(id); onTabChange?.(id); };
 
     const refreshSummary = useCallback(() => {
         bizPost('feedback/summary', creds).then((d) => setUnanswered(d.summary)).catch(() => { });

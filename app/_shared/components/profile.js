@@ -85,9 +85,13 @@ const DOMAIN_STATE = {
 
 export default function SellerProfile({
   auth, session, addNotification, genAlert, formData, setFormData, onLogout, store, setStore,
+  subTab, onSubTabChange, // tab from the URL (/profile/security)
 }) {
   const creds = useMemo(() => ({ auth, session }), [auth, session]);
-  const [tab, setTab] = useState('profile');
+  const urlTab = TABS.some((t) => t.key === subTab) ? subTab : 'profile';
+  const [tab, setTabState] = useState(urlTab);
+  useEffect(() => { setTabState(urlTab); }, [urlTab]);
+  const setTab = (key) => { setTabState(key); onSubTabChange?.(key); };
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);

@@ -10,6 +10,6 @@ function renderSellerView(view, ctx) {
     return null;
 }
 
-export default function SellerApp({ result }) {
-    return <DashboardShell result={result} role="seller" nav={SELLER_NAV} renderRoleView={renderSellerView} />;
+export default function SellerApp({ result, initialPath }) {
+    return <DashboardShell result={result} initialPath={initialPath} role="seller" nav={SELLER_NAV} renderRoleView={renderSellerView} />;
 }

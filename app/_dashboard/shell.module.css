@@ -117,6 +117,19 @@
     transition: background-color 0.15s;
 }
 
+.applyNote {
+    margin: 16px 0 0;
+    font-size: 14px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.applyNote a {
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
 .submitBtn:hover {
     background-color: #1d4ed8;
 }
@@ -464,7 +477,7 @@
     }
 }
 
-/* ───────── wrong dashboard (e.g. a brand account on seller.aajteq.com) ───────── */
+/* ───────── wrong dashboard (e.g. a brand account on sellers.aajteq.com) ───────── */
 
 .wrongRole {
     max-width: 440px;

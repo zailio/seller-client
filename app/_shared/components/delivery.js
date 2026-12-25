@@ -54,11 +54,16 @@ const DeliveryWarehousePage = ({
   session,
   addNotification,
   warehouse,
-  setWareHouse
+  setWareHouse,
+  subTab, // tab from the URL (/delivery/labels)
+  onSubTabChange,
 }) => {
   const warehouses = Array.isArray(warehouse) ? warehouse : [];
 
-  const [activeTab, setActiveTab] = useState('warehouses');
+  const urlTab = ['warehouses', 'labels', 'payments'].includes(subTab) ? subTab : 'warehouses';
+  const [activeTab, setActiveTabState] = useState(urlTab);
+  useEffect(() => { setActiveTabState(urlTab); }, [urlTab]);
+  const setActiveTab = (tab) => { setActiveTabState(tab); onSubTabChange?.(tab); };
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [editingWarehouse, setEditingWarehouse] = useState(null);
   const [subm, setSubm] = useState(false);

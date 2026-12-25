@@ -1,6 +1,7 @@
 // The three business dashboards served by this one project.
 //
-//   seller.aajteq.com             → app/seller       (account_type 'seller')
+//   sellers.aajteq.com            → app/seller       (account_type 'seller')
+//   seller.aajteq.com             → 308 to sellers.aajteq.com (old address, proxy.js)
 //   brand.aajteq.com              → app/brand        (account_type 'brand')
 //   distributor.aajteq.com        → app/distributor  (account_type 'brand_distributor')
 //   brand-distributor.aajteq.com  → app/distributor  (alias)
@@ -13,7 +14,7 @@
 import config from '../../utils/config';
 
 export const ROLES = Object.freeze({
-    seller: { role: 'seller', path: '/seller', subdomains: ['seller'], title: 'Seller Dashboard', label: 'Seller' },
+    seller: { role: 'seller', path: '/seller', subdomains: ['sellers', 'seller'], title: 'Seller Dashboard', label: 'Seller' },
     brand: { role: 'brand', path: '/brand', subdomains: ['brand'], title: 'Brand Dashboard', label: 'Brand' },
     brand_distributor: {
         role: 'brand_distributor', path: '/distributor', subdomains: ['distributor', 'brand-distributor'],

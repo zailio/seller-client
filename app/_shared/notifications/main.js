@@ -3,7 +3,7 @@
 // Full notification history (opened from the bell's "View all"). Not in the sidebar.
 // Category tabs (All, Orders, Chats, Reviews, ...), an unread-only switch, mark read,
 // and "Load more" paging. Counts come from the Shell (`summary`).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FiBell, FiCheck, FiRefreshCw } from 'react-icons/fi';
 import ui from '../ui/ui.module.css';
 import styles from './notifications.module.css';
@@ -32,8 +32,12 @@ const groupByDay = (items) => {
     return groups;
 };
 
-export default function NotificationsScreen({ auth, session, summary, initialCategory = 'all', onNavigate }) {
-    const [category, setCategory] = useState(CATEGORY_BY_KEY[initialCategory] ? initialCategory : 'all');
+// initialCategory comes from the URL (/notifications/orders); onCategoryChange writes it back.
+export default function NotificationsScreen({ auth, session, summary, initialCategory = 'all', onCategoryChange, onNavigate }) {
+    const validCategory = CATEGORY_BY_KEY[initialCategory] ? initialCategory : 'all';
+    const [category, setCategoryState] = useState(validCategory);
+    useEffect(() => { setCategoryState(validCategory); }, [validCategory]);
+    const setCategory = (key) => { setCategoryState(key); onCategoryChange?.(key); };
     const [unreadOnly, setUnreadOnly] = useState(false);
     const serverFilters = Boolean(summary.byCategory && Object.keys(summary.byCategory).length);
 

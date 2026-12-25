@@ -3,15 +3,18 @@ import styles from './css/options.module.css';
 
 // Tabs where orders wait on the seller (accept, print label / dispatch, hand over).
 // They show a count badge so the seller sees there is work to do.
-const TABS = [
-    { key: 'pending', label: 'Pending', actionNeeded: true },
-    { key: 'confirmed', label: 'Confirmed', actionNeeded: true },
-    { key: 'pickup', label: 'Pickup', actionNeeded: true },
-    { key: 'processing', label: 'Processing' },
-    { key: 'completed', label: 'Completed' },
-    { key: 'uc', label: 'User Cancelled' },
-    { key: 'sc', label: 'Seller Cancelled' },
+// `slug` is how the tab appears in the URL: /orders/seller-cancelled
+export const TABS = [
+    { key: 'pending', slug: 'pending', label: 'Pending', actionNeeded: true },
+    { key: 'confirmed', slug: 'confirmed', label: 'Confirmed', actionNeeded: true },
+    { key: 'pickup', slug: 'pickup', label: 'Pickup', actionNeeded: true },
+    { key: 'processing', slug: 'processing', label: 'Processing' },
+    { key: 'completed', slug: 'completed', label: 'Completed' },
+    { key: 'uc', slug: 'user-cancelled', label: 'User Cancelled' },
+    { key: 'sc', slug: 'seller-cancelled', label: 'Seller Cancelled' },
 ];
+export const tabFromSlug = (slug) => TABS.find((t) => t.slug === slug || t.key === slug)?.key || 'pending';
+export const slugFromTab = (key) => TABS.find((t) => t.key === key)?.slug || 'pending';
 
 const Options = ({ activeTab, setActiveTab, overall }) => {
     return (

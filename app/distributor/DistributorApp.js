@@ -15,6 +15,6 @@ function renderDistributorView(view, ctx) {
     }
 }
 
-export default function DistributorApp({ result }) {
-    return <DashboardShell result={result} role="brand_distributor" nav={DISTRIBUTOR_NAV} renderRoleView={renderDistributorView} />;
+export default function DistributorApp({ result, initialPath }) {
+    return <DashboardShell result={result} initialPath={initialPath} role="brand_distributor" nav={DISTRIBUTOR_NAV} renderRoleView={renderDistributorView} />;
 }

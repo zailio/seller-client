@@ -17,6 +17,6 @@ function renderBrandView(view, ctx) {
     }
 }
 
-export default function BrandApp({ result }) {
-    return <DashboardShell result={result} role="brand" nav={BRAND_NAV} renderRoleView={renderBrandView} />;
+export default function BrandApp({ result, initialPath }) {
+    return <DashboardShell result={result} initialPath={initialPath} role="brand" nav={BRAND_NAV} renderRoleView={renderBrandView} />;
 }

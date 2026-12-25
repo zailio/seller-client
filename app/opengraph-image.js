@@ -22,7 +22,7 @@ export default function Image() {
                     Products, orders, shipping, payouts and your own storefront — in one place.
                 </div>
                 <div style={{ fontSize: 26, marginTop: 48, color: '#a5b4fc' }}>
-                    {`seller.${BRAND.domain}  ·  brand.${BRAND.domain}  ·  distributor.${BRAND.domain}`}
+                    {`sellers.${BRAND.domain}  ·  brand.${BRAND.domain}  ·  distributor.${BRAND.domain}`}
                 </div>
             </div>
         ),
