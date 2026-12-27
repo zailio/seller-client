@@ -122,6 +122,137 @@
     max-width: 100%;
 }
 
+/* ---------- page header + period switch ---------- */
+.pageHead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pageHead .selection {
+    margin-bottom: 0;
+    max-width: 100%;
+}
+
+.pageTitle {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* ---------- states ---------- */
+.errorBox {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px 16px;
+    background: #fff;
+    border-radius: 8px;
+    color: #c0392b;
+    text-align: center;
+}
+
+.errorBox p {
+    margin: 0;
+}
+
+.retryBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #27ae60;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.notice {
+    margin-bottom: 20px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #fff8e6;
+    color: #8a6100;
+    font-size: 14px;
+}
+
+.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    color: #7f8c8d;
+    font-size: 14px;
+}
+
+.chartNote {
+    margin: 10px 0 0;
+    color: #7f8c8d;
+    font-size: 13px;
+}
+
+/* ---------- product performance table ---------- */
+.tableWrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.table th,
+.table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #eef0f4;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.table th {
+    color: #7f8c8d;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.productCell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 320px;
+}
+
+.productCell img {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    object-fit: cover;
+    flex-shrink: 0;
+}
+
+.productCell span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chartGrid > .container {
+    min-width: 0;
+}
+
 @media (max-width: 768px) {
     .an {
         padding: 20px;
