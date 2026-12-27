@@ -430,6 +430,86 @@
     cursor: not-allowed;
 }
 
+/* ---------- status tags + send buttons ---------- */
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+}
+
+.tagFailed {
+    background: #fef2f2;
+    color: #b91c1c;
+}
+
+.tagUnpaid {
+    background: #fffbeb;
+    color: #b45309;
+}
+
+.sendRow {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+}
+
+.waBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 14px;
+    border: none;
+    border-radius: 12px;
+    background: #16a34a;
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: filter 0.15s, transform 0.1s;
+}
+
+.waBtn:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.waBtn:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.waBtn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.waFailed {
+    background: #dc2626;
+}
+
+/* already sent: quiet, still readable */
+.mailBtn.btnDone,
+.waBtn.btnDone {
+    background: var(--bg-soft);
+    color: var(--muted);
+    opacity: 1;
+}
+
+.sendAllWa {
+    background: #16a34a;
+}
+
 /* ---------- empty ---------- */
 .emptyState {
     display: flex;
