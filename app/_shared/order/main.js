@@ -20,6 +20,44 @@ import CancelledOrders from './sub/cancelledTable';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
 
+const formatMoney = (value) => `₹${Number(value).toLocaleString('en-IN')}`;
+const NOT_RECORDED = 'Not recorded'; // null = the value was not saved on an old order
+const moneyOrNot = (v) => (v === null || v === undefined ? NOT_RECORDED : formatMoney(v));
+const FEE_LABEL = { 'Gateway fee': 'Payment gateway fee', 'COD fee': 'COD fee' };
+
+// Builds the popup rows from the server's price_details. Nothing is calculated here.
+const priceSplit = (order) => {
+    const pd = order.price_details;
+    const paymentType = order.payment_type === 'prepaid' ? 'Prepaid' : order.payment_type === 'cod' ? 'COD' : order.payment_type;
+    if (!pd) {
+        return { price: { 'Total paid by customer': moneyOrNot(order.amount), 'Payment type': paymentType } };
+    }
+    const rows = {};
+    rows[`Product amount (x ${order.items})`] = moneyOrNot(pd.product_amount);
+    if (pd.courier == null && pd.packing == null && pd.collected_fee == null && pd.shipping_total != null) {
+        rows['Shipping, packing and fees'] = formatMoney(pd.shipping_total);
+    } else {
+        rows['Shipping charge'] = moneyOrNot(pd.courier);
+        rows['Packing charge'] = moneyOrNot(pd.packing);
+        rows[FEE_LABEL[pd.collected_fee_label] || 'Payment gateway / COD fee'] = moneyOrNot(pd.collected_fee);
+    }
+    const discount = (label, v) => {
+        if (v === 0) return;
+        rows[label] = v === null || v === undefined ? NOT_RECORDED : `- ${formatMoney(v)}`;
+    };
+    discount(order.coupon ? `Coupon discount (${order.coupon})` : 'Coupon discount', pd.coupon_discount);
+    discount('Event offer', pd.event_offer_discount);
+    discount('Prepaid discount', pd.prepaid_discount);
+    rows['Total paid by customer'] = moneyOrNot(pd.total);
+    rows['Payment type'] = paymentType;
+
+    const out = { price: rows };
+    if (pd.marketplace_fee != null) {
+        out.wallet = { 'Marketplace fee (from your wallet)': formatMoney(pd.marketplace_fee) };
+    }
+    return out;
+};
+
 const EMPTY_CACHE = {
     pending: false,
     confirmed: false,
@@ -150,14 +188,8 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
                     updates: currentTab.updates
                 };
             } else if (showSomething.type === 'price') {
-                current[showSomething.type][showSomething.id] = {
-                    price: {
-                        amount: currentTab.amount,
-                        quantity: currentTab.items,
-                        "payment type": currentTab.payment_type,
-                        coupon: currentTab.coupon
-                    },
-                };
+                const split = priceSplit(currentTab);
+                current[showSomething.type][showSomething.id] = { price: split.price };
                 if (Array.isArray(currentTab.used_combo) && currentTab.used_combo.length) {
                     current[showSomething.type][showSomething.id].tableData = {
                         mainHead: 'used compo',
@@ -169,8 +201,9 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
                         value: currentTab.used_combo.map(d => [d.quantity, d.perUnit, d.total])
                     };
                 }
-                current[showSomething.type][showSomething.id]['Net total'] = { total: currentTab.listedPrice };
+                if (split.wallet) current[showSomething.type][showSomething.id]['from your wallet'] = split.wallet;
             } else if (showSomething.type === 'full-detiles') {
+                const split = priceSplit(currentTab);
                 current[showSomething.type][showSomething.id] = {
                     productData: currentTab.product,
                     'customer info': customerInfo(currentTab.address, currentTab.customer),
@@ -179,12 +212,7 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
                         date: new Date(currentTab.date).toLocaleDateString('en-US', config.time_option)
                     },
                     'basic info': { color: currentTab.color, size: currentTab.size },
-                    price: {
-                        amount: currentTab.amount,
-                        quantity: currentTab.items,
-                        "payment type": currentTab.payment_type,
-                        coupon: currentTab.coupon
-                    },
+                    price: split.price,
                 };
                 if (Array.isArray(currentTab.used_combo) && currentTab.used_combo.length) {
                     current[showSomething.type][showSomething.id].tableData = {
@@ -197,7 +225,7 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
                         value: currentTab.used_combo.map(d => [d.quantity, d.perUnit, d.total])
                     };
                 }
-                current[showSomething.type][showSomething.id]['Net total'] = { total: currentTab.listedPrice };
+                if (split.wallet) current[showSomething.type][showSomething.id]['from your wallet'] = split.wallet;
             }
             setShowData(current);
         }

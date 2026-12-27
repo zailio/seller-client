@@ -439,7 +439,15 @@ function OrderDrawer({ open, loading, order, onClose }) {
                                 <tr><td>Event offer fee{b.event_offer && <span className={ui.breakdownNote}>{b.event_offer.name} · {b.event_offer.percent}% off (already off the sold price)</span>}</td><td>{money(b.event_offer_fee)}</td></tr>
                                 <tr><td>Coupon discount{order.coupon_code && <span className={ui.breakdownNote}>Code {order.coupon_code} (already off the sold price)</span>}</td><td>{money(b.coupon_discount)}</td></tr>
                                 <tr><td>RTO charge<span className={ui.breakdownNote}>{b.is_rto ? 'Deducted — this order returned to origin' : 'Shipping without packing; deducted only if the order is RTO'}</span></td><td>{b.rto_charge === null ? money(null) : b.is_rto ? rupees(-b.rto_charge) : <span className={ui.mutedText}>{rupees(b.rto_charge)}</span>}</td></tr>
-                                <tr><td>Collected fee<span className={ui.breakdownNote}>Gateway / COD fee — included in the shipping charge</span></td><td><span className={ui.mutedText}>{money(b.collected_fee)}</span></td></tr>
+                                {order.fees ? (
+                                    <>
+                                        <tr><td>Courier<span className={ui.breakdownNote}>Part of the shipping charge</span></td><td><span className={ui.mutedText}>{money(order.fees.courier)}</span></td></tr>
+                                        <tr><td>Packing<span className={ui.breakdownNote}>Part of the shipping charge</span></td><td><span className={ui.mutedText}>{money(order.fees.packing)}</span></td></tr>
+                                        <tr><td>{order.fees.collected_fee_label === 'COD fee' ? 'COD fee' : order.fees.collected_fee_label === 'Gateway fee' ? 'Payment gateway fee' : 'Gateway / COD fee'}<span className={ui.breakdownNote}>Part of the shipping charge</span></td><td><span className={ui.mutedText}>{money(order.fees.collected_fee)}</span></td></tr>
+                                    </>
+                                ) : (
+                                    <tr><td>Collected fee<span className={ui.breakdownNote}>Gateway / COD fee — included in the shipping charge</span></td><td><span className={ui.mutedText}>{money(b.collected_fee)}</span></td></tr>
+                                )}
                                 <tr className={ui.breakdownTotal}>
                                     <td>Profit {profitState && b.profit !== null && <Badge tone={profitState.tone}>{profitState.label}</Badge>}</td>
                                     <td className={b.profit === null ? undefined : b.profit >= 0 ? ui.positive : ui.negative}>{b.profit === null ? 'Not recorded' : rupees(b.profit)}</td>
