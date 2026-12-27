@@ -45,7 +45,7 @@ export const ROLE_SEO = Object.freeze({
         title: 'AajTeq Distributor Portal — Distribute Brands on AajTeq',
         shortName: 'AajTeq Distributor',
         description:
-            'The AajTeq Distributor Portal: work with your brands, manage stock, orders and settlements across the AajTeq marketplace.',
+            'The AajTeq Distributor Portal: work with your brands, manage stock, orders and payouts across the AajTeq marketplace.',
         keywords: [
             'AajTeq distributor', 'AajTeq Distributor Portal', 'AajTeq distributor login', 'brand distributor dashboard',
             'B2B distribution India', 'distributor order management', 'wholesale distribution platform',
