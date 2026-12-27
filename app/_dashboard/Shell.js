@@ -24,7 +24,6 @@ import { useWebSocket } from '../../context/ws';
 import config from '../../utils/config';
 import { createCdnToken } from '../../utils/cdnToken';
 
-import Settlements from '../_shared/settlements/main';
 import DeliveryWarehousePage from '../_shared/components/delivery';
 import WalletPayouts from '../_shared/wallet/main';
 import InventorySellerPage from '../_shared/inventory/main';
@@ -319,8 +318,6 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
         switch (key) {
             case 'wallet':
                 return <WalletPayouts {...common} initialTab={sub || 'wallet'} onTabChange={(t) => setSubTab(t === 'wallet' ? '' : t)} />;
-            case 'settlements':
-                return <Settlements {...common} warehouse={warehouse} setWareHouse={setWareHouse} />;
             case 'delivery':
                 return <DeliveryWarehousePage {...common} warehouse={warehouse} setWareHouse={setWareHouse} subTab={sub} onSubTabChange={setSubTab} />;
             case 'upload':

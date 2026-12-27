@@ -7,7 +7,7 @@ import { AiFillProduct } from 'react-icons/ai';
 import { IoChatbubbleEllipsesOutline, IoAdd, IoLogoStackoverflow } from 'react-icons/io5';
 import { IoIosPricetags } from 'react-icons/io';
 import { BsGraphUp } from 'react-icons/bs';
-import { FaShop, FaMoneyBills, FaWallet } from 'react-icons/fa6';
+import { FaShop, FaWallet } from 'react-icons/fa6';
 import { FiLayout, FiGift, FiUsers, FiTrendingUp, FiBell } from 'react-icons/fi';
 
 export const ITEMS = Object.freeze({
@@ -26,7 +26,6 @@ export const ITEMS = Object.freeze({
     coupons: { label: 'Coupons', icon: IoIosPricetags, color: '#D946EF' },
     'event-offers': { label: 'Event Offers', icon: FiGift, color: '#F472B6' },
     wallet: { label: 'Wallet | Payouts', icon: FaWallet, color: '#0D9488' },
-    settlements: { label: 'Settlements', icon: FaMoneyBills, color: '#EC4899' },
     delivery: { label: 'Delivery Partner', icon: FaBox, color: '#8B5CF6' },
     abandoned: { label: 'Abandoned Order', icon: MdFreeCancellation, color: '#EF4444' },
     preorders: { label: 'Pre Orders', icon: FaCalendarCheck, color: '#14B8A6' },

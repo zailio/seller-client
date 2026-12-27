@@ -2,27 +2,30 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-    FiCreditCard, FiTrendingUp, FiPauseCircle, FiClock, FiCheckCircle, FiDownload,
+    FiTrendingUp, FiPauseCircle, FiClock, FiCheckCircle, FiDownload,
     FiRefreshCw, FiSearch, FiX, FiCopy, FiAlertCircle, FiInfo, FiChevronRight,
     FiCalendar, FiInbox, FiHome, FiCheck, FiFilter,
 } from 'react-icons/fi';
-import styles from './page.module.css';
+import styles from './payouts.module.css';
 
 /* ------------------------------------------------------------------ */
-/* MOCK DATA                                                           */
-/* Replace `api.getSettlements` with your real endpoint, for example   */
-/*   GET /seller/settlements?session_id=...                            */
+/* MOCK DATA — Payouts tab of Wallet | Payouts                         */
+/* One payout per day. Replace `api.getPayouts` with the real          */
+/*   POST /seller/payouts   (see wallet-payouts-api.txt)               */
 /* and keep the row shape below.                                       */
 /*                                                                     */
 /* Row shape (after build()):                                          */
-/* { id, start, end, payout, status, orders, gross, returns,           */
-/*   commission, commission_gst, shipping, tcs, tds, adjustments,      */
-/*   adjustment_note, net, deductions, utr, hold_reason }              */
+/* { id, date, start, end, payout, status, orders, gross, returns,     */
+/*   shipping, tcs, tds, adjustments, adjustment_note, net,            */
+/*   deductions, utr, hold_reason }                                    */
+/* start = end = date (kept so a payout can cover a range later).      */
 /* status: 'settled' | 'processing' | 'scheduled' | 'hold'             */
+/* The marketplace fee is taken from the wallet, so it is not         */
+/* deducted again here. Sellers own their stock: no product cost.     */
 /* ------------------------------------------------------------------ */
-const MOCK_NOW = new Date('2026-10-27T10:45:00+05:30');
+const MOCK_NOW = new Date();
 
-const RATES = { commission: 0.08, gst: 0.18, shippingPerOrder: 58.5, tcs: 0.005, tds: 0.001 };
+const RATES = { shippingPerOrder: 58.5, tcs: 0.005, tds: 0.001 };
 
 const BANK = {
     name: 'HDFC Bank',
@@ -32,41 +35,51 @@ const BANK = {
     verified: true,
 };
 
-const RAW = [
-    { id: 'STL-2026-W43', start: '2026-10-19', end: '2026-10-25', payout: '2026-10-30', status: 'scheduled', orders: 64, gross: 182450, returns: 6890 },
-    { id: 'STL-2026-W42', start: '2026-10-12', end: '2026-10-18', payout: '2026-10-27', status: 'processing', orders: 71, gross: 204780, returns: 9120 },
-    { id: 'STL-2026-W41', start: '2026-10-05', end: '2026-10-11', payout: '2026-10-20', status: 'settled', orders: 58, gross: 161200, returns: 4350, utr: 'HDFCR52026102038417' },
-    { id: 'STL-2026-W40', start: '2026-09-28', end: '2026-10-04', payout: '2026-10-13', status: 'settled', orders: 49, gross: 138640, returns: 7210, adjustments: 500, adjustment_note: 'Packaging damage claim on order ZL482913', utr: 'HDFCR52026101327764' },
-    { id: 'STL-2026-W39', start: '2026-09-21', end: '2026-09-27', payout: null, status: 'hold', orders: 53, gross: 149900, returns: 5640, hold_reason: 'The name on your PAN document does not match the bank account holder. Re-upload a clear PAN copy in Profile to release this payout.' },
-    { id: 'STL-2026-W38', start: '2026-09-14', end: '2026-09-20', payout: '2026-09-29', status: 'settled', orders: 62, gross: 176320, returns: 8480, utr: 'HDFCR52026092961025' },
-    { id: 'STL-2026-W37', start: '2026-09-07', end: '2026-09-13', payout: '2026-09-22', status: 'settled', orders: 45, gross: 121750, returns: 3120, utr: 'HDFCR52026092244190' },
-    { id: 'STL-2026-W36', start: '2026-08-31', end: '2026-09-06', payout: '2026-09-15', status: 'settled', orders: 57, gross: 158900, returns: 6240, utr: 'HDFCR52026091580336' },
-    { id: 'STL-2026-W35', start: '2026-08-24', end: '2026-08-30', payout: '2026-09-08', status: 'settled', orders: 41, gross: 109480, returns: 2980, utr: 'HDFCR52026090873518' },
-    { id: 'STL-2026-W34', start: '2026-08-17', end: '2026-08-23', payout: '2026-09-01', status: 'settled', orders: 38, gross: 98650, returns: 4410, utr: 'HDFCR52026090119872' },
-    { id: 'STL-2026-W33', start: '2026-08-10', end: '2026-08-16', payout: '2026-08-25', status: 'settled', orders: 44, gross: 117320, returns: 3870, utr: 'HDFCR52026082562741' },
-    { id: 'STL-2026-W32', start: '2026-08-03', end: '2026-08-09', payout: '2026-08-18', status: 'settled', orders: 36, gross: 92100, returns: 2150, utr: 'HDFCR52026081835206' },
-];
+const isoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+// 45 days of sample payouts: tomorrow scheduled, today processing, one day on hold, the rest paid.
+const RAW = Array.from({ length: 45 }, (_, i) => {
+    const day = new Date(MOCK_NOW.getFullYear(), MOCK_NOW.getMonth(), MOCK_NOW.getDate() + 1 - i);
+    const date = isoDay(day);
+    let x = ((i + 3) * 2654435761) >>> 0;
+    const orders = 4 + (x % 15);
+    x = (Math.imul(x, 1664525) + 1013904223) >>> 0;
+    const gross = orders * (420 + (x % 380));
+    const returns = i % 4 === 0 ? 0 : Math.round(gross * (0.01 + (x % 5) / 100));
+    const status = i === 0 ? 'scheduled' : i === 1 ? 'processing' : i === 9 ? 'hold' : 'settled';
+    const id = `PAY-${date.replace(/-/g, '')}`;
+    return {
+        id,
+        date,
+        start: date,
+        end: date,
+        payout: status === 'hold' ? null : date,
+        status,
+        orders,
+        gross,
+        returns,
+        ...(i === 6 ? { adjustments: 250, adjustment_note: 'Packaging damage claim on one order' } : {}),
+        ...(status === 'settled' ? { utr: `HDFCR5${date.replace(/-/g, '')}${String(x % 100000).padStart(5, '0')}` } : {}),
+        ...(status === 'hold' ? { hold_reason: 'The name on your PAN document does not match the bank account holder. Re-upload a clear PAN copy in Profile to release this payout.' } : {}),
+    };
+});
 
 const round2 = (n) => Math.round(n * 100) / 100;
 
 // every figure is derived from gross, returns and orders, so the numbers always add up
 const build = (r) => {
     const base = r.gross - r.returns;
-    const commission = round2(base * RATES.commission);
-    const commission_gst = round2(commission * RATES.gst);
     const shipping = round2(r.orders * RATES.shippingPerOrder);
     const tcs = round2(base * RATES.tcs);
     const tds = round2(base * RATES.tds);
     const adjustments = r.adjustments || 0;
-    const net = round2(base - commission - commission_gst - shipping - tcs - tds - adjustments);
+    const net = round2(base - shipping - tcs - tds - adjustments);
     return {
         utr: null,
         hold_reason: null,
         adjustment_note: null,
         ...r,
         adjustments,
-        commission,
-        commission_gst,
         shipping,
         tcs,
         tds,
@@ -76,7 +89,7 @@ const build = (r) => {
 };
 
 const api = {
-    async getSettlements() {
+    async getPayouts() {
         await new Promise((resolve) => setTimeout(resolve, 700));
         return RAW.map(build);
     },
@@ -89,21 +102,20 @@ const lcg = (x) => (Math.imul(x, 1664525) + 1013904223) >>> 0;
 
 const makeOrders = (s) => {
     let x = hashStr(s.id);
-    const first = new Date(`${s.start}T12:00:00`).getTime();
+    const first = new Date(`${s.date}T09:00:00`).getTime();
     return Array.from({ length: Math.min(s.orders, 6) }, (_, i) => {
         x = lcg(x);
         const product = PRODUCTS[x % PRODUCTS.length];
         x = lcg(x);
         const amount = 449 + (x % 40) * 75;
         x = lcg(x);
-        const date = first + (x % 7) * 86400000;
+        const date = first + (x % 10) * 3600000; // that day, 9 AM – 6 PM
         x = lcg(x);
         return {
             id: `ZL${100000 + (x % 900000)}`,
             date,
             product,
             amount,
-            commission: round2(amount * RATES.commission),
             returned: i % 5 === 4,
         };
     });
@@ -115,7 +127,7 @@ const makeOrders = (s) => {
 const PAGE_SIZE = 8;
 
 const STATUS = {
-    settled: { label: 'Settled', cls: 'pillOk' },
+    settled: { label: 'Paid', cls: 'pillOk' },
     processing: { label: 'Processing', cls: 'pillInfo' },
     scheduled: { label: 'Scheduled', cls: 'pillWarn' },
     hold: { label: 'On hold', cls: 'pillDanger' },
@@ -123,7 +135,7 @@ const STATUS = {
 
 const STATUS_FILTERS = [
     { value: 'all', label: 'All' },
-    { value: 'settled', label: 'Settled' },
+    { value: 'settled', label: 'Paid' },
     { value: 'processing', label: 'Processing' },
     { value: 'scheduled', label: 'Scheduled' },
     { value: 'hold', label: 'On hold' },
@@ -131,8 +143,8 @@ const STATUS_FILTERS = [
 
 const RANGES = [
     { value: 'all', label: 'All time', days: null },
+    { value: '7', label: 'Last 7 days', days: 7 },
     { value: '30', label: 'Last 30 days', days: 30 },
-    { value: '60', label: 'Last 60 days', days: 60 },
 ];
 
 const SORTS = [
@@ -152,9 +164,9 @@ const fmtDate = (v) =>
 
 const fmtShort = (v) => toDate(v).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
 
-const fmtPeriod = (s, e) => `${fmtShort(s)} – ${fmtDate(e)}`;
+const fmtPeriod = (s, e) => (s === e ? toDate(s).toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' }) : `${fmtShort(s)} – ${fmtDate(e)}`);
 
-const fmtOrderDate = (ts) => new Date(ts).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+const fmtOrderDate = (ts) => new Date(ts).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 
 const startOfToday = () => new Date(MOCK_NOW.getFullYear(), MOCK_NOW.getMonth(), MOCK_NOW.getDate());
 
@@ -185,8 +197,6 @@ const downloadCsv = (name, text) => {
 const breakdownOf = (s) => [
     { key: 'gross', label: 'Gross sales', note: `${s.orders} orders`, value: s.gross, sign: '+' },
     { key: 'returns', label: 'Returns and refunds', value: s.returns, sign: '-' },
-    { key: 'commission', label: 'Platform commission', note: `${RATES.commission * 100}% of net sales`, value: s.commission, sign: '-' },
-    { key: 'gst', label: 'GST on commission', note: `${RATES.gst * 100}%`, value: s.commission_gst, sign: '-' },
     { key: 'shipping', label: 'Shipping charges', note: `${inr2.format(RATES.shippingPerOrder)} per order`, value: s.shipping, sign: '-' },
     { key: 'tcs', label: 'TCS (GST)', note: `${RATES.tcs * 100}%`, value: s.tcs, sign: '-' },
     { key: 'tds', label: 'TDS (194-O)', note: `${RATES.tds * 100}%`, value: s.tds, sign: '-' },
@@ -221,7 +231,7 @@ const Drawer = ({ s, onClose, onCopy, copied, onStatement }) => {
                 className={styles.drawer}
                 role="dialog"
                 aria-modal="true"
-                aria-label={`Settlement ${s.id}`}
+                aria-label={`Payout ${s.id}`}
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className={styles.drawerHead}>
@@ -310,7 +320,7 @@ const Drawer = ({ s, onClose, onCopy, copied, onStatement }) => {
 
                     <section className={styles.section}>
                         <h4>
-                            Orders in this settlement
+                            Orders in this payout
                             <span className={styles.sectionHint}>
                                 Showing {orders.length} of {s.orders}
                             </span>
@@ -352,7 +362,7 @@ const Drawer = ({ s, onClose, onCopy, copied, onStatement }) => {
  * Props (all optional, so it also works on its own with the mock data)
  *  addNotification({ h2, desc })   same shape as your pre-order page
  */
-export default function Settlements({ addNotification }) {
+export default function Payouts({ addNotification }) {
     const [rows, setRows] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -375,10 +385,10 @@ export default function Settlements({ addNotification }) {
         setLoading(true);
         setError('');
         try {
-            setRows(await api.getSettlements());
+            setRows(await api.getPayouts());
         } catch (err) {
-            console.error('settlements error:', err);
-            setError(err?.message || 'Could not load settlements.');
+            console.error('payouts error:', err);
+            setError(err?.message || 'Could not load payouts.');
         } finally {
             setLoading(false);
         }
@@ -413,7 +423,7 @@ export default function Settlements({ addNotification }) {
     }, [rows, monthKey]);
 
     const trend = useMemo(() => {
-        const list = [...rows].sort((a, b) => a.end.localeCompare(b.end)).slice(-8);
+        const list = [...rows].sort((a, b) => a.end.localeCompare(b.end)).slice(-14);
         const max = Math.max(1, ...list.map((r) => r.net));
         return list.map((r) => ({ r, pct: Math.max(6, Math.round((r.net / max) * 100)) }));
     }, [rows]);
@@ -461,18 +471,18 @@ export default function Settlements({ addNotification }) {
     };
 
     const exportList = () => {
-        const head = ['Settlement ID', 'Period start', 'Period end', 'Orders', 'Gross sales', 'Returns', 'Commission', 'GST on commission', 'Shipping', 'TCS', 'TDS', 'Adjustments', 'Net payout', 'Status', 'Payout date', 'UTR'];
+        const head = ['Payout ID', 'Day', 'Orders', 'Gross sales', 'Returns', 'Shipping', 'TCS', 'TDS', 'Adjustments', 'Net payout', 'Status', 'Payout date', 'UTR'];
         const lines = filtered.map((r) =>
-            [r.id, r.start, r.end, r.orders, r.gross, r.returns, r.commission, r.commission_gst, r.shipping, r.tcs, r.tds, r.adjustments, r.net, STATUS[r.status].label, r.payout || '', r.utr || ''].map(csvCell).join(','),
+            [r.id, r.date, r.orders, r.gross, r.returns, r.shipping, r.tcs, r.tds, r.adjustments, r.net, STATUS[r.status].label, r.payout || '', r.utr || ''].map(csvCell).join(','),
         );
-        downloadCsv('settlements.csv', [head.map(csvCell).join(','), ...lines].join('\n'));
-        notify('Success', `Exported ${filtered.length} settlement${filtered.length === 1 ? '' : 's'}.`);
+        downloadCsv('payouts.csv', [head.map(csvCell).join(','), ...lines].join('\n'));
+        notify('Success', `Exported ${filtered.length} payout${filtered.length === 1 ? '' : 's'}.`);
     };
 
     const downloadStatement = (s) => {
         const lines = [
-            ['Settlement', s.id],
-            ['Period', `${s.start} to ${s.end}`],
+            ['Payout', s.id],
+            ['Day', s.date],
             ['Status', STATUS[s.status].label],
             ['Payout date', s.payout || ''],
             ['UTR', s.utr || ''],
@@ -490,9 +500,8 @@ export default function Settlements({ addNotification }) {
         <div className={styles.wrap}>
             <div className={styles.topBar}>
                 <div className={styles.topText}>
-                    <h2 className={styles.pageTitle}><FiCreditCard /> Settlements</h2>
                     <p className={styles.pageSub}>
-                        Track what you have earned, what is on its way to your bank, and exactly how each payout is calculated.
+                        One payout a day for your delivered orders. Click a day to see its orders and how the amount is calculated.
                     </p>
                 </div>
                 <div className={styles.topActions}>
@@ -511,9 +520,9 @@ export default function Settlements({ addNotification }) {
                 <div className={styles.statCard}>
                     <span className={`${styles.statIcon} ${styles.iconGreen}`}><FiCheckCircle /></span>
                     <div>
-                        <span className={styles.statLabel}>Settled this month</span>
+                        <span className={styles.statLabel}>Paid this month</span>
                         <strong className={styles.statValue}>{loading ? '…' : inr0.format(stats.settledMonth)}</strong>
-                        <span className={styles.statSub}>{loading ? ' ' : `${stats.settledMonthCount} settlements paid`}</span>
+                        <span className={styles.statSub}>{loading ? ' ' : `${stats.settledMonthCount} daily payouts`}</span>
                     </div>
                 </div>
                 <div className={styles.statCard}>
@@ -553,10 +562,10 @@ export default function Settlements({ addNotification }) {
                             <input
                                 type="search"
                                 className={styles.searchInput}
-                                placeholder="Search by settlement ID or UTR"
+                                placeholder="Search by payout ID or UTR"
                                 value={query}
                                 onChange={(e) => setQuery(e.target.value)}
-                                aria-label="Search settlements"
+                                aria-label="Search payouts"
                             />
                         </label>
 
@@ -598,7 +607,7 @@ export default function Settlements({ addNotification }) {
 
                     <div className={styles.listCard}>
                         <div className={styles.listHeader} aria-hidden="true">
-                            <span>Settlement</span>
+                            <span>Day</span>
                             <span className={styles.right}>Orders</span>
                             <span className={styles.right}>Gross sales</span>
                             <span className={styles.right}>Deductions</span>
@@ -623,7 +632,7 @@ export default function Settlements({ addNotification }) {
                         ) : shown.length === 0 ? (
                             <div className={styles.emptyState}>
                                 <FiInbox className={styles.emptyIcon} />
-                                <p>{rows.length === 0 ? 'No settlements yet.' : 'No settlements match these filters.'}</p>
+                                <p>{rows.length === 0 ? 'No payouts yet.' : 'No payouts match these filters.'}</p>
                                 {filtersActive && (
                                     <button type="button" className={styles.cancelBtn} onClick={clearFilters}>Clear filters</button>
                                 )}
@@ -640,8 +649,8 @@ export default function Settlements({ addNotification }) {
                                                 onClick={() => setSelectedId(r.id)}
                                             >
                                                 <span className={styles.cId}>
-                                                    <strong>{r.id}</strong>
-                                                    <small>{fmtPeriod(r.start, r.end)}</small>
+                                                    <strong>{fmtDate(r.date)}</strong>
+                                                    <small>{r.id}</small>
                                                 </span>
                                                 <span className={`${styles.cell} ${styles.cOrders}`} data-label="Orders">{r.orders}</span>
                                                 <span className={`${styles.cell} ${styles.cGross}`} data-label="Gross sales">{inr2.format(r.gross)}</span>
@@ -709,28 +718,28 @@ export default function Settlements({ addNotification }) {
                     </div>
 
                     <div className={styles.panel}>
-                        <h4 className={styles.panelTitle}><FiTrendingUp /> Net payout, last 8 weeks</h4>
+                        <h4 className={styles.panelTitle}><FiTrendingUp /> Net payout, last 14 days</h4>
                         {loading ? (
                             <div className={styles.skelChart} />
                         ) : (
-                            <div className={styles.chart} role="img" aria-label="Bar chart of net payout for the last 8 weeks">
+                            <div className={styles.chart} role="img" aria-label="Bar chart of net payout for the last 14 days">
                                 {trend.map(({ r, pct }) => (
                                     <button
                                         key={r.id}
                                         type="button"
                                         className={styles.barCol}
                                         onClick={() => setSelectedId(r.id)}
-                                        title={`${r.id}: ${inr0.format(r.net)} (${STATUS[r.status].label})`}
-                                        aria-label={`${r.id}, ${inr0.format(r.net)}, ${STATUS[r.status].label}`}
+                                        title={`${fmtDate(r.date)}: ${inr0.format(r.net)} (${STATUS[r.status].label})`}
+                                        aria-label={`${fmtDate(r.date)}, ${inr0.format(r.net)}, ${STATUS[r.status].label}`}
                                     >
                                         <span className={`${styles.bar} ${styles[`bar_${r.status}`]}`} style={{ height: `${pct}%` }} />
-                                        <span className={styles.barLabel}>{r.id.slice(-3)}</span>
+                                        <span className={styles.barLabel}>{r.date.slice(-2)}</span>
                                     </button>
                                 ))}
                             </div>
                         )}
                         <div className={styles.legend}>
-                            <span><i className={styles.dotOk} /> Settled</span>
+                            <span><i className={styles.dotOk} /> Paid</span>
                             <span><i className={styles.dotInfo} /> Processing</span>
                             <span><i className={styles.dotWarn} /> Scheduled</span>
                             <span><i className={styles.dotDanger} /> On hold</span>
@@ -740,8 +749,8 @@ export default function Settlements({ addNotification }) {
                     <div className={styles.infoBox}>
                         <FiInfo />
                         <p>
-                            Settlements run weekly, Monday to Sunday. Payouts reach your bank about 3 to 9 days after the
-                            week closes, once return windows are clear.
+                            Payouts run every day. Each day pays out the orders whose return window closed that day.
+                            The marketplace fee is taken from your wallet, so it is not deducted here.
                         </p>
                     </div>
                 </aside>

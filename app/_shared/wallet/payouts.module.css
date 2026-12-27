@@ -18,9 +18,9 @@
     --info: #0284c7;
     --info-soft: #e0f2fe;
 
-    max-width: 1480px;
-    margin: 0 auto;
-    padding: 24px 24px 48px;
+    /* sits inside the Wallet | Payouts page, which already pads it */
+    margin: 0;
+    padding: 0;
     color: var(--text);
     box-sizing: border-box;
 }

@@ -22,8 +22,9 @@ list instead of an error. Nothing else breaks.
 =================================================================
 BUSINESS RULES (server enforces these; the UI only displays them)
 =================================================================
-R1. When an order is placed, take from the seller's wallet:
-      - product cost (per order, x quantity)              → entry kind "product_cost"
+R1. Sellers own their products and stock (not dropshipping). Product cost is NEVER
+    taken from the wallet and never refunded to it. The wallet only pays the
+    marketplace fee (R2) and booked shipping (R3).
 R2. Marketplace fee: fixed ₹5 per order.
       - Charged on EVERY order, even if it is cancelled later.
       - Collected only 4 hours after the order was placed (fee_due_at = placed_at + 4h).
@@ -33,11 +34,9 @@ R2. Marketplace fee: fixed ₹5 per order.
         fee_due_at has passed and is not yet charged / waived → entry kind "marketplace_fee".
 R3. Shipping booked through Orders → Confirmed keeps working as today
     (kinds "shipping" / "shipping_refund").
-R4. ASSUMPTION — please confirm: when an order is cancelled, its product cost is put
-    back in the wallet (entry kind "product_cost_refund"). The marketplace fee is not.
-R5. OPEN QUESTION: what happens when the wallet balance is too low for the product
-    cost of a new order (block the order / allow negative balance)? The UI already
-    shows a negative balance in red if you allow it.
+R4. OPEN QUESTION: what happens when the wallet balance is too low for a marketplace
+    fee or a shipment (block / allow negative balance)? The UI already shows a
+    negative balance in red if you allow it.
 
 
 =================================================================
@@ -53,9 +52,9 @@ Response data:
     "marketplace_fee": 5,                    // NEW — ₹ per order (UI default 5)
     "summary": {                             // NEW — all time
       "received_total": 12000,               // sum of paid recharges
-      "deducted_total": 10479.50,            // product cost + fees + shipping, net of refunds
-      "product_cost_total": 9800,
+      "deducted_total": 1134.00,             // marketplace fees + shipping, net of refunds
       "marketplace_fee_total": 315,
+      "shipping_total": 819,
       "fee_pending_count": 3,                // orders younger than 4h, not cancelled
       "fee_pending_amount": 15               // fee_pending_count x marketplace_fee
     }
@@ -73,7 +72,7 @@ Each entry (existing fields + NEW kinds + NEW `order`):
   {
     "id": 9812,
     "created_at": "2026-12-27T10:15:00+05:30",
-    "kind": "recharge" | "product_cost" | "product_cost_refund" | "marketplace_fee"
+    "kind": "recharge" | "marketplace_fee"
           | "shipping" | "shipping_refund" | "adjustment",
     "direction": "credit" | "debit",
     "amount": 5,                              // always positive
@@ -119,9 +118,6 @@ Response data:
         "quantity": 1,
         "product": { "id": 512, "title": "Cotton Kurta Set", "sku": "KURTA-01", "image": "https://cdn.../x.webp" },
 
-        "product_cost": 420.00,               // x quantity
-        "product_cost_status": "deducted",    // "deducted" | "refunded"   (R4)
-
         "marketplace_fee": 5,
         "fee_status": "pending",              // "pending" | "charged" | "waived"   (R2)
         "fee_due_at": "2026-12-27T13:40:00+05:30",   // placed_at + 4h
@@ -129,7 +125,7 @@ Response data:
         "shipping_charge": 0,                 // 0 when no shipment booked
         "shipping_status": null,              // "deducted" | "refunded" | null
 
-        "total_deducted": 420.00              // what this order has taken RIGHT NOW,
+        "total_deducted": 5.00                // what this order has taken RIGHT NOW,
                                               // net of refunds; pending fee not included
       }
     ]
@@ -142,35 +138,49 @@ rule, but the server value is the source of truth.
 =================================================================
 5. NEW  POST /seller/payouts             — Payouts tab list
 =================================================================
-One row PER DAY that AajTeq pays out to the seller's bank. Newest first.
+Screen: app/_shared/wallet/payouts.js (the old Settlements screen, now daily).
+It runs on SAMPLE DATA (`api.getPayouts`, `RAW`, `makeOrders`) until this exists;
+swap `api.getPayouts` for this call and keep the row shape.
 
-Request:  { "session_id": "...", "page": 1 }
+One row PER DAY that AajTeq pays out to the seller's bank. All rows at once is fine
+for now (the screen filters, sorts, searches and pages in the browser); send the last
+~90 days, or add page / from / to later.
+
+Request:  { "session_id": "..." }
 
 Response data:
   {
     "status": true,
-    "has_more": false,
-    "summary": {                              // used for the top cards (send on page 1)
-      "paid_total": 84200.00,                 // all time, status "paid"
-      "upcoming_total": 6150.00,              // status scheduled + processing
-      "orders_total": 312,                    // orders in paid payouts
-      "last_paid_at": "2026-12-26",
-      "next_payout_date": "2026-12-28",
-      "bank": { "name": "HDFC Bank", "last4": "4821" }
+    "bank": {                                // "Payout account" panel
+      "name": "HDFC Bank", "holder": "AajTeq Demo Store",
+      "last4": "4821", "ifsc": "HDFC0001234", "verified": true
     },
     "data": [
       {
-        "date": "2026-12-26",                 // payout day, unique key of the row
-        "orders_count": 14,
-        "amount": 5320.00,                    // net paid for these orders
-        "status": "paid",                     // "scheduled" | "processing" | "paid" | "hold" | "failed"
-        "paid_at": "2026-12-26T18:05:00+05:30",   // null until paid
-        "expected_at": null,                  // expected date while not paid
-        "utr": "HDFCR52026122638417",         // null until paid
-        "hold_reason": null                   // text shown when status = "hold"
+        "id": "PAY-20261226",                // shown under the day; searchable
+        "date": "2026-12-26",                // payout day
+        "payout": "2026-12-26",              // date paid / expected; null while on hold
+        "status": "settled",                 // "scheduled" | "processing" | "settled" (shown "Paid") | "hold"
+        "orders": 14,                        // orders count
+        "gross": 9800.00,                    // sales of these orders
+        "returns": 420.00,                   // returns / refunds
+        "shipping": 819.00,                  // shipping charges
+        "tcs": 46.90,                        // TCS (GST) 0.5%
+        "tds": 9.38,                         // TDS (194-O) 0.1%
+        "adjustments": 0,                    // claims etc.
+        "adjustment_note": null,
+        "deductions": 1295.28,               // gross − net
+        "net": 8504.72,                      // amount paid to the bank
+        "utr": "HDFCR52026122638417",        // null until paid
+        "hold_reason": null                  // text shown when status = "hold"
       }
     ]
   }
+
+The marketplace fee is NOT deducted here; it already came out of the wallet (R2).
+No product cost anywhere: sellers own their stock (R1).
+The sample-data rates for shipping, TCS and TDS are
+placeholders: the server's numbers are what count.
 
 
 =================================================================
@@ -183,20 +193,13 @@ Request:  { "session_id": "...", "date": "2026-12-26" }
 Response data:
   {
     "status": true,
-    "bank": { "name": "HDFC Bank", "last4": "4821" },   // optional
-    "has_more": false,                    // true if the list was cut (send max ~200)
     "orders": [
       {
-        "order_id": 48001,
-        "order_label": "ZL480010",
-        "status": "completed",
-        "visible_status": "Delivered",
-        "payment_type": "prepaid",        // "prepaid" | "cod"
-        "quantity": 1,
-        "product": { "id": 512, "title": "Cotton Kurta Set", "image": "https://cdn.../x.webp" },
-        "sold_price": 699.00,             // what the customer paid for it
-        "payout_amount": 380.00,          // what this order adds to the payout
-        "delivered_at": "2026-12-20T14:10:00+05:30"
+        "id": "ZL480010",                 // order label
+        "date": "2026-12-20T14:10:00+05:30",
+        "product": "Cotton Kurta Set",    // product title
+        "amount": 699.00,                 // what this order adds to the payout
+        "returned": false                 // true → shown "Returned", else "Delivered"
       }
     ]
   }
@@ -209,5 +212,5 @@ Response data:
   Partner screen stopped reading it (harmless if it stays).
 - Recharge flow is unchanged: /seller/wallet/recharge, /seller/wallet/recharge-status
   and the Razorpay webhook.
-- The old "Settlements" screen (weekly, mock data) is still in the menu. Once the payouts
-  endpoints exist it can be removed or pointed at the same data. Decide before release.
+- The Settlements menu item was removed. Its screen is now the Payouts tab, so no
+  separate settlements API is needed.

@@ -3,5 +3,5 @@
 // Labels and icons: app/_dashboard/items.js
 export const DISTRIBUTOR_NAV = [
     'overview', 'wallet', 'orders', 'brands', 'products', 'upload', 'inventory', 'sales', 'delivery',
-    'settlements', 'coupons', 'event-offers', 'chats', 'analytics', 'profile', 'support',
+    'coupons', 'event-offers', 'chats', 'analytics', 'profile', 'support',
 ];
