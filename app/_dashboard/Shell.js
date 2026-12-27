@@ -26,6 +26,7 @@ import { createCdnToken } from '../../utils/cdnToken';
 
 import Settlements from '../_shared/settlements/main';
 import DeliveryWarehousePage from '../_shared/components/delivery';
+import WalletPayouts from '../_shared/wallet/main';
 import InventorySellerPage from '../_shared/inventory/main';
 import SalesManage from '../_shared/sales/main';
 import CouponManage from '../_shared/coupon/main';
@@ -316,6 +317,8 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
     // Screens shared by every role (app/_shared).
     const renderSharedView = (key) => {
         switch (key) {
+            case 'wallet':
+                return <WalletPayouts {...common} initialTab={sub || 'wallet'} onTabChange={(t) => setSubTab(t === 'wallet' ? '' : t)} />;
             case 'settlements':
                 return <Settlements {...common} warehouse={warehouse} setWareHouse={setWareHouse} />;
             case 'delivery':

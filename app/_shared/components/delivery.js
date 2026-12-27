@@ -1,16 +1,15 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import styles from './css/deliveryWarehouse.module.css';
 import ship from './css/shipping.module.css';
 import { ImSpinner2 } from 'react-icons/im';
 import { CiEdit } from "react-icons/ci";
-import { FaWarehouse, FaTags, FaWallet, FaHistory, FaRupeeSign, FaInfoCircle } from 'react-icons/fa';
-import { sellerPost, rupees } from '../../../utils/sellerApi';
+import { FaWarehouse, FaTags, FaInfoCircle } from 'react-icons/fa';
+import { sellerPost } from '../../../utils/sellerApi';
 import LabelBranding from './LabelBranding';
-import WalletRecharge, { DEFAULT_RULES, getPendingRecharge, pollRechargeStatus } from './WalletRecharge';
 
 // Shipping runs on AajTeq's Delhivery account: the seller only registers pickup
-// warehouses here and keeps money in the wallet. Booking a shipment takes Delhivery's
-// charge from the wallet (Orders → Confirmed).
+// warehouses here. Booking a shipment takes Delhivery's charge from the seller's wallet
+// (Orders → Confirmed); the wallet itself lives in Wallet | Payouts (app/_shared/wallet).
 
 // 2-60 letters/numbers/space . _ & -  (unique across AajTeq, cannot change later)
 const WAREHOUSE_NAME = /^[A-Za-z0-9 ._&-]{2,60}$/;
@@ -60,7 +59,7 @@ const DeliveryWarehousePage = ({
 }) => {
   const warehouses = Array.isArray(warehouse) ? warehouse : [];
 
-  const urlTab = ['warehouses', 'labels', 'payments'].includes(subTab) ? subTab : 'warehouses';
+  const urlTab = ['warehouses', 'labels'].includes(subTab) ? subTab : 'warehouses';
   const [activeTab, setActiveTabState] = useState(urlTab);
   useEffect(() => { setActiveTabState(urlTab); }, [urlTab]);
   const setActiveTab = (tab) => { setActiveTabState(tab); onSubTabChange?.(tab); };
@@ -72,17 +71,6 @@ const DeliveryWarehousePage = ({
   const [formData, setFormData] = useState(EMPTY_FORM);
   const [loadingWarehouses, setLoadingWarehouses] = useState(false);
 
-  // ---- wallet ----
-  const [walletBalance, setWalletBalance] = useState(null);
-  const [walletRules, setWalletRules] = useState(DEFAULT_RULES);
-  const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [historyView, setHistoryView] = useState('entries'); // entries | recharges
-  const [history, setHistory] = useState({
-    entries: { page: 0, items: [], hasMore: true, loading: false, error: '' },
-    recharges: { page: 0, items: [], hasMore: true, loading: false, error: '' },
-  });
-  const checkingPending = useRef(false);
-
   const loadWarehouses = useCallback(async () => {
     setLoadingWarehouses(true);
     const r = await sellerPost('/seller/get-ware-houses', { session_id: session }, auth);
@@ -90,62 +78,12 @@ const DeliveryWarehousePage = ({
     if (!r.ok) return;
     const list = pickList(r.data.data);
     if (list) setWareHouse(list);
-    if (typeof r.data.wallet_balance === 'number') setWalletBalance(r.data.wallet_balance);
   }, [auth, session, setWareHouse]);
-
-  const loadWallet = useCallback(async () => {
-    const r = await sellerPost('/seller/wallet', { session_id: session }, auth);
-    if (!r.ok) return;
-    if (typeof r.data.balance === 'number') setWalletBalance(r.data.balance);
-    if (r.data.rules) setWalletRules({ ...DEFAULT_RULES, ...r.data.rules });
-  }, [auth, session]);
-
-  const historyRef = useRef(history);
-  historyRef.current = history;
-
-  const loadHistory = useCallback(async (kind, reset = false) => {
-    const nextPage = reset ? 1 : historyRef.current[kind].page + 1;
-    setHistory((h) => ({ ...h, [kind]: { ...h[kind], loading: true, error: '' } }));
-    const path = kind === 'entries' ? '/seller/wallet/entries' : '/seller/wallet/recharges';
-    const r = await sellerPost(path, { session_id: session, page: nextPage }, auth);
-    setHistory((h) => {
-      if (!r.ok) return { ...h, [kind]: { ...h[kind], loading: false, error: r.data.message } };
-      const rows = Array.isArray(r.data.data) ? r.data.data : [];
-      const items = reset ? rows : [...h[kind].items, ...rows];
-      return { ...h, [kind]: { page: nextPage, items, hasMore: Boolean(r.data.has_more), loading: false, error: '' } };
-    });
-  }, [auth, session]);
-
-  // A recharge left open (Checkout closed, app switched away): ask the server again.
-  const checkPendingRecharge = useCallback(async () => {
-    const orderId = getPendingRecharge();
-    if (!orderId || checkingPending.current) return;
-    checkingPending.current = true;
-    const res = await pollRechargeStatus({ auth, session, orderId });
-    checkingPending.current = false;
-    if (res?.recharge?.status === 'paid') {
-      setWalletBalance(res.balance);
-      addNotification({ h2: 'Money added', desc: `${rupees(res.recharge.amount)} added to your wallet.`, tag: 'done' });
-      loadHistory('entries', true);
-      loadHistory('recharges', true);
-    }
-  }, [auth, session, addNotification, loadHistory]);
 
   useEffect(() => {
     loadWarehouses();
-    loadWallet();
-    checkPendingRecharge();
-    const onVisible = () => { if (document.visibilityState === 'visible') checkPendingRecharge(); };
-    document.addEventListener('visibilitychange', onVisible);
-    return () => document.removeEventListener('visibilitychange', onVisible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  useEffect(() => {
-    if (activeTab !== 'payments') return;
-    if (history[historyView].page === 0 && !history[historyView].loading) loadHistory(historyView, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTab, historyView]);
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -254,7 +192,7 @@ const DeliveryWarehousePage = ({
 
       <p className={ship.infoBox}>
         <FaInfoCircle /> Shipping runs on AajTeq&apos;s Delhivery account — you don&apos;t need your own.
-        Add the addresses the courier collects from, keep money in the <strong>Wallet</strong>, then book
+        Add the addresses the courier collects from, keep money in <strong>Wallet | Payouts</strong>, then book
         shipments from <strong>Orders → Confirmed</strong>. Courier pickups are scheduled from <strong>Orders → Pickup</strong>.
       </p>
 
@@ -402,104 +340,6 @@ const DeliveryWarehousePage = ({
     </div>
   );
 
-  const KIND_LABEL = { recharge: 'Recharge', shipping: 'Shipping', shipping_refund: 'Shipping refund' };
-
-  const renderPaymentsTab = () => {
-    const h = history[historyView];
-    return (
-      <div className={styles.tabContent}>
-        <div className={ship.walletTop}>
-          <div>
-            <div className={ship.label}>Shipping wallet balance</div>
-            <div className={ship.balance}>{walletBalance == null ? '…' : rupees(walletBalance)}</div>
-          </div>
-          <button className={ship.btnPrimary} onClick={() => setShowPaymentModal(true)}>
-            <FaRupeeSign /> Add money
-          </button>
-        </div>
-
-        <p className={ship.muted} style={{ marginTop: 0 }}>
-          Booking a shipment takes Delhivery&apos;s quoted charge from this wallet. Cancelling a booking before
-          pickup puts the charge back.
-        </p>
-
-        <div className={styles.sectionHeader}>
-          <h3 className={styles.transactionsTitle}><FaHistory /> History</h3>
-        </div>
-        <div className={ship.segmented} role="group" aria-label="History type">
-          <button type="button" aria-pressed={historyView === 'entries'} onClick={() => setHistoryView('entries')}>Wallet entries</button>
-          <button type="button" aria-pressed={historyView === 'recharges'} onClick={() => setHistoryView('recharges')}>Recharges</button>
-        </div>
-
-        {h.error && <p className={ship.errBox}>{h.error}</p>}
-
-        <div className={ship.tableScroll}>
-          {historyView === 'entries' ? (
-            <table className={ship.requestTable}>
-              <thead>
-                <tr><th>Date</th><th>Description</th><th>Type</th><th>Amount</th><th>Balance after</th></tr>
-              </thead>
-              <tbody>
-                {h.items.map((tx) => (
-                  <tr key={tx.id}>
-                    <td>{fmtDateTime(tx.created_at)}</td>
-                    <td>{tx.description || KIND_LABEL[tx.kind] || tx.kind}</td>
-                    <td><span className={`${ship.status} ${ship['status_' + tx.direction] || ''}`}>{KIND_LABEL[tx.kind] || tx.kind}</span></td>
-                    <td className={tx.direction === 'credit' ? ship.credit : ship.debit}>
-                      {tx.direction === 'credit' ? '+' : '−'}{rupees(tx.amount)}
-                    </td>
-                    <td>{rupees(tx.balance_after)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          ) : (
-            <table className={ship.requestTable}>
-              <thead>
-                <tr><th>Created</th><th>Amount</th><th>Status</th><th>Paid at</th><th>Razorpay order</th></tr>
-              </thead>
-              <tbody>
-                {h.items.map((rc) => (
-                  <tr key={rc.razorpay_order_id || rc.id}>
-                    <td>{fmtDateTime(rc.created_at)}</td>
-                    <td className={ship.money}>{rupees(rc.amount)}</td>
-                    <td><span className={`${ship.status} ${ship['status_' + rc.status] || ''}`}>{rc.status}</span></td>
-                    <td>{rc.paid_at ? fmtDateTime(rc.paid_at) : '—'}</td>
-                    <td><span className={ship.tracking}>{rc.razorpay_order_id}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-
-        {!h.loading && !h.error && h.page > 0 && !h.items.length && (
-          <div className={ship.empty}>{historyView === 'entries' ? 'No wallet activity yet.' : 'No recharges yet.'}</div>
-        )}
-        <div className={ship.center}>
-          {h.loading
-            ? <span className={ship.muted}><ImSpinner2 className={ship.spin} /> Loading…</span>
-            : h.hasMore && h.page > 0 && <button className={ship.btnGhost} onClick={() => loadHistory(historyView)}>Load more</button>}
-        </div>
-
-        {showPaymentModal && (
-          <WalletRecharge
-            auth={auth}
-            session={session}
-            addNotification={addNotification}
-            rules={walletRules}
-            onClose={() => setShowPaymentModal(false)}
-            onCredited={(balance) => {
-              if (typeof balance === 'number') setWalletBalance(balance);
-              loadHistory('entries', true);
-              loadHistory('recharges', true);
-            }}
-          />
-        )}
-      </div>
-    );
-  };
-
   return (
     <div className={styles.container}>
       <div className={styles.wrapper}>
@@ -517,17 +357,10 @@ const DeliveryWarehousePage = ({
             >
               <FaTags className={styles.tabIcon} /> Labels & Branding
             </button>
-            <button
-              className={`${styles.tabBtn} ${activeTab === 'payments' ? styles.activeTab : ''}`}
-              onClick={() => setActiveTab('payments')}
-            >
-              <FaWallet className={styles.tabIcon} /> Wallet{walletBalance != null ? ` · ${rupees(walletBalance)}` : ''}
-            </button>
           </div>
 
           {activeTab === 'warehouses' && renderWarehousesTab()}
           {activeTab === 'labels' && renderLabelsTab()}
-          {activeTab === 'payments' && renderPaymentsTab()}
         </div>
       </div>
     </div>

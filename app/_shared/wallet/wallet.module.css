@@ -1,0 +1,64 @@
+/* Extras for Wallet | Payouts; everything else comes from ../ui/ui.module.css */
+
+.balanceCard {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    grid-column: span 2;
+}
+
+@media (max-width: 560px) {
+    .balanceCard {
+        grid-column: auto;
+    }
+}
+
+.struck {
+    text-decoration: line-through;
+    color: #9ca3af;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+    padding: 12px 16px;
+}
+
+.center:empty {
+    display: none;
+}
+
+.orderList {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+}
+
+.orderList li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.orderList li:last-child {
+    border-bottom: none;
+}
+
+.orderMain {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    gap: 2px;
+}
+
+.orderAmt {
+    display: grid;
+    justify-items: end;
+    gap: 4px;
+    flex-shrink: 0;
+}
