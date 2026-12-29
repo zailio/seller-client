@@ -176,6 +176,19 @@ const PickupOrders = ({
 
     const makeLabel = async () => {
         setProce(true);
+        // Open the tab now, while still inside the click, so popup blockers allow it;
+        // it is pointed at the PDF once the label is ready.
+        let tab = null;
+        try {
+            tab = window.open('', '_blank');
+            if (tab) {
+                tab.document.title = 'Creating label…';
+                tab.document.body.style.cssText = 'font-family:system-ui,sans-serif;display:grid;place-items:center;height:100vh;margin:0;color:#555';
+                tab.document.body.textContent = 'Creating label…';
+            }
+        } catch (e) {
+            tab = null;
+        }
         try {
             const res = await fetch(config.SERVER_URL + '/seller/create-label', {
                 method: 'POST',
@@ -216,7 +229,14 @@ const PickupOrders = ({
                     createdAt: new Date(),
                 };
                 setRecentLabels((list) => [entry, ...list].slice(0, 10));
-                setViewing(entry);
+                if (tab && !tab.closed) {
+                    // kept alive (not revoked) so the tab can be reloaded; at most a few per session
+                    tab.location.href = URL.createObjectURL(blob);
+                    tab = null;
+                } else {
+                    // popup blocked — fall back to the in-page viewer
+                    setViewing(entry);
+                }
                 if (Array.isArray(result.data.issues) && result.data.issues.length) {
                     addNotification({
                         h2: 'Some orders were skipped',
@@ -252,6 +272,8 @@ const PickupOrders = ({
                 tag: 'error',
             });
         } finally {
+            // label not created — close the placeholder tab
+            if (tab && !tab.closed) tab.close();
             setProce(false);
         }
     };
