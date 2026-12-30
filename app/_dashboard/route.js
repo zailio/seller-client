@@ -21,6 +21,23 @@ export function parseRoute(segments, nav) {
     return known ? { view: rawView, sub: rawSub || '' } : { view: nav[0], sub: '' };
 }
 
+// A tab name: lowercase letters, digits, "-" and "_". Tabs are chosen by each screen
+// (some come from the server), so only their shape is checked here.
+const TAB = /^[a-z0-9][a-z0-9_-]{0,63}$/;
+
+// Server-side check for a requested address. Returns { view, sub } for a real screen, or
+// null for anything else (unknown screen, bad tab name, more than two segments) so the
+// page can answer with a real 404 instead of falling back to the first menu item.
+export function resolveRoute(segments, nav) {
+    const parts = Array.isArray(segments) ? segments.map(clean) : [];
+    if (parts.length === 0) return { view: nav[0], sub: '' };
+    if (parts.length > 2) return null;
+    const [view, sub = ''] = parts;
+    if (!nav.includes(view) && !HIDDEN_VIEWS.includes(view)) return null;
+    if (sub && !TAB.test(sub)) return null;
+    return { view, sub };
+}
+
 // The prefix the dashboard is mounted under in the address bar: '' on a role subdomain
 // (sellers.aajteq.com/orders), '/seller' on localhost (localhost/seller/orders).
 export function detectBasePath(rolePath) {

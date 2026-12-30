@@ -8,7 +8,7 @@ import { IoChatbubbleEllipsesOutline, IoAdd, IoLogoStackoverflow } from 'react-i
 import { IoIosPricetags } from 'react-icons/io';
 import { BsGraphUp } from 'react-icons/bs';
 import { FaShop, FaWallet } from 'react-icons/fa6';
-import { FiLayout, FiGift, FiUsers, FiTrendingUp, FiBell } from 'react-icons/fi';
+import { FiLayout, FiGift, FiUsers, FiTrendingUp, FiBell, FiVideo } from 'react-icons/fi';
 
 export const ITEMS = Object.freeze({
     // role-specific
@@ -27,6 +27,8 @@ export const ITEMS = Object.freeze({
     'event-offers': { label: 'Event Offers', icon: FiGift, color: '#F472B6' },
     wallet: { label: 'Wallet | Payouts', icon: FaWallet, color: '#0D9488' },
     delivery: { label: 'Delivery Partner', icon: FaBox, color: '#8B5CF6' },
+    // packing videos: USB webcam + barcode scanner (same as the seller app's VMS)
+    vms: { label: 'VMS', icon: FiVideo, color: '#0F766E' },
     abandoned: { label: 'Abandoned Order', icon: MdFreeCancellation, color: '#EF4444' },
     preorders: { label: 'Pre Orders', icon: FaCalendarCheck, color: '#14B8A6' },
     estimation: { label: 'Estimated Profit', icon: IoLogoStackoverflow, color: '#F97316' },

@@ -43,6 +43,7 @@ import SupportCenter from '../_shared/support/main';
 import ProductsHub from '../_shared/products/ProductsHub';
 import EventOffers from '../_shared/event-offers/main';
 import NotificationsScreen from '../_shared/notifications/main';
+import VmsScreen from '../_shared/vms/main';
 import { Spinner, cx } from '../_shared/ui/parts';
 
 export default function DashboardShell({ result, role, nav, renderRoleView, initialPath }) {
@@ -318,6 +319,16 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
         switch (key) {
             case 'wallet':
                 return <WalletPayouts {...common} initialTab={sub || 'wallet'} onTabChange={(t) => setSubTab(t === 'wallet' ? '' : t)} />;
+            case 'vms':
+                return (
+                    <VmsScreen
+                        {...common}
+                        genAlert={genAlert}
+                        owner={`${accountRole}:${sellerInfo?.id ?? sellerInfo?.seller_id ?? sellerInfo?.username ?? sellerInfo?.name ?? ''}`}
+                        initialTab={sub || 'scan'}
+                        onTabChange={(t) => setSubTab(t === 'scan' ? '' : t)}
+                    />
+                );
             case 'delivery':
                 return <DeliveryWarehousePage {...common} warehouse={warehouse} setWareHouse={setWareHouse} subTab={sub} onSubTabChange={setSubTab} />;
             case 'upload':

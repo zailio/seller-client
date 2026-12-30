@@ -18,6 +18,7 @@ export const BRAND = Object.freeze({
 export const ROLE_SEO = Object.freeze({
     seller: {
         subdomain: 'sellers',
+        name: 'AajTeq Seller Hub',
         title: 'AajTeq Seller Hub — Sell Online on AajTeq',
         shortName: 'AajTeq Seller',
         description:
@@ -31,6 +32,7 @@ export const ROLE_SEO = Object.freeze({
     },
     brand: {
         subdomain: 'brand',
+        name: 'AajTeq Brand Portal',
         title: 'AajTeq Brand Portal — Grow Your Brand on AajTeq',
         shortName: 'AajTeq Brand',
         description:
@@ -42,6 +44,7 @@ export const ROLE_SEO = Object.freeze({
     },
     brand_distributor: {
         subdomain: 'distributor',
+        name: 'AajTeq Distributor Portal',
         title: 'AajTeq Distributor Portal — Distribute Brands on AajTeq',
         shortName: 'AajTeq Distributor',
         description:

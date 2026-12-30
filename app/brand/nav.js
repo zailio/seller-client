@@ -2,5 +2,5 @@
 // Labels and icons: app/_dashboard/items.js
 export const BRAND_NAV = [
     'overview', 'wallet', 'brand-sales', 'products', 'upload', 'distributors', 'orders', 'sales', 'inventory', 'coupons',
-    'event-offers', 'storefront', 'shop', 'chats', 'analytics', 'delivery', 'profile', 'support',
+    'event-offers', 'storefront', 'shop', 'chats', 'analytics', 'delivery', 'vms', 'profile', 'support',
 ];
