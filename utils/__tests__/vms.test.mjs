@@ -8,7 +8,7 @@ import { createVmsLibrary, createUploader, memoryBackend, fromRemote, remotePage
 import {
     UPLOAD, MATCH_FINISH, MATCH_REPEAT, MATCH_OTHER, KIND_RTO, createSession, isOrderIdCode, lookupScan, overlayClock, scanInfo, videoFileName, clockLabel, uploadLook,
 } from '../../app/_shared/vms/logic.js';
-import { createScanCapture } from '../../app/_shared/vms/scanner.js';
+import { createScanCapture, createLineSplitter, keyChar } from '../../app/_shared/vms/scanner.js';
 
 const CDN_ID = 'vms_0c2bf9f85000b9078cd44af1.mp4';
 const RTO_ID = 'rto_1d3ca0a96111c0189de55bf2.mp4';
@@ -373,6 +373,39 @@ describe('scanner capture', () => {
         keys(cap, 'ab');
         cap.handleKey({ key: 'Enter', target: {} });
         assert.deepEqual(got, []);
+    });
+
+    test('laptops: the camera dropdown or zoom slider keeps the focus, the scan still counts', () => {
+        const got = [];
+        const cap = createScanCapture((c) => got.push(c), manual());
+        assert.deepEqual(keys(cap, '1234', { tagName: 'SELECT' }), [true, true, true, true]);
+        cap.handleKey({ key: 'Enter', target: { tagName: 'SELECT' } });
+        keys(cap, '5678', { tagName: 'INPUT', type: 'range' });
+        cap.handleKey({ key: 'Enter', target: { tagName: 'INPUT', type: 'range' } });
+        assert.deepEqual(got, ['1234', '5678']);
+    });
+
+    test('laptops: keypad digits with NumLock off, an input language, AltGr', () => {
+        assert.equal(keyChar({ key: 'End', code: 'Numpad1' }), '1');
+        assert.equal(keyChar({ key: 'Insert', code: 'Numpad0' }), '0');
+        assert.equal(keyChar({ key: 'Process', code: 'KeyA', shiftKey: true }), 'A');
+        assert.equal(keyChar({ key: 'Process', code: 'Digit7' }), '7');
+        assert.equal(keyChar({ key: 'ArrowDown', code: 'ArrowDown' }), '');
+        const got = [];
+        const cap = createScanCapture((c) => got.push(c), manual());
+        for (const code of ['Numpad1', 'Numpad2', 'Numpad3']) cap.handleKey({ key: 'End', code, target: {} });
+        cap.handleKey({ key: '-', ctrlKey: true, altKey: true, getModifierState: (m) => m === 'AltGraph', target: {} });
+        cap.handleKey({ key: 'Enter', code: 'NumpadEnter', target: {} });
+        assert.deepEqual(got, ['123-']);
+    });
+
+    test('USB-COM scanners: codes end with CR and/or LF, split across reads', () => {
+        const got = [];
+        const feed = createLineSplitter((c) => got.push(c));
+        feed('14908000');
+        feed('12345\r\n12');
+        feed('34\n\r\nab\r');
+        assert.deepEqual(got, ['1490800012345', '1234']);
     });
 });
 

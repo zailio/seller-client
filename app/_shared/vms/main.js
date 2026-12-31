@@ -31,7 +31,7 @@ import { sellerPost } from '../../../utils/sellerApi';
 import CameraPanel from './CameraPanel';
 import Recordings from './Recordings';
 import { vmsStore, uploadableMime, fromRemote } from './library.js';
-import { createScanCapture } from './scanner.js';
+import { createScanCapture, createSerialScanner, serialSupported } from './scanner.js';
 import { HintSound } from './sound.js';
 import {
     KINDS, KIND_PACKING, KIND_RTO, MATCH_FINISH, MATCH_REPEAT, UPLOAD, cdnIdOf, createSession, digits, formatSize, isOrderIdCode,
@@ -52,6 +52,7 @@ const DEVICE_LOOK = {
     blocked: ['Blocked', 'danger'],
     unsupported: ['Not supported', 'neutral'],
     unverified: ['Waiting for a scan', 'warning'],
+    nofocus: ['Click this page', 'warning'],
 };
 
 const DEVICE_HINT = {
@@ -61,7 +62,9 @@ const DEVICE_HINT = {
         unsupported: 'This browser cannot use a camera here. Use Chrome or Edge on an https page.',
     },
     scanner: {
-        unverified: 'Browsers do not say which keyboards are plugged in, so the scanner shows as working after its first scan. Set the scanner to USB keyboard (HID) mode with Enter after each code — see its manual. Click anywhere on this page first so it has the keyboard focus.',
+        unverified: 'Browsers do not say which keyboards are plugged in, so the scanner shows as working after its first scan. Scan any barcode now to test it. Nothing happens? Open Notepad and scan there: if no text appears, the scanner is not in USB keyboard (HID) mode — scan the "USB HID / USB keyboard" setup barcode in its manual, or, if it is in USB-COM (virtual COM) mode, press Connect USB-COM scanner below. If text appears in Notepad, click on this page and scan again.',
+        nofocus: 'The scanner types into the window that is active, and that is not this page now (the address bar, another app or another tab has it). Click anywhere on this page, then scan.',
+        connected: 'The scanner is connected in USB-COM (serial) mode. Each code must end with Enter (CR or LF) — the default for most scanners.',
     },
 };
 
@@ -185,6 +188,9 @@ export default function VmsScreen({ auth, session, addNotification, genAlert, ow
     const [manual, setManual] = useState('');
     const [recording, setRecording] = useState(false);
     const [storage, setStorage] = useState(null);
+    const [pageFocused, setPageFocused] = useState(true); // keyboard scanners type only into the active window
+    const [serial, setSerial] = useState(null); // a USB-COM scanner: { close }
+    const [serialError, setSerialError] = useState('');
 
     const sessionRef = useRef(null); // the packing video being recorded
     const lookingUp = useRef(false);
@@ -516,6 +522,59 @@ export default function VmsScreen({ auth, session, addNotification, genAlert, ow
         return () => { window.removeEventListener('keydown', onKey, true); capture.clear(); };
     }, []);
 
+    // a laptop scanner "types" only into the active window: say so when this page is not it
+    useEffect(() => {
+        const check = () => setPageFocused(document.hasFocus());
+        check();
+        window.addEventListener('focus', check);
+        window.addEventListener('blur', check);
+        document.addEventListener('visibilitychange', check);
+        return () => {
+            window.removeEventListener('focus', check);
+            window.removeEventListener('blur', check);
+            document.removeEventListener('visibilitychange', check);
+        };
+    }, []);
+
+    // USB-COM (serial) scanners: reopen a port this site was allowed before, and follow plug / unplug
+    const serialRef = useRef(null);
+    const openSerial = useCallback(async (port) => {
+        if (serialRef.current) return;
+        try {
+            const conn = await createSerialScanner(port, (c) => onScanRef.current(c), {
+                onClose: () => { serialRef.current = null; if (mounted.current) setSerial(null); },
+            });
+            serialRef.current = conn;
+            if (mounted.current) { setSerial(conn); setSerialError(''); }
+        } catch (err) {
+            if (mounted.current) setSerialError(/in use|already open/i.test(err?.message || '')
+                ? 'The scanner port is in use by another tab or app. Close it there and try again.'
+                : 'Could not open the scanner port. Unplug the scanner, plug it back in and try again.');
+        }
+    }, []);
+    useEffect(() => {
+        if (!serialSupported()) return undefined;
+        let live = true;
+        navigator.serial.getPorts().then((ports) => { if (live && ports[0]) openSerial(ports[0]); }).catch(() => {});
+        const onConnect = (e) => { if (live) openSerial(e.target || e.port); };
+        navigator.serial.addEventListener('connect', onConnect);
+        return () => {
+            live = false;
+            navigator.serial.removeEventListener('connect', onConnect);
+            serialRef.current?.close();
+            serialRef.current = null;
+        };
+    }, [openSerial]);
+    const connectSerial = async () => {
+        setSerialError('');
+        try {
+            const port = await navigator.serial.requestPort();
+            await openSerial(port);
+        } catch (err) {
+            if (err?.name !== 'NotFoundError') setSerialError('Could not open the scanner port.'); // NotFoundError: the picker was closed
+        }
+    };
+
     const submitManual = (e) => {
         e.preventDefault();
         const c = manual.trim();
@@ -530,7 +589,7 @@ export default function VmsScreen({ auth, session, addNotification, genAlert, ow
     const webcamState = !hasCameraApi ? 'unsupported'
         : cam.ready ? 'connected'
             : /blocked/i.test(cam.error) ? 'blocked' : 'missing';
-    const scannerState = lastScanAt ? 'working' : 'unverified';
+    const scannerState = serial ? 'connected' : !pageFocused ? 'nofocus' : lastScanAt ? 'working' : 'unverified';
     const webm = cam.mime && !uploadableMime(cam.mime);
 
     const chipDrawer = details && details !== 'all' ? details : null;
@@ -650,6 +709,14 @@ export default function VmsScreen({ auth, session, addNotification, genAlert, ow
                     {chipDrawer === 'scanner' && lastScanAt && (
                         <div className={styles.deviceRow}><FiCheckCircle size={16} /> <span>Last scan at {timeLabel(lastScanAt)}</span></div>
                     )}
+                    {chipDrawer === 'scanner' && serialSupported() && (
+                        <div style={{ marginTop: 10 }}>
+                            {serial
+                                ? <button type="button" className={cx(ui.btn, ui.btnSm)} onClick={() => serial.close()}>Disconnect USB-COM scanner</button>
+                                : <button type="button" className={cx(ui.btn, ui.btnSm)} onClick={connectSerial}>Connect USB-COM scanner</button>}
+                            {serialError && <div className={ui.notice} style={{ marginTop: 8 }}>{serialError}</div>}
+                        </div>
+                    )}
                     {DEVICE_HINT[chipDrawer][chipDrawer === 'webcam' ? webcamState : scannerState] && (
                         <div className={ui.notice} style={{ marginTop: 10 }}>{DEVICE_HINT[chipDrawer][chipDrawer === 'webcam' ? webcamState : scannerState]}</div>
                     )}
@@ -665,7 +732,7 @@ export default function VmsScreen({ auth, session, addNotification, genAlert, ow
                         ['Cameras found', String(cam.devices.length)],
                         ['Recording format', cam.mime || 'Cannot record'],
                         ['Uploads to the CDN', cam.mime ? (webm ? 'No (WebM)' : 'Yes') : 'No'],
-                        ['Scanner', lastScanAt ? `Working (last scan ${timeLabel(lastScanAt)})` : 'No scan yet'],
+                        ['Scanner', `${serial ? 'USB-COM (serial)' : 'Keyboard (HID)'} · ${lastScanAt ? `working (last scan ${timeLabel(lastScanAt)})` : 'no scan yet'}${pageFocused ? '' : ' · page not focused'}`],
                         ['Packing videos', String(videos.filter((v) => v.kind === KIND_PACKING).length)],
                         ['RTO videos', String(videos.filter((v) => v.kind === KIND_RTO).length)],
                         ['Kept in this browser', String(videos.filter((v) => v.local !== false).length)],
