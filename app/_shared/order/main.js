@@ -16,6 +16,7 @@ import PickupOrders from './sub/pickup';
 import ProcessingOrders from './sub/processing';
 import CompletedOrders from './sub/completed';
 import CancelledOrders from './sub/cancelledTable';
+import RtoOrders from './sub/rto';
 
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
@@ -65,11 +66,13 @@ const EMPTY_CACHE = {
     processing: false,
     completed: false,
     uc: false,
-    sc: false
+    sc: false,
+    rto: false
 };
 
 // subTab / onSubTabChange keep the open tab in the URL: /orders/confirmed
-const OrderManagement = ({ auth, session, addNotification, overall, setOverall, warehouse, subTab, onSubTabChange }) => {
+// onNavigate: the dashboard's navigate ('vms' opens VMS, where RTO parcels are filmed)
+const OrderManagement = ({ auth, session, addNotification, overall, setOverall, warehouse, subTab, onSubTabChange, onNavigate }) => {
     const [showResone, setShowResone] = useState(false);
     const [reshowReason, setReshowReason] = useState(false);
     const urlTab = tabFromSlug(subTab);
@@ -123,6 +126,7 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
             } else if (tab === 'sc') {
                 url += '/seller/seller-cancelled';
             } else {
+                // uc / rto (rto: docs/ORDER_RTO_SERVER_PROMPT.txt)
                 url += '/seller/list-order';
                 body.method = tab;
             }
@@ -352,6 +356,11 @@ const OrderManagement = ({ auth, session, addNotification, overall, setOverall, 
                                                             addNotification={addNotification}
                                                             isSellerCancelled={activeTab === 'sc'}
                                                         />
+                                                        : activeTab === 'rto' ?
+                                                            <RtoOrders
+                                                                data={activeData}
+                                                                onRecordRto={onNavigate ? () => onNavigate('vms') : null}
+                                                            />
                                                         : <table className={styles.productTable}>
                                                             <tbody className={styles.tableBody}>
                                                                 <tr className={styles.tableRow}>

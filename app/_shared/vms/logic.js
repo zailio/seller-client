@@ -18,28 +18,81 @@ export const digits = (s) => String(s ?? '').replace(/\D/g, '');
 
 export const scanKind = (code) => (isOrderIdCode(code) ? SCAN_ORDER_ID : SCAN_AWB);
 
+/* ───────────── what a video shows: the parcel being packed, or a returned (RTO) parcel opened ───────────── */
+
+export const KIND_PACKING = 'packing';
+export const KIND_RTO = 'rto';
+export const KINDS = [KIND_PACKING, KIND_RTO];
+
+export const kindOf = (v) => (String(v ?? '') === KIND_RTO ? KIND_RTO : KIND_PACKING);
+
+/**
+ * Per kind: CDN folder (`https://cdn.aajteq.com/<folder>/<cdn id>`), the field prefix of
+ * POST /seller/sales/order (`vms_*` / `rto_*`), and the lookup flag (`vms: true` / `rto: true`).
+ */
+export const KIND = Object.freeze({
+    [KIND_PACKING]: { folder: 'vms', prefix: 'vms', flag: 'vms', label: 'Packing', file: 'VMS', uploadUrl: 'https://cdn.aajteq.com/vms/upload' },
+    [KIND_RTO]: { folder: 'rto_vms', prefix: 'rto', flag: 'rto', label: 'RTO', file: 'RTO', uploadUrl: 'https://cdn.aajteq.com/rto_vms/upload' },
+});
+export const kindInfo = (k) => KIND[kindOf(k)];
+
 /* ───────────── what a scan found (plain object: { code, scannedAt, order, … }) ───────────── */
 
 const obj = (v) => (v && typeof v === 'object' ? v : {});
+const text = (v) => {
+    const t = String(v ?? '').trim();
+    return t && t !== 'null' ? t : null;
+};
+const date = (v) => (v && !Number.isNaN(Date.parse(v)) ? new Date(v) : null);
 
+/** The order's video of `kind` already on the CDN (`vms_url` / `rto_url`), or null. */
+export const videoUrlOf = (order, kind) => {
+    const u = text(order?.[`${kindInfo(kind).prefix}_url`]);
+    return u && u.startsWith('https://') ? u : null;
+};
+/** `kind`'s CDN id / start time / upload access (`vms_*` or `rto_*`). */
+export const cdnIdOf = (order, kind) => text(order?.[`${kindInfo(kind).prefix}_cdn_id`]);
+export const startedOf = (order, kind) => date(order?.[`${kindInfo(kind).prefix}_started`]);
+export const uploadOf = (order, kind) => {
+    const u = order?.[`${kindInfo(kind).prefix}_upload`];
+    return u && typeof u === 'object' ? { ...u } : null;
+};
+
+/**
+ * The scan report: product, pieces, amount, customer name, district and state, AWB.
+ * Only the customer's name, district and state are ever shown — never phone or address.
+ */
 export const scanInfo = (scan) => {
     const order = scan?.order || null;
     const product = obj(order?.product);
     const customer = obj(order?.customer);
+    const breakdown = obj(order?.breakdown);
     const kind = scanKind(scan?.code);
+    const district = text(customer.district);
+    const state = text(customer.state);
+    const q = order?.quantity ?? breakdown.quantity ?? order?.items;
+    const qn = q == null ? null : Number.parseInt(q, 10);
     return {
         kind,
         image: product.image ? String(product.image) : null,
         productTitle: String(product.title ?? ''),
-        // only the customer's name is ever shown, never phone or address
+        sku: text(product.sku),
         customerName: String(customer.name ?? '—'),
+        district,
+        state,
+        place: [district, state].filter(Boolean).join(', '),
+        quantity: Number.isFinite(qn) ? qn : null,
+        amount: order?.sold_price ?? breakdown.sold_price ?? order?.amount ?? order?.total ?? null,
+        paymentType: text(order?.payment_type)?.toUpperCase() || null,
+        status: text(order?.status),
+        visibleStatus: text(order?.visible_status),
         orderLabel: String(order?.order_label ?? order?.id ?? scan?.code ?? '').replace('#', ''),
         orderedAt: order?.created_at ?? null,
         orderId: orderIdOf(scan),
         trackingId: trackingIdOf(scan),
-        vmsCdnId: String(order?.vms_cdn_id ?? '').trim() || null,
-        vmsStarted: order?.vms_started && !Number.isNaN(Date.parse(order.vms_started)) ? new Date(order.vms_started) : null,
-        vmsUpload: order?.vms_upload && typeof order.vms_upload === 'object' ? { ...order.vms_upload } : null,
+        vmsCdnId: cdnIdOf(order, KIND_PACKING),
+        vmsStarted: startedOf(order, KIND_PACKING),
+        vmsUpload: uploadOf(order, KIND_PACKING),
     };
 };
 
@@ -70,13 +123,20 @@ const noAwbOrder = (code) => `No order found for AWB ${code}. Start with the "Or
  *
  * Packing scan: `vms: true` reserves the CDN id (vms_cdn_id) and the start time
  * (vms_started) for an Order ID; an AWB lookup creates them by itself. Never both ids.
+ * kind RTO: `rto: true` — reserves rto_cdn_id / rto_started and returns rto_upload.
+ * details: the plain order-details call ({ order_id }), which reserves nothing — for the
+ * report of an order that already has a video.
  */
-export async function lookupScan(post, scan) {
+export async function lookupScan(post, scan, { kind = KIND_PACKING, details = false } = {}) {
     const code = String(scan.code).trim();
     const byOrder = scanKind(code) === SCAN_ORDER_ID;
+    const rto = kindOf(kind) === KIND_RTO;
+    const body = !byOrder ? { tracking_id: code, ...(rto ? { rto: true } : {}) }
+        : details ? { order_id: code }
+            : { order_id: code, [kindInfo(kind).flag]: true };
     let r;
     try {
-        r = await post('/seller/sales/order', byOrder ? { order_id: code, vms: true } : { tracking_id: code });
+        r = await post('/seller/sales/order', body);
     } catch (_) {
         return { ...scan, loading: false, error: 'Network problem. Check your connection.' };
     }
@@ -108,14 +168,19 @@ export const DOUBLE_SCAN_MS = 3000;
  * Started by the first scan (Order ID or AWB), finished by the *other* barcode of the
  * same order — AWB → Order ID, Order ID → AWB. An order without an AWB yet finishes
  * with its Order ID again.
+ *
+ * An RTO video (a returned parcel being opened) is started from the scan report
+ * ("Record RTO order") and finished by either barcode of the same order, or by
+ * "Finish RTO video".
  */
-export function createSession(start, startedAt = new Date()) {
+export function createSession(start, startedAt = new Date(), videoKind = KIND_PACKING) {
     const info = scanInfo(start);
     const orderId = info.orderId || '';
     const trackingId = info.trackingId;
     const startedWith = info.kind;
+    const rto = kindOf(videoKind) === KIND_RTO;
     const finishWith = startedWith === SCAN_AWB ? SCAN_ORDER_ID : trackingId ? SCAN_AWB : SCAN_ORDER_ID;
-    const kindOf = (code) => {
+    const kindOfCode = (code) => {
         const c = String(code).trim();
         if (isOrderIdCode(c) && orderId && digits(c) === orderId) return SCAN_ORDER_ID;
         if (trackingId && c.toUpperCase() === trackingId.toUpperCase()) return SCAN_AWB;
@@ -129,11 +194,15 @@ export function createSession(start, startedAt = new Date()) {
         trackingId,
         startedWith,
         finishWith,
-        finishLabel: finishWith === SCAN_ORDER_ID ? 'Order ID' : 'AWB',
-        kindOf,
+        videoKind: rto ? KIND_RTO : KIND_PACKING,
+        rto,
+        finishLabel: rto ? (trackingId ? 'AWB or Order ID' : 'Order ID') : finishWith === SCAN_ORDER_ID ? 'Order ID' : 'AWB',
+        kindOf: kindOfCode,
         match(code, at = new Date()) {
-            const k = kindOf(code);
+            const k = kindOfCode(code);
             if (k == null) return MATCH_OTHER;
+            // RTO: either barcode finishes it; not one straight after the start
+            if (rto) return at - startedAt < DOUBLE_SCAN_MS ? MATCH_REPEAT : MATCH_FINISH;
             if (k !== finishWith) return MATCH_REPEAT;
             // finishing with the same barcode (order without AWB): not a double scan
             if (k === startedWith && at - startedAt < DOUBLE_SCAN_MS) return MATCH_REPEAT;
@@ -156,11 +225,11 @@ export const overlayClock = (serverStart, recStart, now) =>
 
 const pad = (n, w = 2) => String(n).padStart(w, '0');
 
-/** `VMS_<order id>_<AWB>_<yyyyMMdd_HHmmss>.mp4`, so a video can be found by order or AWB. */
-export function videoFileName(orderId, awb, at, ext = 'mp4') {
+/** `VMS_<order id>_<AWB>_<yyyyMMdd_HHmmss>.mp4` (RTO videos: `RTO_…`), so a video can be found by order or AWB. */
+export function videoFileName(orderId, awb, at, ext = 'mp4', kind = KIND_PACKING) {
     const safe = (v) => String(v ?? '').trim().replace(/[^A-Za-z0-9-]/g, '');
     const stamp = `${at.getFullYear()}${pad(at.getMonth() + 1)}${pad(at.getDate())}_${pad(at.getHours())}${pad(at.getMinutes())}${pad(at.getSeconds())}`;
-    return `${['VMS', safe(orderId), safe(awb), stamp].filter(Boolean).join('_')}.${ext}`;
+    return `${[kindInfo(kind).file, safe(orderId), safe(awb), stamp].filter(Boolean).join('_')}.${ext}`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -208,7 +277,7 @@ export const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export const UPLOAD = Object.freeze({
     waiting: 'waiting', // saved in this browser, waiting to be sent
     uploading: 'uploading',
-    done: 'done', // on the CDN at video.url
+    done: 'done', // on the CDN at video.url (local: the browser copy is kept until the CDN serves it)
     failed: 'failed', // retried later or by hand
     unavailable: 'unavailable', // the server gave no upload access (no vms_cdn_id / vms_upload)
 });
@@ -216,7 +285,7 @@ export const UPLOAD = Object.freeze({
 /** [label, tone] for the badge (tones of ../ui/parts Badge). */
 export function uploadLook(v) {
     switch (v.state) {
-        case UPLOAD.done: return ['Uploaded', 'success'];
+        case UPLOAD.done: return v.local === false ? ['Uploaded', 'success'] : ['Processing on the CDN', 'info'];
         case UPLOAD.uploading: return [`Uploading ${Math.round((v.progress || 0) * 100)}%`, 'info'];
         case UPLOAD.failed: return ['Upload failed', 'danger'];
         case UPLOAD.unavailable: return ['In this browser only', 'warning'];

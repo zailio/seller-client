@@ -3,8 +3,8 @@
 // The 16:9 camera window of VMS: a USB webcam (or the computer's own camera) with zoom
 // when the webcam supports it. There is no record button: the screen starts and finishes
 // recordings from scans (ref.start / ref.finish). The preview shows what the CDN burns
-// into the uploaded video — the brand top-left, the date and time and the AWB
-// bottom-left.
+// into the uploaded video — the brand top-left (RTO videos: an orange "RTO" tag next
+// to it), the date and time and the AWB bottom-left.
 //
 // Recorded with MediaRecorder at 1080p, no audio, MP4 (H.264) when the browser can — the
 // CDN only takes MP4 / MOV. Same behaviour as ../sellers lib/vms/camera_panel.dart.
@@ -13,7 +13,7 @@ import { FiVideoOff, FiX, FiDownload, FiZoomIn, FiRefreshCw, FiVideo } from 'rea
 import ui from '../ui/ui.module.css';
 import styles from './vms.module.css';
 import { Spinner, cx } from '../ui/parts';
-import { VMS_BRAND, clockLabel, formatDuration, overlayClock, videoFileName } from './logic.js';
+import { KIND_PACKING, KIND_RTO, VMS_BRAND, clockLabel, formatDuration, overlayClock, videoFileName } from './logic.js';
 
 const CAMERA_KEY = 'aajteq-vms-camera';
 
@@ -71,7 +71,7 @@ const download = (blob, fileName) => {
 
 /**
  * Props:
- *   ref           { start({ orderId, awb, clockStart }) → Promise<bool>, finish() → Promise<clip|null>, cancel() }
+ *   ref           { start({ orderId, awb, clockStart, kind }) → Promise<bool>, finish() → Promise<clip|null>, cancel() }
  *                 clip = { blob, fileName, mime, recordedAt: Date, durationMs, size }
  *   onAutoSaved   (clip|null, reason) — the panel stopped a recording itself (camera
  *                 unplugged, screen left); reason 'camera' | 'left'
@@ -82,7 +82,7 @@ const download = (blob, fileName) => {
 export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, confirm }) {
     const videoRef = useRef(null);
     const streamRef = useRef(null);
-    const recRef = useRef(null); // { recorder, chunks, start: Date, orderId, awb, mime, done: Promise }
+    const recRef = useRef(null); // { recorder, chunks, start: Date, orderId, awb, kind, mime, done: Promise }
     const mountedRef = useRef(true);
     const genRef = useRef(0); // the latest open() wins (camera switches, StrictMode remounts)
     const cbRef = useRef({});
@@ -94,7 +94,7 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
     const [ready, setReady] = useState(false);
     const [error, setError] = useState('');
     const [zoom, setZoom] = useState(null); // { min, max, step, value }
-    const [rec, setRec] = useState(null); // { start: Date, clockStart, orderId, awb }
+    const [rec, setRec] = useState(null); // { start: Date, clockStart, orderId, awb, kind }
     const [saving, setSaving] = useState(false);
     const [last, setLast] = useState(null); // last clip, for Download
     const [, setTick] = useState(0);
@@ -145,7 +145,7 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
             const ext = baseMime(r.mime) === 'video/mp4' ? 'mp4' : 'webm';
             return {
                 blob,
-                fileName: videoFileName(r.orderId, r.awb, r.start, ext),
+                fileName: videoFileName(r.orderId, r.awb, r.start, ext, r.kind),
                 mime: baseMime(r.mime),
                 recordedAt: r.start,
                 durationMs: Date.now() - r.start.getTime(),
@@ -257,7 +257,7 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
 
     useImperativeHandle(ref, () => ({
         /** False when the camera is not ready (or already recording). */
-        async start({ orderId, awb, clockStart } = {}) {
+        async start({ orderId, awb, clockStart, kind = KIND_PACKING } = {}) {
             const stream = streamRef.current;
             if (!stream || !stream.active || recRef.current || saving || !mime) return false;
             let recorder;
@@ -279,8 +279,8 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
                 setError(`Recording could not start (${e.message}).`);
                 return false;
             }
-            recRef.current = { recorder, chunks, start, orderId, awb, mime: recorder.mimeType || mime, done };
-            setRec({ start, clockStart: clockStart || null, orderId, awb });
+            recRef.current = { recorder, chunks, start, orderId, awb, kind, mime: recorder.mimeType || mime, done };
+            setRec({ start, clockStart: clockStart || null, orderId, awb, kind });
             return true;
         },
         /** Stops and keeps the recording as it is (no re-encoding). */
@@ -306,7 +306,7 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
         if (!confirm) { go(); return; }
         confirm({
             title: 'Cancel this recording?',
-            message: 'The video of this order is thrown away.',
+            message: `The ${recRef.current?.kind === KIND_RTO ? 'RTO ' : ''}video of this order is thrown away.`,
             confirmText: 'Cancel recording',
             cancelText: 'Keep recording',
             onConfirm: go,
@@ -340,7 +340,10 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
                 {/* what is burned into the video: brand, clock, AWB */}
                 {ready && (
                     <>
-                        <span className={cx(styles.ovBox, styles.ovBrand)}>{VMS_BRAND}</span>
+                        <span className={styles.ovTopLeft}>
+                            <span className={cx(styles.ovBox, styles.ovBrand)}>{VMS_BRAND}</span>
+                            {rec?.kind === KIND_RTO && <span className={cx(styles.ovBox, styles.ovBrand, styles.ovRto)}>RTO</span>}
+                        </span>
                         <div className={styles.ovBottom}>
                             <span className={styles.ovBox}>{clockLabel(clock)}</span>
                             {ids && <span className={styles.ovBox}>{ids}</span>}
@@ -351,7 +354,7 @@ export default function CameraPanel({ ref, onAutoSaved, onCancelled, onStatus, c
                 <div className={styles.ovTopRight}>
                     {rec ? (
                         <>
-                            <span className={styles.recBadge}>● REC {formatDuration(now - rec.start)}</span>
+                            <span className={styles.recBadge}>● {rec.kind === KIND_RTO ? 'RTO' : 'REC'} {formatDuration(now - rec.start)}</span>
                             <button type="button" className={styles.roundBtn} onClick={askCancel} title="Cancel recording" aria-label="Cancel recording">
                                 <FiX size={16} />
                             </button>

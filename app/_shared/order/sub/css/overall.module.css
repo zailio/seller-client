@@ -47,3 +47,6 @@
 .cancelledOrders {
     border-top: 4px solid #e74c3c;
 }
+.rtoOrders {
+    border-top: 4px solid #e65100;
+}

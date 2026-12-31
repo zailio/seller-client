@@ -90,12 +90,22 @@
     font-variant-numeric: tabular-nums;
 }
 
-.ovBrand {
+.ovTopLeft {
     position: absolute;
     top: 10px;
     left: 10px;
+    display: flex;
+    gap: 4px;
+}
+
+.ovBrand {
     font-size: clamp(12px, 2vw, 16px);
     letter-spacing: 0.04em;
+}
+
+/* the same orange tag the CDN burns into RTO videos */
+.ovRto {
+    background: #e65100;
 }
 
 .ovBottom {
@@ -482,4 +492,104 @@
 
 .deviceRow span {
     flex: 1;
+}
+
+/* ───────── scan report ───────── */
+
+.reportPills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.place {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+}
+
+.fact {
+    display: flex;
+    flex-direction: column;
+    max-width: 220px;
+    padding: 6px 9px;
+    border-radius: 9px;
+    background: var(--surface-soft);
+}
+
+.fact small {
+    font-size: 10.5px;
+    color: var(--muted);
+}
+
+.fact strong {
+    font-size: 13px;
+    font-weight: 800;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.scanActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.btnRto {
+    background: var(--warning);
+    border-color: var(--warning);
+    color: #fff;
+}
+
+.btnRto:hover {
+    filter: brightness(0.95);
+}
+
+/* ───────── recordings ───────── */
+
+.kindTabs {
+    display: inline-flex;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+.kindTab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.kindTabActive {
+    background: var(--surface, #fff);
+    color: inherit;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.loadMore {
+    display: flex;
+    justify-content: center;
+    padding: 12px;
 }

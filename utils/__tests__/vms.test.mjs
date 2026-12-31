@@ -4,13 +4,14 @@
 // scanner capture. Mirrors ../sellers test/vms_test.dart.
 import { test, describe, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { createVmsLibrary, createUploader, memoryBackend } from '../../app/_shared/vms/library.js';
+import { createVmsLibrary, createUploader, memoryBackend, fromRemote, remotePage, playsFromCdn } from '../../app/_shared/vms/library.js';
 import {
-    UPLOAD, MATCH_FINISH, MATCH_REPEAT, MATCH_OTHER, createSession, isOrderIdCode, lookupScan, overlayClock, scanInfo, videoFileName, clockLabel,
+    UPLOAD, MATCH_FINISH, MATCH_REPEAT, MATCH_OTHER, KIND_RTO, createSession, isOrderIdCode, lookupScan, overlayClock, scanInfo, videoFileName, clockLabel, uploadLook,
 } from '../../app/_shared/vms/logic.js';
 import { createScanCapture } from '../../app/_shared/vms/scanner.js';
 
 const CDN_ID = 'vms_0c2bf9f85000b9078cd44af1.mp4';
+const RTO_ID = 'rto_1d3ca0a96111c0189de55bf2.mp4';
 const NOW = Date.parse('2026-12-29T08:00:00.000Z');
 
 // fake api.aajteq.com (post) + cdn.aajteq.com (send) that record every request
@@ -30,6 +31,11 @@ function servers() {
                     vms_cdn_id: CDN_ID,
                     vms_started: '2026-12-29T06:55:18.245Z',
                     vms_upload: { url: 'https://cdn.aajteq.com/vms/upload', token: `fresh-${s.tokensIssued}`, expires_at: '2099-01-01T00:00:00.000Z' },
+                    ...(body.rto ? {
+                        rto_cdn_id: RTO_ID,
+                        rto_started: '2026-12-30T06:55:18.245Z',
+                        rto_upload: { url: 'https://cdn.aajteq.com/rto_vms/upload', token: `rto-${s.tokensIssued}`, expires_at: '2099-01-01T00:00:00.000Z' },
+                    } : {}),
                 },
             },
         };
@@ -38,8 +44,9 @@ function servers() {
         s.sends.push(req);
         req.onProgress?.(0.5);
         req.onProgress?.(1);
+        const folder = req.fields.kind === 'rto' ? 'rto_vms' : 'vms';
         const [status, body] = s.cdn.length ? s.cdn.shift()
-            : [201, { status: true, data: { status: true, video: { id: CDN_ID, url: `https://cdn.aajteq.com/vms/${CDN_ID}` } } }];
+            : [201, { status: true, data: { status: true, video: { id: req.fields.id, url: `https://cdn.aajteq.com/${folder}/${req.fields.id}` } } }];
         return { status, body: JSON.stringify(body) };
     };
     return s;
@@ -74,7 +81,7 @@ beforeEach(() => {
     lib = createVmsLibrary({ backend, channelName: `t-${Math.random()}` });
     lib.setOwner('seller:1');
     srv = servers();
-    up = createUploader({ library: lib, send: srv.send, now: () => NOW, locks: {} });
+    up = createUploader({ library: lib, send: srv.send, now: () => NOW, locks: {}, head: async () => srv.headOk ?? false });
     up.attach(srv.post);
 });
 
@@ -145,7 +152,34 @@ describe('upload to the CDN', () => {
         assert.equal(req.url, 'https://cdn.aajteq.com/vms/upload');
         assert.equal(req.token, 'tok-1');
         assert.equal(req.filename, CDN_ID);
-        assert.deepEqual(req.fields, { id: CDN_ID, duration_ms: '42000', recorded_at: '2026-12-29T07:00:00.000Z' });
+        assert.deepEqual(req.fields, { id: CDN_ID, kind: 'packing', duration_ms: '42000', recorded_at: '2026-12-29T07:00:00.000Z' });
+    });
+
+    test('once the CDN has it, the browser copy is deleted and it plays from the CDN', async () => {
+        const v = await lib.save(video(), blob());
+        await up.uploadPending();
+        const done = lib.byOrder('1234');
+        assert.equal(done.local, false);
+        assert.ok(playsFromCdn(done));
+        assert.equal(backend._files.has(v.key), false);
+        assert.deepEqual(uploadLook(done), ['Uploaded', 'success']);
+        // survives a reload without its file
+        await lib.load({ force: true });
+        assert.equal(lib.byOrder('1234').url, `https://cdn.aajteq.com/vms/${CDN_ID}`);
+    });
+
+    test('202 processing: the browser copy stays until the CDN serves the video', async () => {
+        srv.cdn.push([202, { status: true, data: { status: true, video: { id: CDN_ID, url: `https://cdn.aajteq.com/vms/${CDN_ID}`, processing: true } } }]);
+        const v = await lib.save(video(), blob());
+        await up.uploadPending();
+        assert.equal(lib.byOrder('1234').local, true);
+        assert.deepEqual(uploadLook(lib.byOrder('1234')), ['Processing on the CDN', 'info']);
+        assert.equal(backend._files.has(v.key), true);
+        srv.headOk = true;
+        await up.uploadPending();
+        assert.equal(lib.byOrder('1234').local, false);
+        assert.equal(backend._files.has(v.key), false);
+        assert.equal(srv.sends.length, 1); // not sent again
     });
 
     test('expired token: renewed from sales/order once, then sent', async () => {
@@ -339,5 +373,118 @@ describe('scanner capture', () => {
         keys(cap, 'ab');
         cap.handleKey({ key: 'Enter', target: {} });
         assert.deepEqual(got, []);
+    });
+});
+
+describe('RTO videos', () => {
+    test('the RTO lookup sends rto: true (never vms); details sends neither', async () => {
+        await lookupScan(srv.post, { code: '1234', scannedAt: new Date() }, { kind: KIND_RTO });
+        await lookupScan(srv.post, { code: '1490800012345', scannedAt: new Date() }, { kind: KIND_RTO });
+        await lookupScan(srv.post, { code: '1234', scannedAt: new Date() }, { details: true });
+        assert.deepEqual(srv.posts.map((p) => p.body), [
+            { order_id: '1234', rto: true },
+            { tracking_id: '1490800012345', rto: true },
+            { order_id: '1234' },
+        ]);
+    });
+
+    test('an order keeps one packing and one RTO video', async () => {
+        await lib.save(video({ name: 'pack' }), blob());
+        await lib.save(video({ name: 'rto1', kind: KIND_RTO, cdnId: RTO_ID }), blob());
+        const rto2 = await lib.save(video({ name: 'rto2', kind: KIND_RTO, cdnId: RTO_ID }), blob());
+        assert.equal(lib.list().length, 2);
+        assert.equal(lib.byOrder('1234', KIND_RTO).key, rto2.key);
+        assert.equal(lib.byOrder('1234').kind, 'packing');
+        assert.equal(lib.of(KIND_RTO).length, 1);
+    });
+
+    test('an RTO video uploads to rto_vms with kind rto, and renews with rto: true', async () => {
+        srv.cdn.push([401, { error_code: 'token_expired', data: { status: false, message: 'Upload token expired' } }]);
+        await lib.save(video({ kind: KIND_RTO, cdnId: RTO_ID, ticket: { url: 'https://cdn.aajteq.com/rto_vms/upload', token: 'r-1', expires_at: '2099-01-01T00:00:00.000Z' } }), blob());
+        await up.uploadPending();
+        const v = lib.byOrder('1234', KIND_RTO);
+        assert.equal(v.state, UPLOAD.done);
+        assert.equal(v.url, `https://cdn.aajteq.com/rto_vms/${RTO_ID}`);
+        assert.equal(srv.sends[0].fields.kind, 'rto');
+        assert.equal(srv.sends[0].url, 'https://cdn.aajteq.com/rto_vms/upload');
+        assert.deepEqual(srv.posts, [{ path: '/seller/sales/order', body: { order_id: '1234', rto: true } }]);
+        assert.equal(srv.sends[1].token, 'rto-1');
+    });
+
+    test('RTO session: either barcode finishes it, but not straight after the start', () => {
+        const s = createSession({ code: '1234', order: { id: 1234, tracking_id: '1490800012345' } }, new Date(0), KIND_RTO);
+        assert.equal(s.finishLabel, 'AWB or Order ID');
+        assert.equal(s.match('1234', new Date(1000)), MATCH_REPEAT);
+        assert.equal(s.match('1234', new Date(5000)), MATCH_FINISH);
+        assert.equal(s.match('1490800012345', new Date(5000)), MATCH_FINISH);
+        assert.equal(s.match('777', new Date(5000)), MATCH_OTHER);
+    });
+
+    test('RTO file names start with RTO_', () => {
+        assert.equal(videoFileName('1234', null, new Date(2026, 11, 30, 9, 0, 0), 'mp4', KIND_RTO), 'RTO_1234_20261230_090000.mp4');
+    });
+});
+
+describe('uploaded videos from the server', () => {
+    const row = (o = {}) => ({ kind: 'packing', order_id: 1234, tracking_id: '1490800012345', cdn_id: CDN_ID, url: `https://cdn.aajteq.com/vms/${CDN_ID}`, uploaded_at: '2026-12-29T07:01:00.000Z', duration_ms: 61000, size: 3000, product: { title: 'Lamp' }, customer: { name: 'Anand' }, ...o });
+
+    test('a server row becomes a CDN-only entry', () => {
+        const v = fromRemote(row({ kind: 'rto', cdn_id: RTO_ID, url: undefined }), 'seller:1');
+        assert.equal(v.kind, KIND_RTO);
+        assert.equal(v.orderId, '1234');
+        assert.equal(v.url, `https://cdn.aajteq.com/rto_vms/${RTO_ID}`);
+        assert.equal(v.local, false);
+        assert.equal(v.state, UPLOAD.done);
+        assert.equal(v.customerName, 'Anand');
+    });
+
+    test('merged into the list; a waiting re-recording here is kept', async () => {
+        await lib.mergeRemote([fromRemote(row({ order_id: 55 }), 'seller:1')]);
+        await lib.save(video({ name: 'new' }), blob()); // order 1234, waiting
+        await lib.mergeRemote([fromRemote(row(), 'seller:1')]);
+        assert.equal(lib.byOrder('55').local, false);
+        assert.equal(lib.byOrder('1234').state, UPLOAD.waiting);
+        // survives a reload (no file needed)
+        await lib.load({ force: true });
+        assert.equal(lib.list().length, 2);
+    });
+
+    test('the list request asks for kind rto; rows of the other kind are dropped', async () => {
+        const posts = [];
+        const post = async (path, body) => {
+            posts.push({ path, body });
+            return { ok: true, httpStatus: 200, data: { status: true, videos: [row({ kind: 'rto', cdn_id: RTO_ID }), row({ order_id: 9 })], total_pages: 3 } };
+        };
+        const r = await remotePage(post, 2, { kind: KIND_RTO, owner: 'seller:1' });
+        assert.deepEqual(posts[0], { path: '/seller/vms/list', body: { page: 2, page_size: 20, kind: 'rto' } });
+        assert.equal(r.videos.length, 1);
+        assert.equal(r.videos[0].kind, KIND_RTO);
+        assert.equal(r.totalPages, 3);
+    });
+
+    test('a server without the list answers null (this browser only)', async () => {
+        const r = await remotePage(async () => ({ ok: false, httpStatus: 404, data: { message: 'Request failed (404).' } }), 1);
+        assert.equal(r, null);
+    });
+});
+
+describe('scan report', () => {
+    test('reads qty, amount, payment, district and state; never phone or address', () => {
+        const info = scanInfo({
+            code: '1234',
+            order: {
+                id: 1234, quantity: 2, sold_price: 799, payment_type: 'cod', status: 'processing',
+                product: { title: 'Lamp', sku: 'LMP-1' },
+                customer: { name: 'Anand', district: 'Ernakulam', state: 'Kerala', phone: '999', address: 'x' },
+                vms_url: 'https://cdn.aajteq.com/vms/a.mp4',
+            },
+        });
+        assert.equal(info.quantity, 2);
+        assert.equal(info.amount, 799);
+        assert.equal(info.paymentType, 'COD');
+        assert.equal(info.place, 'Ernakulam, Kerala');
+        assert.equal(info.sku, 'LMP-1');
+        assert.equal(info.status, 'processing');
+        assert.ok(!('phone' in info) && !('address' in info));
     });
 });

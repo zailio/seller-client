@@ -21,7 +21,7 @@ function roleBase(host) {
 // so each one is logged, but these pass straight through. The SEO files (robots.txt,
 // sitemap.xml, manifest, Open Graph image) live at the app root and must not be
 // rewritten to /seller/robots.txt etc. on a role subdomain.
-const PASS_THROUGH = /^\/(_next|favicon\.ico|images|icons|fonts|api|robots\.txt$|sitemap\.xml$|manifest\.webmanifest$|opengraph-image|twitter-image)/;
+const PASS_THROUGH = /^\/(_next|favicon\.ico|images|icons|fonts|sounds|api|robots\.txt$|sitemap\.xml$|manifest\.webmanifest$|opengraph-image|twitter-image)/;
 
 // [sellers-nextjs] 2026-12-10T10:00:00.000Z GET sellers.aajteq.com/orders?x=1 ip=1.2.3.4 "Mozilla/5.0 ..."
 function logRequest(req) {

@@ -357,7 +357,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
             case 'abandoned':
                 return <AbandonedCartsPage {...common} carts={ABcarts} setCarts={setABCarts} />;
             case 'orders':
-                return <OrderManagement {...common} overall={orderOverall} setOverall={setOrderOverall} warehouse={warehouse} subTab={sub} onSubTabChange={setSubTab} />;
+                return <OrderManagement {...common} overall={orderOverall} setOverall={setOrderOverall} warehouse={warehouse} subTab={sub} onSubTabChange={setSubTab} onNavigate={navigate} />;
             case 'preorders':
                 return <PreorderModal {...common} products={preOrderProducts} setProducts={setPreOrderProducts} preorders={preorders} setPreorders={setPreorders} />;
             case 'estimation':

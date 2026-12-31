@@ -12,6 +12,7 @@ export const TABS = [
     { key: 'completed', slug: 'completed', label: 'Completed' },
     { key: 'uc', slug: 'user-cancelled', label: 'User Cancelled' },
     { key: 'sc', slug: 'seller-cancelled', label: 'Seller Cancelled' },
+    { key: 'rto', slug: 'rto', label: 'RTO' },
 ];
 export const tabFromSlug = (slug) => TABS.find((t) => t.slug === slug || t.key === slug)?.key || 'pending';
 export const slugFromTab = (key) => TABS.find((t) => t.key === key)?.slug || 'pending';

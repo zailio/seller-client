@@ -9,7 +9,8 @@ const Overall = ({ overall }) => {
         processing: 0,
         compleated: 0,
         uc: 0,
-        sc: 0
+        sc: 0,
+        rto: 0
     }
     return (
         <div className={styles.statsContainer}>
@@ -36,6 +37,10 @@ const Overall = ({ overall }) => {
             <div className={`${styles.statCard} ${styles.cancelledOrders}`}>
                 <div className={styles.statValue}>{overall.sc}</div>
                 <div className={styles.statLabel}>Seller Cancelled</div>
+            </div>
+            <div className={`${styles.statCard} ${styles.rtoOrders}`}>
+                <div className={styles.statValue}>{overall.rto ?? 0}</div>
+                <div className={styles.statLabel}>Return To Origin</div>
             </div>
         </div>
     );

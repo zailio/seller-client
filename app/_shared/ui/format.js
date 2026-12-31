@@ -49,9 +49,10 @@ export const ORDER_STATUS = {
     pickup: { label: 'Pickup', tone: 'info' },
     processing: { label: 'In transit', tone: 'info' },
     completed: { label: 'Delivered', tone: 'success' },
-    sc: { label: 'Cancelled by you', tone: 'danger' },
-    uc: { label: 'Cancelled by buyer', tone: 'danger' },
-    rto: { label: 'RTO', tone: 'danger' },
+    // visible_status from the server: 'Seller Cancelled' / 'User Cancelled' / 'Return To Origin'
+    sc: { label: 'Seller Cancelled', tone: 'danger' },
+    uc: { label: 'User Cancelled', tone: 'danger' },
+    rto: { label: 'Return To Origin', tone: 'warning' },
 };
 
 export const orderStatus = (status, visible) => ORDER_STATUS[status] || { label: visible || status || '—', tone: 'neutral' };
