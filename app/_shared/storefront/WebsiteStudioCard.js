@@ -1,6 +1,6 @@
 'use client';
 
-// "Website Studio" tab of the seller dashboard. The editor itself is a separate app (../seller-sites) on
+// "Website Studio" tab of the seller dashboard. The editor itself is app/(sites)/studio in this project, served on
 // sites.aajteq.com: it signs the seller in with the same cookies (AUTH-T + seller-token on .aajteq.com).
 import { FiExternalLink, FiLayout, FiGlobe } from 'react-icons/fi';
 import s from './website-studio.module.css';

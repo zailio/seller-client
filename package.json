@@ -2,7 +2,7 @@
   "name": "aajteq-seller",
   "version": "2.0.0",
   "private": true,
-  "description": "AajTeq Seller Hub — seller, brand and distributor portals with the Storefront Studio",
+  "description": "AajTeq Seller Hub — seller, brand and distributor portals, the seller websites and the Website Studio",
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3001",
@@ -12,7 +12,9 @@
     "start:local": "next start -p 4800",
     "stop": "docker rm -f sellers-nextjs",
     "logs": "docker logs -f sellers-nextjs",
-    "postinstall": "node -e \"require('fs').copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')\""
+    "postinstall": "node -e \"require('fs').copyFileSync('node_modules/pdfjs-dist/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')\"",
+    "test": "node --test utils/__tests__/*.test.mjs && node --import ./tests/sites/unit/resolve-hook.mjs --test tests/sites/unit/*.test.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "chart.js": "^4.4.8",
@@ -29,5 +31,8 @@
   "optionalDependencies": {
     "javascript-obfuscator": "^4.0.0",
     "webpack-obfuscator": "^3.5.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.55.0"
   }
 }
