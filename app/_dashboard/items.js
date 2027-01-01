@@ -34,7 +34,7 @@ export const ITEMS = Object.freeze({
     estimation: { label: 'Estimated Profit', icon: IoLogoStackoverflow, color: '#F97316' },
     chats: { label: 'Chats', icon: IoChatbubbleEllipsesOutline, color: '#6366F1' },
     shop: { label: 'Shop', icon: FaShop, color: '#A16207' },
-    storefront: { label: 'Storefront Studio', icon: FiLayout, color: '#64748B' },
+    storefront: { label: 'Website Studio', icon: FiLayout, color: '#64748B' },
     analytics: { label: 'Analytics', icon: BsGraphUp, color: '#059669' },
     profile: { label: 'Profile', icon: CiUser, color: '#DB2777' },
     support: { label: 'Support Agent', icon: MdOutlineSupportAgent, color: '#0284C7' },

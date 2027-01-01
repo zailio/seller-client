@@ -38,7 +38,7 @@ import AbandonedCartsPage from '../_shared/abandoned/main';
 import OrderManagement from '../_shared/order/main';
 import PreorderModal from '../_shared/preorder/main';
 import EstimatedProduct from '../_shared/components/estimation';
-import StorefrontStudio from '../_shared/storefront/Studio';
+import WebsiteStudioCard from '../_shared/storefront/WebsiteStudioCard';
 import SupportCenter from '../_shared/support/main';
 import ProductsHub from '../_shared/products/ProductsHub';
 import EventOffers from '../_shared/event-offers/main';
@@ -383,7 +383,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
             case 'shop':
                 return <SellerBusinessLocations {...common} genAlert={genAlert} store={store} setStore={setStore} setFullPageLoading={setFullPageLoading} />;
             case 'storefront':
-                return <StorefrontStudio {...common} store={store} />;
+                return <WebsiteStudioCard subDomain={formData?.sub_dom} />;
             case 'analytics':
                 return <ProductAnalytics auth={result?.auth} session={session} />;
             case 'profile':

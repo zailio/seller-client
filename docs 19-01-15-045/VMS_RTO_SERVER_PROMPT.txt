@@ -1,0 +1,245 @@
+PROMPT — VMS videos (packing + RTO) and the RTO order status in server-aajteq (api.aajteq.com)
+==============================================================================================
+
+You are working in the server-aajteq repo (Express, Sequelize, node --test). Read first and
+follow their style exactly (snake_case, business_route(ALL_ROLES, …), own orders only, the
+usual envelope { status, data: { status, message, … } }, ok() / fail() helpers):
+
+  api/business/routes.js        POST /seller/sales/order (today: sales.sale_detail by order_id only)
+  business/sales.js             sale_detail, list_sales
+  api/seller/order/orders.js    /seller/order-metrics, /seller/list-order (allStatuses)
+  business/order-cancel.js      cancel flow, the Delhivery "cancel after pickup = RTO" case
+  api/drop-with-us/helpers.js   rto_info(order) — RTO detection from tracking_report
+  constants/business.js         ORDER_STATUS (RTO: ['rto'] already reserved, unused)
+  business/finance.js           profit; already deducts the RTO charge for group 'rto'
+  common/customer_view.js       seller_safe_address
+
+Two clients are already done and send exactly what is written here:
+  - the seller app  (../sellers lib/vms/)
+  - the website     (zailio-seller: app/_shared/vms/, app/_shared/order/sub/rto.js)
+The CDN part is a separate prompt: zailio-seller docs/VMS_RTO_CDN_PROMPT.txt (cdn-aajteq).
+
+Schema rule of this project: new tables via new models are fine; NEW COLUMNS on existing
+tables go in a hand-run migration script (the test suite forbids db/ changes and
+queryInterface alters). Prefer one new table `vms_videos` (below) over new purchase columns.
+
+
+WHAT VMS IS
+-----------
+Packing video: the seller scans the shipping label (Order ID barcode or AWB), packs the
+parcel on camera, and scans the other barcode to stop. The video goes straight from the
+phone / browser to the CDN with a short-lived per-order upload token from this server, and
+the CDN burns in AAJTEQ, the IST clock and the AWB:
+    https://cdn.aajteq.com/vms/<vms_cdn_id>        vms_<24 hex>.mp4
+RTO video: a courier returned the parcel (Return To Origin); the seller films it being
+opened, as proof for courier claims:
+    https://cdn.aajteq.com/rto_vms/<rto_cdn_id>    rto_<24 hex>.mp4
+One packing and one RTO video per order. Re-recording replaces the file at the same id/url.
+Clients never hold a CDN key.
+
+
+S1. POST /seller/sales/order — lookups for VMS
+----------------------------------------------
+Today only { order_id } works. Add:
+
+  { order_id: 1234 }                         plain details (unchanged; reserves nothing, no token)
+  { order_id: 1234, vms: true }              packing scan
+  { tracking_id: "1490800012345" }           packing scan by AWB (treat as vms: true)
+  { order_id: 1234, rto: true }              RTO lookup
+  { tracking_id: "1490800012345", rto: true } RTO lookup by AWB
+  vms and rto are never sent together (if both: 400 'Send vms or rto, not both.').
+
+tracking_id lookup: the seller's own order whose tracking_id equals it (case-insensitive,
+trimmed). Not found / another seller's → the same fail 'Order not found.' as today.
+The answer MUST be the order that carries exactly that AWB (the clients reject any other).
+
+First packing lookup of an order reserves (and later lookups return the SAME values):
+  vms_cdn_id   "vms_" + crypto.randomBytes(12).toString('hex') + ".mp4"
+  vms_started  server time of that first lookup, UTC ISO
+First RTO lookup likewise reserves rto_cdn_id ("rto_…") and rto_started.
+Race-safe: two scans at once must not create two ids (unique (order_id, kind) + upsert).
+
+Store them in a new table (model db/<owner>/vms_videos or the repo's model folder):
+  vms_videos: id, order_id, seller_id, kind ('packing'|'rto'), cdn_id (unique),
+              started_at, url, uploaded_at, size, duration_ms, createdAt, updatedAt
+              unique (order_id, kind)
+
+Response = today's order object plus, on EVERY call (details too):
+  "vms_cdn_id": "vms_0c2b….mp4" | null,   "vms_started": ISO | null,
+  "vms_url":    "https://cdn.aajteq.com/vms/vms_0c2b….mp4" | null,   "vms_uploaded_at": ISO | null,
+  "rto_cdn_id": "rto_1d3c….mp4" | null,   "rto_started": ISO | null,
+  "rto_url":    "https://cdn.aajteq.com/rto_vms/rto_1d3c….mp4" | null, "rto_uploaded_at": ISO | null,
+and ONLY on the matching lookup a fresh token (a NEW one on every call — clients ask again
+when theirs is about to expire or the CDN answers token_expired):
+  packing: "vms_upload": { "url": "https://cdn.aajteq.com/vms/upload",     "token": "…", "expires_at": ISO }
+  rto:     "rto_upload": { "url": "https://cdn.aajteq.com/rto_vms/upload", "token": "…", "expires_at": ISO }
+
+Who gets a token (else the field is null and the order is still returned normally — the
+clients keep the video locally, "In this browser only" / "On phone only"; never fail the lookup):
+  packing: any order that is not sc / uc, seller not blocked, feature on.
+  rto:     any order that was shipped (has a tracking_id or reached pickup / processing /
+           completed / rto), incl. sc / uc orders cancelled after pickup (their parcel
+           comes back too). Not for orders never shipped.
+Feature switch: env VMS_ENABLED (default on) — off → tokens null.
+
+Scan report fields (both clients show them for every scan; keep them on all calls):
+  id, order_label (if you have one), status, visible_status, created_at, tracking_id,
+  quantity (or breakdown.quantity), sold_price (or breakdown.sold_price), payment_type
+  ("prepaid" | "cod"),
+  product   { title, image, sku }
+  customer  { name, district, state }     ← ONLY these three. Never phone, street address,
+                                            pincode or email in this response.
+
+
+S2. Upload token (HMAC, no DB)
+------------------------------
+  token   = base64url(JSON payload) + "." + base64url(HMAC_SHA256(VMS_UPLOAD_SECRET, <first part>))
+  secret  = env VMS_UPLOAD_SECRET, 32+ random bytes, ONLY on api.aajteq.com and
+            cdn.aajteq.com (never in an app or the website). Unset → tokens null.
+  payload = {
+    "v": 1,
+    "kind": "packing" | "rto",
+    "cdn_id": "vms_….mp4" | "rto_….mp4",         // must match the kind's prefix
+    "seller_id": 123,
+    "order_id": 1234,
+    "tracking_id": "1490800012345" | null,
+    "started": "2026-12-29T06:55:18.245Z",        // vms_started / rto_started
+    "exp": <unix seconds, now + 6 h>,
+    "max_bytes": 1073741824                       // 1 GB
+  }
+  Node:
+    const b64 = (b) => Buffer.from(b).toString('base64url');
+    function vms_upload_token(p) {
+        const body = b64(JSON.stringify({ v: 1, ...p }));
+        const sig = b64(crypto.createHmac('sha256', process.env.VMS_UPLOAD_SECRET).update(body).digest());
+        return `${body}.${sig}`;
+    }
+  expires_at in the response = new Date(exp * 1000).toISOString().
+
+
+S3. POST /internal/vms/uploaded — the CDN reports a stored video
+----------------------------------------------------------------
+  Server to server only: header X-Internal-Key: <CDN_INTERNAL_API_KEY> (timing-safe compare),
+  not under /seller, not reachable without the key (401).
+  Body: { kind, cdn_id, order_id, seller_id, url, size, duration_ms, replaced, uploaded_at }
+  kind missing = "packing" (older CDN).
+  Check: the vms_videos row (order_id, kind) exists, its cdn_id === cdn_id, seller_id matches,
+  url starts with https://cdn.aajteq.com/<vms|rto_vms>/<cdn_id> → else 400.
+  Save url, uploaded_at, size, duration_ms. Idempotent (re-record = same row updated).
+  Without this the uploaded video vanishes from Recordings (clients delete their copy).
+
+
+S4. POST /seller/vms/list — Recordings
+--------------------------------------
+  business_route(ALL_ROLES), own orders only.
+  Request:  { session_id, page: 1, page_size: 20, kind?: "rto" }   (missing / "packing" = packing)
+  Only rows with url (uploaded), newest uploaded_at first, page_size max 50.
+  Response data: { status: true, message: 'success', total, total_pages, videos: [
+    { "kind": "packing" | "rto",            ← EVERY row; clients drop rows of the other kind
+      "order_id": 1234,
+      "tracking_id": "1490800012345" | null,
+      "cdn_id": "vms_….mp4",
+      "url": "https://cdn.aajteq.com/vms/vms_….mp4",
+      "vms_started" | "rto_started": ISO,    (by kind)
+      "uploaded_at": ISO,
+      "duration_ms": 61000,
+      "size": 31211234,
+      "product":  { "title": "Lamp", "image": "https://cdn.aajteq.com/image/…" },
+      "customer": { "name": "Anand" } } ] }   ← name only
+
+
+S5. NEW ORDER STATUS 'rto' (Return To Origin) + visible_status for cancelled orders
+-----------------------------------------------------------------------------------
+The order tabs now have: … Completed · User Cancelled · Seller Cancelled · RTO.
+
+Status values and the visible_status text the customer app / website show:
+  uc   → visible_status 'User Cancelled'
+  sc   → visible_status 'Seller Cancelled'      (order-cancel.js writes 'Cancelled' today — change it)
+  rto  → visible_status 'Return To Origin'      (NEW)
+Backfill (hand-run migration script): existing sc / uc rows get the new visible_status.
+
+When an order becomes 'rto':
+  - The courier starts returning a shipped order that is NOT cancelled: customer refused,
+    not reachable, address problem, … Detect it with the existing rto_info(order) logic
+    (tracking_report current.type 'RT' / status starting 'RTO' / rto_started_at) wherever
+    tracking is refreshed (tracking fetch, the 10 PM cron, the Delhivery webhook if any).
+    Move pickup / processing → 'rto'. Never move completed / sc / uc to 'rto'.
+  - Seller- or user-cancelled orders that were already picked up (order-cancel.js turns the
+    shipment into an RTO) stay 'sc' / 'uc' — who cancelled matters for fees and reviews.
+    Their parcel still comes back; S1 gives them an RTO video token.
+  - Record on the order (purchase.data.rto, no new column):
+      { started_at, returned_at, stage: 'rto_in_transit' | 'rto_delivered',
+        reason, current_location, waybill }
+    'rto_delivered' when the courier marks it delivered back (rto_info status rto_delivered).
+    Status stays 'rto' after it is delivered back.
+  - Append to the order's updates / timeline: "Return To Origin started" (+ reason) and
+    "Returned to seller".
+  - Seller notification (the existing notifications system, type warning):
+      "Order #1234 is coming back (RTO)" — "<reason>. Record the parcel opening in VMS when it arrives."
+  - Stock: give the quantity back to the product when the parcel is delivered back
+    (rto_delivered), once (idempotent flag in data.rto.restocked) — not when RTO starts.
+  - Money (existing rules, check finance.js keeps doing this): the order's profit gets the
+    RTO charge deducted (RTO charge = shipping charge without the packing fee); the ₹5
+    marketplace fee is still charged (charged on every order after 4 h). Sales group 'rto'.
+
+/seller/order-metrics: add 'rto' to allStatuses → data.rto = count.
+
+/seller/list-order { method: 'rto' }: add 'rto' to allStatuses; rows newest RTO first:
+  { "id": 1234,
+    "status": "rto",
+    "visible_status": "Return To Origin",
+    "orderedAt": ISO,
+    "rto_at": ISO,                         // data.rto.started_at
+    "returned_at": ISO | null,
+    "rto_status": "rto_in_transit" | "rto_delivered",
+    "current_location": "Kochi_Hub" | null,
+    "reason": "Customer refused delivery" | null,
+    "tracking_id": "1490800012345",
+    "payment_type": "prepaid" | "cod",
+    "amount": 799,                         // listedPrice × quantity
+    "items": 1,
+    "rto_charge": 65 | null,
+    "product":  { "title": "Lamp", "price": 799, "image": "https://…" },   // image = url string
+    "customer": { "name": "Anand", "district": "Ernakulam", "state": "Kerala" },  // never phone / address
+    "vms_url": "https://cdn.aajteq.com/vms/…" | null,
+    "rto_url": "https://cdn.aajteq.com/rto_vms/…" | null }
+  A product removed from the panel must not break the list (skip it, like today).
+
+Everywhere else that lists statuses (sales filters, customer app order list, admin panel,
+analytics groupings, wallet / settlement code that looks for 'rto'): accept 'rto'.
+
+
+S6. TESTS (node --test)
+-----------------------
+  VMS
+  - { order_id, vms: true } twice → same vms_cdn_id / vms_started, two different tokens;
+    payload kind 'packing', cdn_id ^vms_[a-f0-9]{24}\.mp4$, verifies with the secret.
+  - { tracking_id } → the order with exactly that AWB; unknown AWB / another seller's → 'Order not found.'
+  - { order_id, rto: true } → rto_cdn_id ^rto_…, kind 'rto', differs from vms_cdn_id;
+    one order can have both.
+  - never-shipped order + rto → rto_upload null, order still returned.
+  - details call → no vms_upload / rto_upload, but vms_url / rto_url present when uploaded.
+  - two parallel packing lookups → one vms_cdn_id.
+  - customer object never has phone / address / pincode / email.
+  - /internal/vms/uploaded: no key → 401; wrong cdn_id / seller → 400; right → saved;
+    missing kind → packing; sent twice → one row.
+  - /seller/vms/list: kind rto → only rto rows, each kind 'rto'; no kind → packing rows;
+    page_size 500 → 50; another seller's videos never listed.
+  RTO status
+  - tracking report with current.type 'RT' on a processing order → status 'rto',
+    visible_status 'Return To Origin', data.rto.started_at set, one notification.
+  - the same report again → no second notification / timeline entry.
+  - rto_delivered → returned_at set, stock +quantity once (twice → still once).
+  - a completed / sc / uc order with an RTO report → status unchanged.
+  - order-metrics has rto; list-order method 'rto' returns the row shape above.
+  - new sc / uc cancellations write 'Seller Cancelled' / 'User Cancelled'.
+  - profit of an rto order has the RTO charge deducted.
+
+
+DONE WHEN
+---------
+Tests pass, and with the CDN part deployed: on sellers.aajteq.com → VMS, scanning an order
+shows its report (qty, amount, payment, name, district, state), records, and Recordings
+lists it as "Uploaded" with https://cdn.aajteq.com/vms/<id>; "Record RTO order" does the
+same under the RTO tab with /rto_vms/<id>; Orders → RTO lists returned orders with their
+stage, reason, RTO charge and both video links; the RTO count card shows the number.

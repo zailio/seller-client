@@ -1,0 +1,45 @@
+BACKEND NEEDED — VMS packing videos on the website (zailio-seller)
+==================================================================
+Date: 2026-12-29
+
+Screen:  app/_shared/vms/main.js   (sidebar "VMS", URL /vms and /vms/recordings)
+Shown for: seller, brand, brand_distributor.
+
+The website uses EXACTLY the same contract as the seller app — nothing new on
+api.aajteq.com. The full server + CDN spec lives in the app repo:
+  ../sellers/docs/VMS_SERVER_PROMPT.txt   (api.aajteq.com: vms_cdn_id, vms_started, vms_upload token)
+  ../sellers/docs/VMS_CDN_PROMPT.txt      (cdn.aajteq.com: POST /vms/upload, GET /vms/:id)
+
+What the website sends (same as the app):
+  POST {SERVER_URL}/seller/sales/order  { session_id, order_id, vms: true }   (Order ID scan, token renewal)
+  POST {SERVER_URL}/seller/sales/order  { session_id, tracking_id }           (AWB scan)
+  POST <order.vms_upload.url>  multipart: id, duration_ms, recorded_at, video
+       Authorization: Bearer <order.vms_upload.token>
+
+ONLY ADDITION FOR THE WEBSITE — CORS on cdn.aajteq.com /vms/upload
+------------------------------------------------------------------
+The phone app is not a browser, so it never needed CORS. The website uploads from the
+browser, so the CDN must answer the preflight:
+
+  OPTIONS /vms/upload
+    Access-Control-Allow-Origin:  https://sellers.aajteq.com | https://brand.aajteq.com |
+                                  https://distributor.aajteq.com | https://brand-distributor.aajteq.com
+                                  (echo the request Origin when it is in this list; add
+                                   http://localhost:3001 for development)
+    Access-Control-Allow-Methods: POST, OPTIONS
+    Access-Control-Allow-Headers: Authorization, Content-Type
+    Access-Control-Max-Age:       600
+  and the same Access-Control-Allow-Origin on the POST response (201/200/202 and every
+  error), otherwise the browser hides the JSON and the website only sees "Network problem".
+  No cookies are used: do NOT send Access-Control-Allow-Credentials.
+
+  Without this, recording works and videos are kept in the browser, but every upload
+  fails with "Network problem. It will try again."
+
+File format from browsers
+-------------------------
+Chrome / Edge (recent) and Safari record MP4 (H.264), as fragmented MP4 from
+MediaRecorder — ffprobe reads it fine; the CDN should not reject fragmented MP4.
+Firefox records only WebM: the website keeps those videos in the browser and does not
+upload them ("In this browser only"), since the CDN takes MP4 / MOV only. If the CDN later
+accepts WebM, remove the uploadableMime() check in app/_shared/vms/library.js.

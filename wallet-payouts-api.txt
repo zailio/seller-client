@@ -1,0 +1,216 @@
+BACKEND API NEEDED — Wallet | Payouts (zailio-seller)
+=====================================================
+Date: 2026-12-27
+
+Screen:  app/_shared/wallet/main.js   (sidebar "Wallet | Payouts", URL /wallet and /wallet/payouts)
+Shown for: seller, brand, brand_distributor (all roles).
+The wallet tab under Delivery Partner was removed; this is now the only wallet screen.
+
+Every endpoint follows the existing convention (utils/sellerApi.js):
+  POST {SERVER_URL}/seller/<path>
+  Headers: Authorization: Bearer <auth>, Content-Type: application/json
+  Body:    { "session_id": "...", ...params }
+  Reply:   { "status": true, "data": { "status": true, ...payload } }
+           on error: data.status = false, data.message = "<shown to the seller>"
+Lists page with { page } (1-based) and reply { data: [...], has_more: bool } like the
+existing /seller/wallet/entries and /seller/wallet/recharges.
+
+While an endpoint is missing (HTTP 404) the screen shows "not available yet" for that
+list instead of an error. Nothing else breaks.
+
+
+=================================================================
+BUSINESS RULES (server enforces these; the UI only displays them)
+=================================================================
+R1. Sellers own their products and stock (not dropshipping). Product cost is NEVER
+    taken from the wallet and never refunded to it. The wallet only pays the
+    marketplace fee (R2) and booked shipping (R3).
+R2. Marketplace fee: fixed ₹5 per order.
+      - Charged on EVERY order, even if it is cancelled later.
+      - Collected only 4 hours after the order was placed (fee_due_at = placed_at + 4h).
+      - If the order is cancelled BEFORE fee_due_at → no fee, ever (fee_status "waived").
+      - If cancelled AFTER fee_due_at → fee stays charged.
+      - Needs a job (cron every few minutes) that charges every order whose
+        fee_due_at has passed and is not yet charged / waived → entry kind "marketplace_fee".
+R3. Shipping booked through Orders → Confirmed keeps working as today
+    (kinds "shipping" / "shipping_refund").
+R4. OPEN QUESTION: what happens when the wallet balance is too low for a marketplace
+    fee or a shipment (block / allow negative balance)? The UI already shows a
+    negative balance in red if you allow it.
+
+
+=================================================================
+1. CHANGE  POST /seller/wallet         (exists)
+=================================================================
+Add `summary` and `marketplace_fee`; everything else stays.
+
+Response data:
+  {
+    "status": true,
+    "balance": 1520.50,
+    "rules": { "min_recharge": 200, "max_recharge": 50000, "currency": "INR" },
+    "marketplace_fee": 5,                    // NEW — ₹ per order (UI default 5)
+    "summary": {                             // NEW — all time
+      "received_total": 12000,               // sum of paid recharges
+      "deducted_total": 1134.00,             // marketplace fees + shipping, net of refunds
+      "marketplace_fee_total": 315,
+      "shipping_total": 819,
+      "fee_pending_count": 3,                // orders younger than 4h, not cancelled
+      "fee_pending_amount": 15               // fee_pending_count x marketplace_fee
+    }
+  }
+
+
+=================================================================
+2. CHANGE  POST /seller/wallet/entries   (exists) — Wallet → "All"
+=================================================================
+Request: { "session_id": "...", "page": 1, "type": "all" }
+  type: "all" | "received" | "deducted"   (NEW, optional; default "all").
+  The UI sends "all" here; received and deducted use the endpoints below.
+
+Each entry (existing fields + NEW kinds + NEW `order`):
+  {
+    "id": 9812,
+    "created_at": "2026-12-27T10:15:00+05:30",
+    "kind": "recharge" | "marketplace_fee"
+          | "shipping" | "shipping_refund" | "adjustment",
+    "direction": "credit" | "debit",
+    "amount": 5,                              // always positive
+    "balance_after": 1515.50,
+    "description": "Marketplace fee",         // optional, shown as the row title
+    "order": {                                // NEW — present on order-linked entries
+      "id": 48213,
+      "order_label": "ZL482130",
+      "product_title": "Cotton Kurta Set"
+    }
+  }
+
+
+=================================================================
+3. EXISTS  POST /seller/wallet/recharges  — Wallet → "Received"
+=================================================================
+No change needed. Used as "money the seller added". Fields read by the UI:
+  id, created_at, amount, status ("created" | "paid" | "failed" | "expired"),
+  paid_at, razorpay_order_id, razorpay_payment_id (optional, NEW nice-to-have).
+
+
+=================================================================
+4. NEW  POST /seller/wallet/deductions   — Wallet → "Deducted"
+=================================================================
+One row PER ORDER with what the order took from the wallet. Newest first.
+
+Request:  { "session_id": "...", "page": 1 }
+
+Response data:
+  {
+    "status": true,
+    "has_more": true,
+    "data": [
+      {
+        "order_id": 48213,
+        "order_label": "ZL482130",
+        "placed_at": "2026-12-27T09:40:00+05:30",
+        "cancelled_at": null,                 // ISO when cancelled, else null
+        "status": "pending",                  // same order status codes as Sales
+                                              // (pending, confirmed, pickup, processing,
+                                              //  completed, sc, uc, rto)
+        "visible_status": "Pending",          // optional
+        "quantity": 1,
+        "product": { "id": 512, "title": "Cotton Kurta Set", "sku": "KURTA-01", "image": "https://cdn.../x.webp" },
+
+        "marketplace_fee": 5,
+        "fee_status": "pending",              // "pending" | "charged" | "waived"   (R2)
+        "fee_due_at": "2026-12-27T13:40:00+05:30",   // placed_at + 4h
+
+        "shipping_charge": 0,                 // 0 when no shipment booked
+        "shipping_status": null,              // "deducted" | "refunded" | null
+
+        "total_deducted": 5.00                // what this order has taken RIGHT NOW,
+                                              // net of refunds; pending fee not included
+      }
+    ]
+  }
+
+If fee_status is missing the UI works it out from placed_at / cancelled_at with the 4h
+rule, but the server value is the source of truth.
+
+
+=================================================================
+5. NEW  POST /seller/payouts             — Payouts tab list
+=================================================================
+Screen: app/_shared/wallet/payouts.js (the old Settlements screen, now daily).
+It runs on SAMPLE DATA (`api.getPayouts`, `RAW`, `makeOrders`) until this exists;
+swap `api.getPayouts` for this call and keep the row shape.
+
+One row PER DAY that AajTeq pays out to the seller's bank. All rows at once is fine
+for now (the screen filters, sorts, searches and pages in the browser); send the last
+~90 days, or add page / from / to later.
+
+Request:  { "session_id": "..." }
+
+Response data:
+  {
+    "status": true,
+    "bank": {                                // "Payout account" panel
+      "name": "HDFC Bank", "holder": "AajTeq Demo Store",
+      "last4": "4821", "ifsc": "HDFC0001234", "verified": true
+    },
+    "data": [
+      {
+        "id": "PAY-20261226",                // shown under the day; searchable
+        "date": "2026-12-26",                // payout day
+        "payout": "2026-12-26",              // date paid / expected; null while on hold
+        "status": "settled",                 // "scheduled" | "processing" | "settled" (shown "Paid") | "hold"
+        "orders": 14,                        // orders count
+        "gross": 9800.00,                    // sales of these orders
+        "returns": 420.00,                   // returns / refunds
+        "shipping": 819.00,                  // shipping charges
+        "tcs": 46.90,                        // TCS (GST) 0.5%
+        "tds": 9.38,                         // TDS (194-O) 0.1%
+        "adjustments": 0,                    // claims etc.
+        "adjustment_note": null,
+        "deductions": 1295.28,               // gross − net
+        "net": 8504.72,                      // amount paid to the bank
+        "utr": "HDFCR52026122638417",        // null until paid
+        "hold_reason": null                  // text shown when status = "hold"
+      }
+    ]
+  }
+
+The marketplace fee is NOT deducted here; it already came out of the wallet (R2).
+No product cost anywhere: sellers own their stock (R1).
+The sample-data rates for shipping, TCS and TDS are
+placeholders: the server's numbers are what count.
+
+
+=================================================================
+6. NEW  POST /seller/payouts/day          — right drawer when a day is clicked
+=================================================================
+Short info about every order in one payout day.
+
+Request:  { "session_id": "...", "date": "2026-12-26" }
+
+Response data:
+  {
+    "status": true,
+    "orders": [
+      {
+        "id": "ZL480010",                 // order label
+        "date": "2026-12-20T14:10:00+05:30",
+        "product": "Cotton Kurta Set",    // product title
+        "amount": 699.00,                 // what this order adds to the payout
+        "returned": false                 // true → shown "Returned", else "Delivered"
+      }
+    ]
+  }
+
+
+=================================================================
+7. NOTES
+=================================================================
+- /seller/get-ware-houses no longer needs to send `wallet_balance`; the Delivery
+  Partner screen stopped reading it (harmless if it stays).
+- Recharge flow is unchanged: /seller/wallet/recharge, /seller/wallet/recharge-status
+  and the Razorpay webhook.
+- The Settlements menu item was removed. Its screen is now the Payouts tab, so no
+  separate settlements API is needed.
