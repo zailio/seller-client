@@ -1,7 +1,7 @@
 /* css/components/PricingOffersTab.css */
 .form_section {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     border-radius: 16px;
     padding: 28px;
     margin-bottom: 32px;
@@ -10,18 +10,18 @@
 
 .form_section h2 {
     font-size: 1.5rem;
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0 0 24px 0;
     padding-bottom: 16px;
-    border-bottom: 2px solid #e2e8f0;
+    border-bottom: 2px solid var(--ui-border);
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
 .form_section h2::before {
-    content: '💰';
+    content: none;
     font-size: 1.8rem;
 }
 
@@ -35,19 +35,19 @@
     display: block;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--ui-text);
     margin-bottom: 8px;
     letter-spacing: 0.3px;
 }
 
 .form_group label span {
-    color: #ef4444;
+    color: var(--ui-danger);
     margin-left: 4px;
     font-size: 0.75rem;
     font-weight: 500;
-    background: #fee2e2;
+    background: var(--ui-danger-soft);
     padding: 2px 6px;
-    border-radius: 4px;
+    border-radius: 6px;
 }
 
 .form_group input[type="number"] {
@@ -55,26 +55,26 @@
     padding: 12px 16px;
     font-size: 1rem;
     line-height: 1.5;
-    color: #0f172a;
-    background-color: #ffffff;
-    border: 2px solid #e2e8f0;
-    border-radius: 10px;
-    transition: all 0.2s ease;
+    color: var(--ui-text);
+    background-color: var(--ui-surface);
+    border: 2px solid var(--ui-border);
+    border-radius: 12px;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     box-sizing: border-box;
 }
 
 .form_group input:hover {
-    border-color: #94a3b8;
+    border-color: var(--ui-border-strong);
 }
 
 .form_group input:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    border-color: var(--ui-accent);
+    box-shadow: var(--ui-focus);
 }
 
 .form_group input[type="number"]::placeholder {
-    color: #94a3b8;
+    color: var(--ui-muted);
     font-size: 0.9rem;
 }
 
@@ -99,8 +99,8 @@
 
 /* Enhanced Pricing Summary */
 .pricing_summary {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    border: 2px solid #e2e8f0;
+    background: var(--ui-raised);
+    border: 2px solid var(--ui-border);
     border-radius: 12px;
     padding: 24px;
     margin-top: 32px;
@@ -109,7 +109,7 @@
 }
 
 .pricing_summary::before {
-    content: '📊';
+    content: none;
     position: absolute;
     top: 10px;
     right: 10px;
@@ -121,9 +121,9 @@
 .pricing_summary h4 {
     margin: 0 0 20px 0;
     font-size: 1.2rem;
-    font-weight: 700;
-    color: #0f172a;
-    border-bottom: 2px solid #cbd5e1;
+    font-weight: 600;
+    color: var(--ui-text);
+    border-bottom: 2px solid var(--ui-border-strong);
     padding-bottom: 12px;
     display: flex;
     align-items: center;
@@ -131,7 +131,7 @@
 }
 
 .pricing_summary h4::before {
-    content: '🧮';
+    content: none;
     font-size: 1.4rem;
 }
 
@@ -140,9 +140,9 @@
     justify-content: space-between;
     margin-bottom: 12px;
     font-size: 0.95rem;
-    color: #475569;
+    color: var(--ui-text-2);
     padding: 8px 0;
-    border-bottom: 1px dashed #e2e8f0;
+    border-bottom: 1px dashed var(--ui-border);
 }
 
 .summary_row:last-of-type {
@@ -155,29 +155,29 @@
 
 .summary_row span:last-child {
     font-weight: 600;
-    color: #0f172a;
+    color: var(--ui-text);
 }
 
 .savings {
-    color: #059669 !important;
-    background: #d1fae5;
+    color: var(--ui-success) !important;
+    background: var(--ui-success-soft);
     padding: 4px 8px;
     border-radius: 6px;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
 }
 
 .summary_row.total {
     margin-top: 16px;
     padding-top: 16px;
-    border-top: 3px solid #2563eb;
+    border-top: 3px solid var(--ui-accent);
     font-size: 1.1rem;
-    background: #eff6ff;
+    background: var(--ui-accent-soft);
     padding: 12px;
     border-radius: 8px;
 }
 
 .summary_row.total span:last-child {
-    color: #2563eb;
+    color: var(--ui-accent);
     font-size: 1.2rem;
 }
 
@@ -185,23 +185,23 @@
 .combo_section {
     margin-top: 32px;
     padding: 24px;
-    background: #f0f9ff;
+    background: var(--ui-accent-soft);
     border-radius: 12px;
-    border: 1px solid #bae6fd;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 .combo_section h3 {
     margin: 0 0 20px 0;
     font-size: 1.2rem;
-    font-weight: 700;
-    color: #0369a1;
+    font-weight: 600;
+    color: var(--ui-accent);
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .combo_section h3::before {
-    content: '🔄';
+    content: none;
     font-size: 1.4rem;
 }
 
@@ -210,10 +210,10 @@
     grid-template-columns: 1fr 1fr auto;
     gap: 16px;
     align-items: end;
-    background: #ffffff;
+    background: var(--ui-surface);
     padding: 20px;
     border-radius: 12px;
-    border: 2px solid #bae6fd;
+    border: 2px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
 }
 
@@ -226,22 +226,21 @@
 .compination label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #0369a1;
-    text-transform: uppercase;
+    color: var(--ui-accent);
     letter-spacing: 0.5px;
 }
 
 .compination input {
     padding: 12px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--ui-border);
     border-radius: 8px;
     font-size: 1rem;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .compination input:focus {
-    border-color: #0284c7;
-    box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.1);
+    border-color: var(--ui-accent-hover);
+    box-shadow: var(--ui-focus);
 }
 
 @media (max-width: 640px) {
@@ -257,10 +256,10 @@
 
 /* Add Button */
 .addBtn {
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: var(--ui-accent);
     color: white;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 12px 24px;
     font-size: 0.95rem;
     font-weight: 600;
@@ -269,15 +268,14 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
+    box-shadow: var(--ui-shadow);
     height: 48px;
 }
 
 .addBtn:hover:not(:disabled) {
-    background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 6px 10px -1px rgba(37, 99, 235, 0.3);
+    background: var(--ui-accent-hover);
+    box-shadow: var(--ui-shadow);
 }
 
 .addBtn:active:not(:disabled) {
@@ -285,7 +283,7 @@
 }
 
 .addBtn:disabled {
-    background: #94a3b8;
+    background: var(--ui-border-strong);
     cursor: not-allowed;
     box-shadow: none;
     opacity: 0.6;
@@ -300,14 +298,14 @@
     margin: 0 0 16px 0;
     font-size: 1rem;
     font-weight: 600;
-    color: #334155;
+    color: var(--ui-text);
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
 .comboOffersList h4::before {
-    content: '📋';
+    content: none;
     font-size: 1.2rem;
 }
 
@@ -315,18 +313,18 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: #ffffff;
-    border: 2px solid #e2e8f0;
+    background: var(--ui-surface);
+    border: 2px solid var(--ui-border);
     padding: 16px 20px;
     border-radius: 12px;
     margin-bottom: 12px;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     animation: slideIn 0.3s ease;
 }
 
 .comboOfferItem:hover {
-    border-color: #3b82f6;
+    border-color: var(--ui-accent);
     transform: translateX(4px);
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
@@ -343,23 +341,23 @@
 }
 
 .combo_quantity {
-    background: #dbeafe;
-    color: #1e40af;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
     padding: 6px 12px;
-    border-radius: 20px;
+    border-radius: 16px;
     font-weight: 600;
     font-size: 0.9rem;
 }
 
 .combo_basic span:last-child {
     font-size: 1.1rem;
-    color: #059669;
+    color: var(--ui-success);
 }
 
 .combo_summary {
     margin-top: 12px;
     padding-top: 12px;
-    border-top: 1px dashed #e2e8f0;
+    border-top: 1px dashed var(--ui-border);
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
     gap: 12px;
@@ -369,43 +367,42 @@
     display: flex;
     justify-content: space-between;
     font-size: 0.85rem;
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 .combo_summary_row span:last-child {
     font-weight: 600;
-    color: #334155;
+    color: var(--ui-text);
 }
 
 .combo_savings {
-    color: #059669 !important;
-    font-weight: 700 !important;
+    color: var(--ui-success) !important;
+    font-weight: 600 !important;
 }
 
 .combo_total {
     grid-column: 1 / -1;
     margin-top: 8px;
     padding-top: 8px;
-    border-top: 2px solid #e2e8f0;
-    font-weight: 700;
-    color: #2563eb;
+    border-top: 2px solid var(--ui-border);
+    font-weight: 600;
+    color: var(--ui-accent);
 }
 
 .removeComboOffer {
     background: transparent;
     border: none;
-    color: #94a3b8;
+    color: var(--ui-muted);
     cursor: pointer;
     padding: 8px;
     border-radius: 50%;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     margin-left: 12px;
 }
 
 .removeComboOffer:hover {
-    background-color: #fee2e2;
-    color: #ef4444;
-    transform: scale(1.1);
+    background-color: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 /* Currency Input Styling */
@@ -420,7 +417,7 @@
     top: 50%;
     transform: translateY(-50%);
     font-weight: 600;
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 .currency_input input {
@@ -439,13 +436,13 @@
     top: 50%;
     transform: translateY(-50%);
     font-weight: 600;
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 /* Helper Text */
 .price_helper {
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--ui-muted);
     margin-top: 6px;
     display: flex;
     align-items: center;
@@ -453,31 +450,31 @@
 }
 
 .price_helper.warning {
-    color: #b45309;
-    background: #fffbeb;
+    color: var(--ui-warning);
+    background: var(--ui-warning-soft);
     padding: 6px 10px;
     border-radius: 6px;
-    border-left: 3px solid #f59e0b;
+    border-left: 3px solid var(--ui-warning);
 }
 
 .price_helper.success {
-    color: #065f46;
-    background: #d1fae5;
+    color: var(--ui-success);
+    background: var(--ui-success-soft);
     padding: 6px 10px;
     border-radius: 6px;
-    border-left: 3px solid #10b981;
+    border-left: 3px solid var(--ui-success);
 }
 
 /* Limit Indicators */
 .limit_indicator {
     font-size: 0.8rem;
-    color: #64748b;
+    color: var(--ui-muted);
     margin-bottom: 8px;
     text-align: right;
 }
 
 .limit_indicator.warning {
-    color: #b45309;
+    color: var(--ui-warning);
     font-weight: 600;
 }
 
@@ -485,15 +482,15 @@
 .empty_combo {
     text-align: center;
     padding: 30px;
-    color: #94a3b8;
-    background: #f8fafc;
+    color: var(--ui-muted);
+    background: var(--ui-raised);
     border-radius: 8px;
-    border: 2px dashed #e2e8f0;
+    border: 2px dashed var(--ui-border);
     font-style: italic;
 }
 
 .empty_combo::before {
-    content: '🔄';
+    content: none;
     display: block;
     font-size: 2rem;
     margin-bottom: 10px;
@@ -556,7 +553,7 @@
     position: relative;
     display: inline-block;
     margin-left: 6px;
-    color: #64748b;
+    color: var(--ui-muted);
     cursor: help;
 }
 
@@ -566,7 +563,7 @@
     bottom: 100%;
     left: 50%;
     transform: translateX(-50%);
-    background: #1e293b;
+    background: var(--ui-text);
     color: white;
     padding: 6px 12px;
     border-radius: 6px;
@@ -588,18 +585,18 @@
 }
 
 .badge.combo {
-    background: #dbeafe;
-    color: #1e40af;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
 }
 
 .badge.limit {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 /* Profit Calculator */
 .profit_calc {
-    background: #f1f5f9;
+    background: var(--ui-raised);
     padding: 16px;
     border-radius: 8px;
     margin: 16px 0;
@@ -616,20 +613,20 @@
 
 .profit_item.profit {
     grid-column: 1 / -1;
-    border-top: 2px solid #cbd5e1;
+    border-top: 2px solid var(--ui-border-strong);
     padding-top: 12px;
     margin-top: 8px;
-    font-weight: 700;
-    color: #059669;
+    font-weight: 600;
+    color: var(--ui-success);
 }
 
 .profit_item.loss {
-    color: #dc2626;
+    color: var(--ui-danger);
 }
 
 .fieldHint {
     display: block;
     font-size: 0.78rem;
-    color: #94a3b8;
+    color: var(--ui-muted);
     margin-top: 6px;
 }

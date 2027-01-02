@@ -336,7 +336,7 @@ export default function SellerShops({
 
       addNotification({
         h2: 'Success',
-        desc: 'Shops saved successfully!',
+        desc: 'Shops saved',
       });
     } catch (error) {
       console.error('Save error:', error);

@@ -1,14 +1,14 @@
 .wrap {
-    --bg: #f5f6fa;
-    --card: #ffffff;
-    --text: #1c2030;
-    --muted: #7a8094;
-    --line: #e6e8f0;
-    --primary: #4f46e5;
-    --primary-dark: #4338ca;
-    --ok: #16a34a;
-    --warn: #d97706;
-    --danger: #dc2626;
+    --bg: var(--ui-bg);
+    --card: var(--ui-surface);
+    --text: var(--ui-text);
+    --muted: var(--ui-muted);
+    --line: var(--ui-border);
+    --primary: var(--ui-accent);
+    --primary-dark: var(--ui-accent-hover);
+    --ok: var(--ui-success);
+    --warn: var(--ui-warning);
+    --danger: var(--ui-danger);
 
     margin: 0 auto;
     padding: 24px 24px 110px;
@@ -52,7 +52,7 @@
     gap: 14px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     padding: 14px 16px;
 }
 
@@ -67,17 +67,17 @@
 }
 
 .iconIndigo {
-    background: #e0e7ff;
+    background: var(--ui-accent-soft);
     color: var(--primary);
 }
 
 .iconRed {
-    background: #fee2e2;
+    background: var(--ui-danger-soft);
     color: var(--danger);
 }
 
 .iconAmber {
-    background: #fef3c7;
+    background: var(--ui-warning-soft);
     color: var(--warn);
 }
 
@@ -107,7 +107,7 @@
     gap: 8px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 8px 12px;
     font-size: 14px;
     font-weight: 600;
@@ -127,12 +127,12 @@
 .box {
     width: 18px;
     height: 18px;
-    border: 2px solid #c3c8d8;
-    border-radius: 5px;
+    border: 2px solid var(--ui-border-strong);
+    border-radius: 6px;
     display: grid;
     place-items: center;
     font-size: 12px;
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .selectAllOn .box {
@@ -141,8 +141,8 @@
 }
 
 .countPill {
-    background: #eef0f6;
-    border-radius: 20px;
+    background: var(--ui-border);
+    border-radius: 16px;
     font-size: 12px;
     padding: 1px 8px;
     color: var(--muted);
@@ -163,7 +163,7 @@
 .select {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 8px 10px;
     font-size: 14px;
     color: var(--text);
@@ -209,7 +209,7 @@
 
 .cardSelected {
     border-color: var(--primary);
-    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    box-shadow: var(--ui-focus);
 }
 
 .cardSending {
@@ -220,7 +220,7 @@
 .imageWrap {
     position: relative;
     aspect-ratio: 4 / 3;
-    background: #eef0f6;
+    background: var(--ui-border);
 }
 
 .imageWrap img {
@@ -238,9 +238,9 @@
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    border: 2px solid #fff;
+    border: 2px solid var(--ui-surface);
     background: rgba(0, 0, 0, 0.35);
-    color: #fff;
+    color: var(--ui-surface);
     display: grid;
     place-items: center;
     cursor: pointer;
@@ -257,11 +257,11 @@
     top: 10px;
     right: 10px;
     background: rgba(220, 38, 38, 0.92);
-    color: #fff;
+    color: var(--ui-surface);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 4px 9px;
-    border-radius: 20px;
+    border-radius: 16px;
 }
 
 .body {
@@ -315,20 +315,20 @@
 .badge {
     display: inline-block;
     margin-left: 6px;
-    background: #e0e7ff;
+    background: var(--ui-accent-soft);
     color: var(--primary);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     font-style: normal;
     padding: 2px 7px;
-    border-radius: 20px;
+    border-radius: 16px;
     vertical-align: middle;
 }
 
 .infoBox {
-    background: #f8f9fc;
+    background: var(--ui-raised);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px;
     display: flex;
     flex-direction: column;
@@ -361,18 +361,18 @@
 .pillOk,
 .pillWarn {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 8px;
-    border-radius: 20px;
+    border-radius: 16px;
 }
 
 .pillOk {
-    background: #dcfce7;
+    background: var(--ui-success-soft);
     color: var(--ok);
 }
 
 .pillWarn {
-    background: #fef3c7;
+    background: var(--ui-warning-soft);
     color: var(--warn);
 }
 
@@ -383,9 +383,9 @@
     justify-content: center;
     gap: 6px;
     background: var(--primary);
-    color: #fff;
+    color: var(--ui-surface);
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px;
     font-size: 14px;
     font-weight: 600;
@@ -414,7 +414,7 @@
 .switchOff {
     width: 40px;
     height: 22px;
-    border-radius: 20px;
+    border-radius: 16px;
     border: none;
     position: relative;
     cursor: pointer;
@@ -428,7 +428,7 @@
 }
 
 .switchOff {
-    background: #cbd0dd;
+    background: var(--ui-border-strong);
 }
 
 .switchOn i,
@@ -438,7 +438,7 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--ui-surface);
     transition: 0.2s;
 }
 
@@ -453,9 +453,9 @@
 .iconBtn {
     width: 34px;
     height: 34px;
-    border-radius: 9px;
+    border-radius: 8px;
     border: 1px solid var(--line);
-    background: #fff;
+    background: var(--ui-surface);
     color: var(--text);
     display: grid;
     place-items: center;
@@ -491,8 +491,8 @@
     bottom: 20px;
     transform: translateX(-50%);
     width: min(560px, calc(100% - 24px));
-    background: #1c2030;
-    color: #fff;
+    background: var(--ui-text);
+    color: var(--ui-surface);
     border-radius: 16px;
     padding: 12px 14px;
     display: flex;
@@ -510,7 +510,7 @@
 }
 
 .actionInfo span {
-    color: #aab0c5;
+    color: var(--ui-muted);
     font-size: 12px;
 }
 
@@ -525,9 +525,9 @@
     align-items: center;
     gap: 6px;
     background: var(--primary);
-    color: #fff;
+    color: var(--ui-surface);
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 9px 14px;
     font-size: 14px;
     font-weight: 600;
@@ -548,7 +548,7 @@
     background: transparent;
     color: inherit;
     border: 1px solid rgba(128, 133, 160, 0.5);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 9px 14px;
     font-size: 14px;
     font-weight: 600;
@@ -567,13 +567,13 @@
 }
 
 .modal {
-    background: #fff;
+    background: var(--ui-surface);
     color: var(--text);
     width: 100%;
     max-width: 500px;
     max-height: 92vh;
     overflow-y: auto;
-    border-radius: 18px;
+    border-radius: 16px;
     padding: 22px;
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
 }
@@ -628,9 +628,9 @@
 
 .input {
     width: 100%;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 12px;
     font-size: 14px;
     outline: none;
@@ -639,7 +639,7 @@
 
 .input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    box-shadow: var(--ui-focus);
 }
 
 .hint {
@@ -651,9 +651,9 @@
     display: flex;
     gap: 10px;
     align-items: flex-start;
-    background: #f8f9fc;
+    background: var(--ui-raised);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 12px;
     cursor: pointer;
     margin-top: 2px;
@@ -665,17 +665,17 @@
 
 .tickOn {
     border-color: var(--ok);
-    background: #f0fdf4;
+    background: var(--ui-success-soft);
 }
 
 .tickBox {
     width: 20px;
     height: 20px;
-    border: 2px solid #c3c8d8;
+    border: 2px solid var(--ui-border-strong);
     border-radius: 6px;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: var(--ui-surface);
     font-size: 13px;
     flex-shrink: 0;
     margin-top: 1px;
@@ -701,8 +701,8 @@
 }
 
 .preview {
-    background: #f5f6ff;
-    border: 1px dashed #c7cbf5;
+    background: var(--ui-raised);
+    border: 1px dashed color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     border-radius: 12px;
     padding: 12px 14px;
     margin-bottom: 14px;
@@ -713,7 +713,7 @@
     justify-content: space-between;
     gap: 8px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     margin-bottom: 8px;
 }
 
@@ -739,11 +739,11 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    background: #fee2e2;
+    background: var(--ui-danger-soft);
     color: var(--danger);
     font-size: 13px;
     padding: 9px 12px;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 12px;
 }
 
@@ -770,8 +770,8 @@
     display: grid;
     place-items: center;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #f8f9fc;
+    border-radius: 12px;
+    background: var(--ui-raised);
 }
 
 .failBox {
@@ -783,8 +783,8 @@
     justify-content: center;
     gap: 10px;
     border: 1px dashed var(--line);
-    border-radius: 10px;
-    background: #f8f9fc;
+    border-radius: 12px;
+    background: var(--ui-raised);
     color: var(--muted);
     font-size: 13px;
     text-align: center;
@@ -861,9 +861,9 @@
 }
 
 .previewItem {
-    background: #fff;
-    border: 1px solid #dfe2f7;
-    border-radius: 10px;
+    background: var(--ui-surface);
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
+    border-radius: 12px;
     padding: 8px 10px;
 }
 
@@ -907,7 +907,7 @@
     max-height: 190px;
     overflow-y: auto;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 8px;
 }
 
@@ -945,10 +945,10 @@
 
 .pillGray {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     padding: 2px 8px;
-    border-radius: 20px;
-    background: #e8eaf1;
+    border-radius: 16px;
+    background: var(--ui-border);
     color: var(--muted);
 }
 
@@ -974,9 +974,9 @@
 .miniBtn {
     width: 24px;
     height: 24px;
-    border-radius: 7px;
+    border-radius: 8px;
     border: 1px solid var(--line);
-    background: #fff;
+    background: var(--ui-surface);
     color: var(--text);
     display: grid;
     place-items: center;
@@ -998,7 +998,7 @@
 .textarea {
     width: 100%;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 12px;
     font-size: 14px;
     font-family: inherit;
@@ -1006,12 +1006,12 @@
     resize: vertical;
     outline: none;
     color: var(--text);
-    background: #fff;
+    background: var(--ui-surface);
 }
 
 .textarea:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    box-shadow: var(--ui-focus);
 }
 
 .counter {
@@ -1027,11 +1027,11 @@
     display: flex;
     gap: 8px;
     align-items: flex-start;
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning);
     font-size: 13px;
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: 12px;
     margin-bottom: 16px;
 }
 
@@ -1042,9 +1042,9 @@
 
 .dangerBtn {
     background: var(--danger);
-    color: #fff;
+    color: var(--ui-surface);
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 9px 14px;
     font-size: 14px;
     font-weight: 600;
@@ -1052,7 +1052,7 @@
 }
 
 .dangerBtn:hover {
-    background: #b91c1c;
+    background: var(--ui-danger);
 }
 
 .dangerBtn:disabled {

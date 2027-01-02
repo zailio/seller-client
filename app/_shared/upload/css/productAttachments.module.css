@@ -16,12 +16,12 @@
     background: white;
     border-radius: 16px;
     overflow: hidden;
-    border: 2px solid #f0f0f0;
+    border: 2px solid var(--ui-border);
     padding: 10px;
 }
 
 .productTicker h2 {
-    color: #3a0ca3;
+    color: var(--ui-accent);
     margin: 0 0 10px 0;
     font-size: 1.3rem;
     display: flex;
@@ -30,17 +30,17 @@
 }
 
 .icon {
-    color: #4361ee;
+    color: var(--ui-accent);
 }
 
 .tickerHeader {
-    border-bottom: 1px solid #edf0f3;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .searchRow {
     display: flex;
     align-items: center;
-    border-radius: 30px;
+    border-radius: 16px;
     margin-bottom: 8px;
     padding: 0 12px;
     gap: 20px;
@@ -48,22 +48,22 @@
 
 .searchRow input {
     height: 40px;
-    background: #f0f3f7;
+    background: var(--ui-raised);
     padding: 10px;
-    border-radius: 10px;
+    border-radius: 12px;
     flex: 1;
     border: none;
     outline: none;
 }
 
 .searchIcon {
-    color: #7c8894;
-    background: #f0f3f7;
+    color: var(--ui-muted);
+    background: var(--ui-raised);
     line-height: 1;
     display: flex;
     padding: 10px;
     align-items: center;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .searchInput {
@@ -76,8 +76,8 @@
 }
 
 .searchInput::placeholder {
-    color: #9aa9b7;
-    font-weight: 300;
+    color: var(--ui-muted);
+    font-weight: 400;
     letter-spacing: -0.2px;
 }
 
@@ -86,12 +86,12 @@
     align-items: center;
     justify-content: space-between;
     font-size: 13px;
-    color: #2e3b4b;
+    color: var(--ui-text);
     padding: 2px 0 4px 0;
 }
 
 .tickBadge {
-    background: #e6f0ff;
+    background: var(--ui-accent-soft);
     padding: 4px 10px;
     border-radius: 40px;
     font-weight: 480;
@@ -101,25 +101,25 @@
 }
 
 .tickBadge span {
-    color: #0066d9;
+    color: var(--ui-accent);
     font-size: 14px;
-    font-weight: 560;
+    font-weight: 500;
 }
 
 .untickAll {
     background: none;
-    border: 1px solid #d5dee8;
+    border: 1px solid var(--ui-border);
     padding: 4px 12px;
-    border-radius: 30px;
+    border-radius: 16px;
     font-size: 12px;
-    color: #415462;
+    color: var(--ui-text-2);
     cursor: pointer;
     transition: 0.15s;
 }
 
 .untickAll:hover {
-    background: #f0f4fa;
-    border-color: #b1c3d4;
+    background: var(--ui-raised);
+    border-color: var(--ui-border-strong);
 }
 
 .productList {
@@ -136,20 +136,20 @@
     align-items: center;
     padding: 8px 12px;
     gap: 12px;
-    border-bottom: 1px solid #f0f4f9;
+    border-bottom: 1px solid var(--ui-border);
     transition: background 0.1s;
     cursor: pointer;
 }
 
 .productItem:hover {
-    background: #fafcff;
+    background: var(--ui-bg);
 }
 
 .productImg {
     width: 42px;
     height: 42px;
-    background: #eef2f6;
-    border-radius: 10px;
+    background: var(--ui-border);
+    border-radius: 12px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -168,7 +168,7 @@
 .productName {
     font-size: 15px;
     font-weight: 520;
-    color: #1c2a38;
+    color: var(--ui-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -182,20 +182,19 @@
 .productRate {
     width: max-content;
     background: #fbbf2410;
-    color: #b1530b;
-    font-weight: 560;
+    color: var(--ui-warning);
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
 .productRate strong {
-    color: #34d947
+    color: var(--ui-success)
 }
 
 .stars {
-    letter-spacing: 1px;
-    color: #6b6b6b;
+    color: var(--ui-text-2);
     display: flex;
     align-items: center;
     gap: 10px;
@@ -208,35 +207,34 @@
 }
 
 .heart {
-    color: #da4b27;
+    color: var(--ui-danger);
 }
 
 .eye {
-    color: #2e3b4b;
+    color: var(--ui-text);
 }
 
 .tickWrap input[type="checkbox"] {
     width: 18px;
     height: 18px;
-    accent-color: #0066d9;
+    accent-color: var(--ui-accent-hover);
     cursor: pointer;
-    border-radius: 5px;
+    border-radius: 6px;
     margin: 0;
     pointer-events: none;
 }
 
 .selectedSection {
-    background: #f9fcff;
-    border-top: 1px solid #e9eef3;
+    background: var(--ui-bg);
+    border-top: 1px solid var(--ui-border);
     padding: 8px 12px 10px 12px;
 }
 
 .selectedTitle {
     font-size: 12px;
     font-weight: 500;
-    text-transform: uppercase;
     letter-spacing: 0.2px;
-    color: #57708c;
+    color: var(--ui-accent);
     margin-bottom: 6px;
 }
 
@@ -248,7 +246,7 @@
 
 .chip {
     background: white;
-    border: 1px solid #dce5ed;
+    border: 1px solid var(--ui-border);
     border-radius: 40px;
     padding: 4px 12px 4px 8px;
     font-size: 13px;
@@ -275,17 +273,17 @@
     font-size: 16px;
     line-height: 1;
     cursor: pointer;
-    color: #8699aa;
+    color: var(--ui-muted);
     padding: 0 0 0 4px;
     transition: color 0.1s;
 }
 
 .chipUntick:hover {
-    color: #c00;
+    color: var(--ui-danger);
 }
 
 .emptySelection {
-    color: #99aebb;
+    color: var(--ui-muted);
     font-size: 13px;
     padding: 6px 0;
     font-style: italic;
@@ -296,6 +294,6 @@
 }
 
 .productList::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 20px;
+    background: var(--ui-border-strong);
+    border-radius: 16px;
 }

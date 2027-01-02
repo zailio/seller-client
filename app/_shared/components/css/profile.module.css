@@ -48,8 +48,8 @@
     place-items: center;
     border-radius: 50%;
     background: var(--text);
-    color: #fff;
-    border: 2px solid #fff;
+    color: var(--ui-surface);
+    border: 2px solid var(--ui-surface);
 }
 
 .identityText {
@@ -91,7 +91,7 @@
 
 .field > label {
     font-size: 13px;
-    font-weight: 550;
+    font-weight: 500;
     color: var(--text);
 }
 
@@ -197,7 +197,7 @@
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #fff;
+    background: var(--ui-surface);
     transition: transform 0.15s;
 }
 
@@ -234,7 +234,7 @@
 }
 
 .dayName {
-    font-weight: 550;
+    font-weight: 500;
 }
 
 .hourRow[data-closed='true'] .dayName {
@@ -301,7 +301,7 @@
     gap: 12px;
     padding: 12px 16px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: rgba(255, 255, 255, 0.96);
     box-shadow: 0 6px 20px rgba(17, 24, 39, 0.06);
     color: var(--muted);
@@ -309,7 +309,7 @@
 }
 
 .stickySave[data-dirty='true'] {
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     color: var(--text);
 }
 

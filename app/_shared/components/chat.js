@@ -1,12 +1,11 @@
 'use client';
 
 
-import { useState, useEffect, useRef } from 'react';
-import { FaArrowLeft, FaLocationArrow } from "react-icons/fa";
-import { FaCircleChevronDown } from "react-icons/fa6";
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { FiArrowLeft, FiSend, FiChevronDown, FiSearch, FiMessageSquare } from 'react-icons/fi';
 
 import styles from './css/chat.module.css';
-import Loader from '../../../components/wait';
+import { Spinner } from '../ui/parts';
 import config from '../../../utils/config';
 import { makeid } from '../../../utils/fn';
 
@@ -24,7 +23,7 @@ export default function ChatInterface({
   setUpdate
 }) {
   const [newMessage, setNewMessage] = useState('');
-  const [showSidebar, setShowSidebar] = useState(true);
+  const [query, setQuery] = useState('');
 
 
   const scrollRef = useRef(null);
@@ -162,123 +161,164 @@ export default function ChatInterface({
     }
   };
 
+  const visibleRooms = useMemo(() => {
+    if (!Array.isArray(rooms)) return [];
+    const q = query.trim().toLowerCase();
+    return q ? rooms.filter((r) => String(r.username || '').toLowerCase().includes(q)) : rooms;
+  }, [rooms, query]);
+
+  const conversation = currentRoom ? chats[currentRoom.chatid] : null;
+  const online = currentRoom?.status === 'online';
+
   return (
-    <div className={styles.appContainer}>
-      {/* Sidebar - Room List */}
-      {showSidebar && (
-        <div className={styles.sidebar}>
-          <div className={styles.sidebarHeader}>Customers Chats</div>
-          <ul className={styles.roomList}>
-            {rooms ? rooms.map((room) => (
-              <li
-                key={room.chatid}
+    <div className={styles.appContainer} data-open={Boolean(currentRoom)}>
+      {/* conversation list */}
+      <aside className={styles.sidebar} aria-label="Customer chats">
+        <div className={styles.sidebarHeader}>
+          <div className={styles.sidebarTitle}>
+            <h2>Customer chats</h2>
+            {Array.isArray(rooms) && <span className={styles.count}>{rooms.length}</span>}
+          </div>
+          <label className={styles.search}>
+            <FiSearch size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search"
+              aria-label="Search customers"
+            />
+          </label>
+        </div>
+
+        <ul className={styles.roomList}>
+          {!rooms ? (
+            Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className={styles.skeletonRow} aria-hidden="true">
+                <span style={{ width: 40, height: 40, borderRadius: '50%' }} />
+                <span style={{ flex: 1, height: 12 }} />
+              </li>
+            ))
+          ) : visibleRooms.length === 0 ? (
+            <li className={styles.listState}>{query ? 'No customer matches this search' : 'No chats yet'}</li>
+          ) : visibleRooms.map((room) => (
+            <li key={room.chatid}>
+              <button
+                type="button"
                 className={`${styles.roomItem} ${currentRoom?.chatid === room.chatid ? styles.active : ''}`}
+                aria-current={currentRoom?.chatid === room.chatid ? 'true' : undefined}
                 onClick={() => selectRoom(room.chatid)}
               >
-                <div className={styles.logo}>
-                  <img src={room.icon} alt={room.username} />
-                </div>
+                <Avatar room={room} />
+                <span className={styles.roomInfo}>
+                  <span className={styles.userRow}>
+                    <span className={styles.username}>{room.username}</span>
+                    <span className={styles.time}>{new Date(room.messaged_time).toLocaleString('en-IN', config.time_option)}</span>
+                  </span>
+                  <span className={styles.lastMessage} style={{ display: 'block' }}>{room.last_message}</span>
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
 
-                <div className={styles.room_info}>
-                  <div className={styles.user_row}>
-                    <div id={styles.username}>{room.username}</div>
-                    <div id={styles.time}>{new Date(room.messaged_time).toLocaleString('en-IN', config.time_option)}</div>
-                  </div>
-                  <div id={styles.last_message}>{room.last_message}</div>
-                </div>
-              </li>
-            )) : <Loader />}
-          </ul>
-        </div>
-      )}
-      {/* Chat Area */}
-      {currentRoom && (
-        <div className={styles.chatArea}>
-          <div className={styles.chatHeader}>
-            <button
-              className={styles.backButton}
-              onClick={() => {
-                setCurrentRoom(false);
-              }}
-            >
-              <FaArrowLeft size={25} />
-            </button>
-            <div className={styles.logo}>
-              <img src={currentRoom.icon} alt={currentRoom.username} />
-            </div>
-            <div className={styles.room_info}>
-              <h1>{currentRoom.username}</h1>
-              <span id={styles.span}>
-                {currentRoom.status === 'online' ?
-                  'online'
-                  : `last seen at ${new Date(currentRoom.status).toLocaleTimeString('en-US', config.time_option)}`}
-              </span>
-            </div>
+      {/* open conversation */}
+      <section className={styles.chatArea} aria-label="Conversation">
+        {!currentRoom ? (
+          <div className={styles.chatEmpty}>
+            <FiMessageSquare size={32} aria-hidden="true" />
+            <strong>Select a chat</strong>
+            <span>Customer messages about your products show up here</span>
           </div>
-
-          <div className={styles.chatMessages} ref={scrollRef}>
-            {chats[currentRoom.chatid] && Object.keys(chats[currentRoom.chatid]).length ? Object.entries(chats[currentRoom.chatid]).map(([key, value], index) => (
-              <div key={'chat-section' + index} className={styles.chats_section}>
-                <p className={styles.category}><span>{key}</span></p>
-                {
-                  value && value.length ? value.map((msg, i) => (
-                    <div
-                      key={'chat' + i}
-                      data-msg-id={msg.id}
-                      className={`${styles.message} ${msg.type === 'received' ? styles.received : styles.sent}`}
-                      ref={(e) => {
-                        // if (msg.type === 'received' && msg.seen !== 2) reed.current[i] = e;
-                      }}>
-                      {msg.image ? (
-                        <div className={styles.message_bubble}>
-                          {msg.text && <div>{msg.text}</div>}
-                          <div className={styles.message_image}>
-                            <img src={msg.image} alt="Message" />
-                          </div>
-                        </div>
-                      ) : (
-                        <p className={styles.message_bubble}>
-                          {msg.text}
-                        </p>
-                      )}
-                      <div className={styles.messageTime}>{new Date(msg.time).toLocaleTimeString('en-US', config.time_option)}</div>
-                      {msg.type === 'sent' && <span className={styles.message_status}>
-                        {msg.seen === 0 ? 'send' : msg.seen === 1 ? 'received' : 'seen'}
-                      </span>}
-                    </div>
-                  )) : chats[currentRoom.chatid] ? <h1 className={styles.start_cn}></h1>
-                    : <Loader />
-                }
+        ) : (
+          <>
+            <header className={styles.chatHeader}>
+              <button type="button" className={styles.backButton} onClick={() => setCurrentRoom(false)} aria-label="Back to chats">
+                <FiArrowLeft size={18} />
+              </button>
+              <Avatar room={currentRoom} small />
+              <div style={{ minWidth: 0 }}>
+                <h3>{currentRoom.username}</h3>
+                <span className={`${styles.presence} ${online ? styles.presenceOnline : ''}`}>
+                  {online
+                    ? 'Online'
+                    : `Last seen ${new Date(currentRoom.status).toLocaleTimeString('en-US', config.time_option)}`}
+                </span>
               </div>
-            )) : <h1 className={styles.start_cn}></h1>}
-            {
-              currentRoom &&
-              <>
-                {scrollState === 'top' &&
-                  onUpdate &&
-                  <span className={styles.bottm_count}>{onUpdate}
-                  </span>}
-                {scrollState === 'top' && <FaCircleChevronDown
-                  className={styles.bottm} size={25}
-                  onClick={scrollDown} />}
-              </>
-            }
-          </div >
-          <div className={styles.chatInput}>
-            <input
-              type="text"
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              onKeyDown={handleKeyPress}
-              placeholder="Type your message..."
-              autoComplete="off"
-            />
-            <button onClick={sendMessage}>
-              <FaLocationArrow size={20} />
-            </button>
-          </div>
-        </div>
-      )}
+            </header>
+
+            <div className={styles.messagesWrap}>
+              <div className={styles.chatMessages} ref={scrollRef}>
+                {!conversation ? (
+                  <div className={styles.chatEmpty}><Spinner size={18} /></div>
+                ) : Object.keys(conversation).length === 0 ? (
+                  <div className={styles.chatEmpty}><span>No messages yet</span></div>
+                ) : Object.entries(conversation).map(([day, list], index) => (
+                  <div key={'chat-section' + index} className={styles.section}>
+                    <div className={styles.dayDivider}>{day}</div>
+                    {(list || []).map((msg, i) => (
+                      <div
+                        key={'chat' + i}
+                        data-msg-id={msg.id}
+                        className={`${styles.message} ${msg.type === 'received' ? styles.received : styles.sent}`}
+                      >
+                        <div className={styles.bubble}>
+                          {msg.text}
+                          {msg.image && <img src={msg.image} alt="Attachment" />}
+                        </div>
+                        <div className={styles.meta}>
+                          <span>{new Date(msg.time).toLocaleTimeString('en-US', config.time_option)}</span>
+                          {msg.type === 'sent' && (
+                            <span className={msg.seen === 2 ? styles.seen : ''}>
+                              {msg.seen === 0 ? 'Sent' : msg.seen === 1 ? 'Delivered' : 'Seen'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              {scrollState === 'top' && (
+                <button type="button" className={styles.jump} onClick={scrollDown}>
+                  {onUpdate ? <span className={styles.jumpCount}>{onUpdate}</span> : null}
+                  Latest <FiChevronDown size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className={styles.chatInput}>
+              <input
+                type="text"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                onKeyDown={handleKeyPress}
+                placeholder="Write a message"
+                aria-label="Message"
+                autoComplete="off"
+              />
+              <button type="button" className={styles.sendButton} onClick={sendMessage} disabled={!newMessage.trim()} aria-label="Send">
+                <FiSend size={18} />
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   );
 };
+
+// Customer photo, or their first letter when there is none. Green dot while online.
+function Avatar({ room, small = false }) {
+  const [broken, setBroken] = useState(false);
+  const letter = String(room?.username || '?').trim().charAt(0).toUpperCase();
+  return (
+    <span className={`${styles.avatar} ${small ? styles.avatarSm : ''}`} aria-hidden="true">
+      {room?.icon && !broken
+        ? <img src={room.icon} alt="" onError={() => setBroken(true)} />
+        : letter}
+      {room?.status === 'online' && <span className={styles.onlineDot} />}
+    </span>
+  );
+}

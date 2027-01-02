@@ -9,7 +9,7 @@ const AttachmentManager = ({ addNotification, attachments, setAttachments }) => 
     const addAttachment = (inputType) => {
         if (inputType === 'image' && imageAdded) {
             return addNotification({
-                h2: 'one image!',
+                h2: 'One image',
                 desc: 'You can only add one image upload per product.'
             });
         }

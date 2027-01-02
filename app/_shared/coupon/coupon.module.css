@@ -2,28 +2,28 @@
 
 /* ===== Tokens ===== */
 .wrap {
-    --indigo: #4F46E5;
-    --indigo-dark: #4338CA;
-    --indigo-50: #EEF2FF;
-    --indigo-100: #E0E7FF;
-    --ink: #0F172A;
-    --ink-soft: #475569;
-    --ink-mute: #94A3B8;
-    --line: #E2E8F0;
-    --surface: #F8FAFC;
-    --white: #FFFFFF;
-    --green: #16A34A;
-    --green-50: #F0FDF4;
-    --red: #DC2626;
-    --red-50: #FEF2F2;
-    --amber: #D97706;
-    --amber-50: #FFFBEB;
+    --indigo: var(--ui-accent);
+    --indigo-dark: var(--ui-accent-hover);
+    --indigo-50: var(--ui-accent-soft);
+    --indigo-100: var(--ui-accent-soft);
+    --ink: var(--ui-text);
+    --ink-soft: var(--ui-text-2);
+    --ink-mute: var(--ui-muted);
+    --line: var(--ui-border);
+    --surface: var(--ui-raised);
+    --white: var(--ui-surface);
+    --green: var(--ui-success);
+    --green-50: var(--ui-success-soft);
+    --red: var(--ui-danger);
+    --red-50: var(--ui-danger-soft);
+    --amber: var(--ui-warning);
+    --amber-50: var(--ui-warning-soft);
 
     display: flex;
     flex-direction: column;
     gap: 20px;
     color: var(--ink);
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: inherit;
     padding: 24px;
     max-width: 1400px;
     margin: 0 auto;
@@ -43,7 +43,7 @@
     align-items: center;
     gap: 8px;
     font-size: 20px;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0;
 }
 
@@ -54,19 +54,18 @@
     background: var(--indigo);
     color: var(--white);
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px 16px;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
     transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
-    box-shadow: 0 1px 2px rgba(79, 70, 229, 0.15);
+    box-shadow: var(--ui-shadow);
 }
 
 .createBtn:hover {
     background: var(--indigo-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    box-shadow: var(--ui-shadow);
 }
 
 .createBtn:active {
@@ -83,7 +82,7 @@
     padding: 60px 20px;
     color: var(--ink-mute);
     border: 1px dashed var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     background: var(--surface);
     transition: border-color 0.2s ease;
 }
@@ -100,7 +99,7 @@
 /* ===== Table ===== */
 .table {
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
     overflow-x: auto;
     background: var(--white);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -129,9 +128,7 @@
 .headRow:hover {
     background: var(--surface);
     font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: 600;
     color: var(--ink-soft);
     white-space: normal;
     line-height: 1.35;
@@ -163,8 +160,7 @@
     display: inline-block;
     background: var(--indigo-50);
     color: var(--indigo-dark);
-    font-weight: 700;
-    letter-spacing: 0.03em;
+    font-weight: 600;
     padding: 4px 10px;
     border-radius: 8px;
     font-size: 13px;
@@ -266,7 +262,6 @@
 .iconBtn:hover {
     border-color: var(--indigo);
     color: var(--indigo);
-    transform: translateY(-1px);
 }
 
 .iconBtnConfirm {
@@ -276,8 +271,7 @@
 }
 
 .iconBtnConfirm:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(22, 163, 74, 0.2);
+    box-shadow: var(--ui-shadow);
 }
 
 .iconBtnCancel {
@@ -296,8 +290,7 @@
 }
 
 .iconBtnDanger:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.2);
+    box-shadow: var(--ui-shadow);
 }
 
 .switch {
@@ -309,7 +302,6 @@
 }
 
 .switch:hover {
-    transform: scale(1.08);
 }
 
 .switchOn {
@@ -325,14 +317,13 @@
     border-radius: 999px;
     padding: 5px 12px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
     transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .statusPill:hover {
     filter: brightness(0.96);
-    transform: translateY(-1px);
 }
 
 .statusActive {
@@ -453,7 +444,7 @@
 
 .productChipPrice {
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--ink);
 }
 
@@ -461,7 +452,7 @@
     font-size: 10.5px;
     color: var(--green);
     background: var(--green-50);
-    border-radius: 5px;
+    border-radius: 6px;
     padding: 1px 6px;
 }
 
@@ -469,7 +460,7 @@
     font-size: 10.5px;
     color: var(--amber);
     background: var(--amber-50);
-    border-radius: 5px;
+    border-radius: 6px;
     padding: 1px 6px;
     font-weight: 600;
 }
@@ -507,7 +498,7 @@
 
 .modal::-webkit-scrollbar-thumb {
     background: var(--indigo-100);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .modalLarge {
@@ -520,7 +511,7 @@
     gap: 8px;
     margin: 0;
     font-size: 18px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .modalSubtitle {
@@ -553,7 +544,7 @@
 .formRow input,
 .formRow select {
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 9px 11px;
     font-size: 14px;
     min-width: 0;
@@ -591,7 +582,7 @@
 .cancelBtn {
     border: 1px solid var(--line);
     background: var(--white);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 9px 16px;
     font-size: 14px;
     font-weight: 600;
@@ -610,7 +601,7 @@
     border: none;
     background: var(--indigo);
     color: var(--white);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 9px 16px;
     font-size: 14px;
     font-weight: 600;
@@ -620,8 +611,7 @@
 
 .saveBtn:hover:not(:disabled) {
     background: var(--indigo-dark);
-    transform: translateY(-1px);
-    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+    box-shadow: var(--ui-shadow);
 }
 
 .saveBtn:disabled,
@@ -670,7 +660,7 @@
     align-items: center;
     justify-content: space-between;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
     flex: 0 0 auto;
 }
 
@@ -725,7 +715,7 @@
 .addedList::-webkit-scrollbar-thumb,
 .fetchList::-webkit-scrollbar-thumb {
     background: var(--indigo-100);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .addedList::-webkit-scrollbar-thumb:hover,
@@ -739,7 +729,7 @@
     gap: 8px;
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 6px 8px;
     min-width: 0;
     transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
@@ -780,7 +770,6 @@
 
 .addedChipRemove:hover {
     color: var(--red);
-    transform: scale(1.15);
 }
 
 .criteriaNote {
@@ -801,7 +790,7 @@
     flex: 1;
     min-width: 0;
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 8px 10px;
     font-size: 13px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
@@ -816,7 +805,7 @@
 .loadBtn {
     border: 1px solid var(--line);
     background: var(--white);
-    border-radius: 9px;
+    border-radius: 8px;
     width: 36px;
     flex: 0 0 auto;
     display: flex;
@@ -848,7 +837,7 @@
     gap: 8px;
     background: var(--white);
     border: 1px solid var(--line);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 6px 8px;
     min-width: 0;
     transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
@@ -898,7 +887,7 @@
 .actionDisallow {
     width: 28px;
     height: 28px;
-    border-radius: 7px;
+    border-radius: 8px;
     border: 1px solid var(--line);
     background: var(--white);
     display: flex;
@@ -916,7 +905,6 @@
 .actionAllow:hover:not(:disabled) {
     background: var(--green-50);
     border-color: var(--green-50);
-    transform: scale(1.08);
 }
 
 .actionDisallow {
@@ -926,7 +914,6 @@
 .actionDisallow:hover:not(:disabled) {
     background: var(--red-50);
     border-color: var(--red-50);
-    transform: scale(1.08);
 }
 
 .actionAllow:disabled,
@@ -945,7 +932,7 @@
 .loadMoreBtn {
     border: 1px solid var(--line);
     background: var(--white);
-    border-radius: 9px;
+    border-radius: 8px;
     padding: 7px 14px;
     font-size: 12px;
     font-weight: 600;

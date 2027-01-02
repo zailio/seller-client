@@ -15,11 +15,11 @@
 }
 
 .addButton {
-  background: #007AFF;
+  background: var(--ui-accent);
   color: white;
   border: none;
   padding: 10px 15px;
-  border-radius: 5px;
+  border-radius: 6px;
   margin-bottom: 15px;
   cursor: pointer;
   font-size: 16px;
@@ -30,10 +30,10 @@
   width: 100%;
   background-color: rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(20px);
-  border-radius: 20px;
+  border-radius: 16px;
   padding: 15px;
   position: relative;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
   opacity: 0.5;
   transform: scale(0.98) translateX(-50%); /* ADDED translateX(-50%) */
   overflow: hidden;
@@ -52,10 +52,10 @@
 
 .nav {
   background-color: rgb(65, 66, 66);
-  border-radius: 15px;
+  border-radius: 16px;
   padding: 5px 15px;
   text-decoration: none;
-  color: #ddd;
+  color: var(--ui-muted);
 }
 
 .notification.active {

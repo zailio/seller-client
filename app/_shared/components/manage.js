@@ -315,7 +315,7 @@ const ProductManagement = ({
             })
             .catch(_ => {
                 addNotification({
-                    h2: 'ERROR!',
+                    h2: 'Error',
                     desc: `Failed to copy text.`,
                 });
             });
@@ -571,7 +571,7 @@ const ProductManagement = ({
                                                                         className={styles.moreActionsOption}
                                                                         onClick={() => {
                                                                             addNotification({
-                                                                                h2: 'Copy!',
+                                                                                h2: 'Copied',
                                                                                 desc: `Product SKU copied to clipboard!`,
                                                                             });
                                                                             copyIt(product.sku);
@@ -612,7 +612,7 @@ const ProductManagement = ({
                                                                         className={styles.moreActionsOption}
                                                                         onClick={() => {
                                                                             addNotification({
-                                                                                h2: 'Copy!',
+                                                                                h2: 'Copied',
                                                                                 desc: `Ad URL copied to clipboard!`,
                                                                             });
                                                                             copyIt(product.sku);

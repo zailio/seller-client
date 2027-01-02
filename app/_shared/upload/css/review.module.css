@@ -1,7 +1,7 @@
 /* css/components/ReviewUploadTab.css */
 .form_section {
-    background-color: #ffffff;
-    border: 1px solid #e2e8f0;
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     border-radius: 12px;
     padding: 24px;
     margin-bottom: 32px;
@@ -27,8 +27,8 @@
 }
 
 .review_section {
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
+    background: var(--ui-raised);
+    border: 1px solid var(--ui-border);
     border-radius: 8px;
     padding: 16px;
 }
@@ -36,8 +36,8 @@
 .review_section h4 {
     margin: 0 0 12px 0;
     font-size: 0.95rem;
-    color: #1e293b;
-    border-bottom: 2px solid #e2e8f0;
+    color: var(--ui-text);
+    border-bottom: 2px solid var(--ui-border);
     padding-bottom: 8px;
     display: flex;
     align-items: center;
@@ -52,11 +52,11 @@
     margin-bottom: 12px;
     font-size: 0.875rem;
     padding: 8px 0;
-    border-bottom: 1px dashed #e2e8f0;
+    border-bottom: 1px dashed var(--ui-border);
 }
 
 .review_item span:nth-child(1) {
-    color: #64748b;
+    color: var(--ui-muted);
     font-weight: 500;
 }
 
@@ -69,7 +69,7 @@
     width: 100%;
     margin-top: 4px;
     font-size: 0.75rem;
-    color: #94a3b8;
+    color: var(--ui-muted);
     line-height: 1.4;
     text-align: left;
 }
@@ -77,12 +77,12 @@
 .upload_action {
     margin-top: 40px;
     padding-top: 24px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--ui-border);
 }
 
 .btn {
     width: 100%;
-    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    background: var(--ui-accent);
     color: white;
     font-size: 1rem;
     font-weight: 600;
@@ -94,17 +94,16 @@
     align-items: center;
     justify-content: center;
     gap: 12px;
-    box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.2);
-    transition: all 0.2s;
+    box-shadow: var(--ui-shadow);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .btn:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 15px -3px rgba(37, 99, 235, 0.3);
+    box-shadow: var(--ui-shadow);
 }
 
 .btn:disabled {
-    background: #94a3b8;
+    background: var(--ui-border-strong);
     cursor: wait;
     box-shadow: none;
 }

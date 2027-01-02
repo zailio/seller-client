@@ -19,7 +19,7 @@
 .topLoadingProgress {
     width: 0;
     height: 100%;
-    background: #0377fc;
+    background: var(--ui-accent);
 }
 
 .active .topLoadingProgress {

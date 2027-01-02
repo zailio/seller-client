@@ -1,19 +1,19 @@
 /* AajTeq seller support. Same look as the pre-order page: indigo accent, white cards, soft borders. */
 .wrap {
-    --bg: #f5f6fa;
-    --card: #ffffff;
-    --card-2: #f8f9fc;
-    --text: #1c2030;
-    --muted: #7a8094;
-    --line: #e6e8f0;
-    --primary: #4f46e5;
-    --primary-dark: #4338ca;
-    --primary-soft: #e0e7ff;
-    --ok: #16a34a;
-    --ok-soft: #dcfce7;
-    --warn: #d97706;
-    --warn-soft: #fef3c7;
-    --danger: #dc2626;
+    --bg: var(--ui-bg);
+    --card: var(--ui-surface);
+    --card-2: var(--ui-raised);
+    --text: var(--ui-text);
+    --muted: var(--ui-muted);
+    --line: var(--ui-border);
+    --primary: var(--ui-accent);
+    --primary-dark: var(--ui-accent-hover);
+    --primary-soft: var(--ui-accent-soft);
+    --ok: var(--ui-success);
+    --ok-soft: var(--ui-success-soft);
+    --warn: var(--ui-warning);
+    --warn-soft: var(--ui-warning-soft);
+    --danger: var(--ui-danger);
 
     max-width: 1480px;
     margin: 0 auto;
@@ -65,7 +65,7 @@
     padding: 14px 16px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
 }
 
 .statMain {
@@ -99,7 +99,7 @@
 }
 
 .iconGray {
-    background: #e8eaf1;
+    background: var(--ui-border);
     color: var(--muted);
 }
 
@@ -169,9 +169,7 @@
     margin: 0;
     padding: 16px 18px 8px;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: var(--muted);
 }
 
@@ -201,7 +199,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 10px;
+    border-radius: 12px;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
 
@@ -227,7 +225,7 @@
     font-size: 16px;
     color: var(--tone);
     background: var(--tone-soft);
-    border-radius: 9px;
+    border-radius: 8px;
 }
 
 .tabLabel {
@@ -241,10 +239,10 @@
     min-width: 20px;
     padding: 1px 7px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 1.5;
     text-align: center;
-    color: #fff;
+    color: var(--ui-surface);
     background: var(--tone);
     border-radius: 999px;
 }
@@ -284,7 +282,7 @@
 .listTitle {
     margin: 0;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .listHint {
@@ -310,9 +308,9 @@
     padding: 10px 12px;
     font-size: 12.5px;
     line-height: 1.45;
-    color: #92400e;
+    color: var(--ui-warning);
     background: var(--warn-soft);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .limitNote svg {
@@ -335,12 +333,12 @@
     color: var(--muted);
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .search:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    box-shadow: var(--ui-focus);
 }
 
 .searchInput {
@@ -362,7 +360,7 @@
     padding: 3px;
     background: var(--card-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .segBtn {
@@ -374,7 +372,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 7px;
+    border-radius: 8px;
 }
 
 .segBtn:hover {
@@ -445,7 +443,7 @@
     flex: none;
     padding: 2px 9px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     border-radius: 999px;
 }
 
@@ -456,7 +454,7 @@
 
 .statusClosed {
     color: var(--muted);
-    background: #e8eaf1;
+    background: var(--ui-border);
 }
 
 .ticketPreview {
@@ -500,13 +498,13 @@
     font-size: 30px;
     color: var(--tone);
     background: var(--tone-soft);
-    border-radius: 20px;
+    border-radius: 16px;
 }
 
 .emptyTitle {
     margin: 0 0 4px;
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .emptyText {
@@ -548,7 +546,7 @@
     margin: 0;
     overflow: hidden;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -571,7 +569,7 @@
     cursor: pointer;
     background: var(--card-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .confirm {
@@ -624,9 +622,9 @@
 }
 
 .msg_seller .bubble {
-    color: #fff;
+    color: var(--ui-surface);
     background: var(--primary);
-    border-bottom-right-radius: 4px;
+    border-bottom-right-radius: 6px;
 }
 
 .msg_agent {
@@ -636,7 +634,7 @@
 .msg_agent .bubble {
     background: var(--card);
     border: 1px solid var(--line);
-    border-bottom-left-radius: 4px;
+    border-bottom-left-radius: 6px;
 }
 
 .msg_system {
@@ -749,7 +747,7 @@
     padding: 20px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
 }
 
 .field {
@@ -776,9 +774,9 @@
     font-size: 14px;
     line-height: 1.5;
     color: var(--text);
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     outline: none;
 }
 
@@ -788,7 +786,7 @@
 
 .input:focus {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    box-shadow: var(--ui-focus);
 }
 
 .textarea {
@@ -805,9 +803,9 @@
 .tips {
     align-self: start;
     padding: 16px 18px;
-    background: #f5f6ff;
-    border: 1px dashed #c7cbf5;
-    border-radius: 14px;
+    background: var(--ui-raised);
+    border: 1px dashed color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
+    border-radius: 12px;
 }
 
 .tipsTitle {
@@ -816,7 +814,7 @@
     gap: 6px;
     margin: 0 0 8px;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .tipsList {
@@ -853,12 +851,12 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    border-radius: 10px;
+    border-radius: 12px;
     transition: background 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
 }
 
 .primaryBtn {
-    color: #fff;
+    color: var(--ui-surface);
     background: var(--primary);
     border: 1px solid var(--primary);
 }
@@ -883,13 +881,13 @@
 }
 
 .dangerBtn {
-    color: #fff;
+    color: var(--ui-surface);
     background: var(--danger);
     border: 1px solid var(--danger);
 }
 
 .dangerBtn:hover {
-    background: #b91c1c;
+    background: var(--ui-danger);
 }
 
 .wrap :is(button, input, textarea):focus-visible {
@@ -1006,7 +1004,7 @@
         height: auto;
         min-height: calc(100dvh - 140px);
         grid-template-rows: auto minmax(0, 1fr);
-        border-radius: 14px;
+        border-radius: 12px;
     }
 
     .list {

@@ -12,8 +12,8 @@
 }
 
 .modal {
-    background: #fff;
-    border-radius: 14px;
+    background: var(--ui-surface);
+    border-radius: 12px;
     width: 100%;
     max-width: 520px;
     max-height: calc(100vh - 32px);
@@ -38,7 +38,7 @@
 .modalHead h3 {
     margin: 0;
     font-size: 1.15rem;
-    color: #0f172a;
+    color: var(--ui-text);
 }
 
 .closeX {
@@ -46,7 +46,7 @@
     background: transparent;
     font-size: 1.6rem;
     line-height: 1;
-    color: #64748b;
+    color: var(--ui-muted);
     cursor: pointer;
     padding: 0 4px;
 }
@@ -62,7 +62,7 @@
     gap: 6px;
     margin-bottom: 12px;
     font-size: 0.9rem;
-    color: #334155;
+    color: var(--ui-text);
 }
 
 .field > span {
@@ -73,17 +73,17 @@
 .field select,
 .field textarea {
     padding: 10px 12px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 8px;
     font-size: 0.95rem;
-    background: #fff;
-    color: #0f172a;
+    background: var(--ui-surface);
+    color: var(--ui-text);
     width: 100%;
     box-sizing: border-box;
 }
 
 .field small {
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 .fieldRow {
@@ -106,18 +106,18 @@
 }
 
 .chip {
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
+    border: 1px solid var(--ui-border-strong);
+    background: var(--ui-raised);
     border-radius: 999px;
     padding: 6px 12px;
     font-size: 0.85rem;
     cursor: pointer;
-    color: #0f172a;
+    color: var(--ui-text);
 }
 
 .chip:hover:not(:disabled) {
-    border-color: #2563eb;
-    color: #2563eb;
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
 }
 
 .actions {
@@ -146,31 +146,31 @@
 }
 
 .btnPrimary {
-    background: #2563eb;
-    color: #fff;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
 }
 
 .btnPrimary:hover:not(:disabled) {
-    background: #1d4ed8;
+    background: var(--ui-accent-hover);
 }
 
 .btnGhost {
-    background: #fff;
-    color: #334155;
-    border-color: #cbd5e1;
+    background: var(--ui-surface);
+    color: var(--ui-text);
+    border-color: var(--ui-border-strong);
 }
 
 .btnDanger {
-    background: #fff;
-    color: #b91c1c;
-    border-color: #fecaca;
+    background: var(--ui-surface);
+    color: var(--ui-danger);
+    border-color: color-mix(in srgb, var(--ui-danger) 24%, var(--ui-surface));
 }
 
 .btnSmall {
     padding: 6px 12px;
     font-size: 0.82rem;
-    background: #2563eb;
-    color: #fff;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
 }
 
 .btnPrimary:disabled,
@@ -203,23 +203,23 @@
 }
 
 .infoBox {
-    background: #eff6ff;
-    color: #1e3a8a;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
 }
 
 .warnBox {
-    background: #fffbeb;
-    color: #92400e;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning);
 }
 
 .okBox {
-    background: #ecfdf5;
-    color: #065f46;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .errBox {
-    background: #fef2f2;
-    color: #991b1b;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 /* ---- quote ---- */
@@ -227,8 +227,8 @@
     list-style: none;
     margin: 0 0 12px;
     padding: 0;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
     overflow: hidden;
 }
 
@@ -239,7 +239,7 @@
     gap: 12px;
     padding: 10px 12px;
     font-size: 0.9rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .parcelList li:last-child {
@@ -247,13 +247,13 @@
 }
 
 .muted {
-    color: #64748b;
+    color: var(--ui-muted);
     font-size: 0.82rem;
 }
 
 .money {
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 600;
+    color: var(--ui-text);
     font-variant-numeric: tabular-nums;
 }
 
@@ -271,17 +271,17 @@
 }
 
 .summaryTotal {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 1rem;
-    border-top: 1px dashed #cbd5e1;
+    border-top: 1px dashed var(--ui-border-strong);
     padding-top: 6px;
 }
 
 /* ---- courier pickup panel ---- */
 .panel {
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
     border-radius: 12px;
-    background: #f8fafc;
+    background: var(--ui-raised);
     padding: 14px 16px;
     margin-bottom: 16px;
 }
@@ -298,7 +298,7 @@
 .panelHead h3 {
     margin: 0;
     font-size: 1rem;
-    color: #0f172a;
+    color: var(--ui-text);
     display: flex;
     align-items: center;
     gap: 8px;
@@ -310,9 +310,9 @@
     justify-content: space-between;
     gap: 12px;
     flex-wrap: wrap;
-    background: #fff;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
     padding: 10px 12px;
     margin-bottom: 8px;
     font-size: 0.9rem;
@@ -322,8 +322,8 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.86rem;
-    background: #fff;
-    border-radius: 10px;
+    background: var(--ui-surface);
+    border-radius: 12px;
     overflow: hidden;
 }
 
@@ -331,13 +331,13 @@
 .requestTable td {
     text-align: left;
     padding: 8px 10px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--ui-border);
     vertical-align: top;
 }
 
 .requestTable th {
-    background: #f1f5f9;
-    color: #475569;
+    background: var(--ui-raised);
+    color: var(--ui-text-2);
     font-weight: 600;
 }
 
@@ -352,37 +352,37 @@
     font-size: 0.78rem;
     font-weight: 600;
     text-transform: capitalize;
-    background: #e2e8f0;
-    color: #334155;
+    background: var(--ui-border);
+    color: var(--ui-text);
 }
 
 .status_requested,
 .status_paid,
 .status_credit {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .status_failed,
 .status_debit {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 .status_created {
-    background: #fef9c3;
-    color: #854d0e;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning);
 }
 
 .status_expired {
-    background: #e2e8f0;
-    color: #475569;
+    background: var(--ui-border);
+    color: var(--ui-text-2);
 }
 
 .tracking {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: var(--ui-mono);
     font-size: 0.82rem;
-    background: #f1f5f9;
+    background: var(--ui-raised);
     padding: 2px 6px;
     border-radius: 6px;
 }
@@ -394,9 +394,9 @@
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    background: linear-gradient(135deg, #1e3a8a, #2563eb);
-    color: #fff;
-    border-radius: 14px;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
+    border-radius: 12px;
     padding: 20px;
     margin-bottom: 18px;
 }
@@ -408,18 +408,18 @@
 
 .walletTop .balance {
     font-size: 2rem;
-    font-weight: 800;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
 }
 
 .walletTop .btnPrimary {
-    background: #fff;
-    color: #1e3a8a;
+    background: var(--ui-surface);
+    color: var(--ui-accent);
 }
 
 .segmented {
     display: inline-flex;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 8px;
     overflow: hidden;
     margin-bottom: 12px;
@@ -427,31 +427,31 @@
 
 .segmented button {
     border: none;
-    background: #fff;
+    background: var(--ui-surface);
     padding: 8px 14px;
     cursor: pointer;
     font-size: 0.88rem;
-    color: #334155;
+    color: var(--ui-text);
 }
 
 .segmented button[aria-pressed='true'] {
-    background: #2563eb;
-    color: #fff;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
 }
 
 .credit {
-    color: #15803d;
-    font-weight: 700;
+    color: var(--ui-success);
+    font-weight: 600;
 }
 
 .debit {
-    color: #b91c1c;
-    font-weight: 700;
+    color: var(--ui-danger);
+    font-weight: 600;
 }
 
 .empty {
     text-align: center;
-    color: #64748b;
+    color: var(--ui-muted);
     padding: 24px 12px;
     font-size: 0.9rem;
 }

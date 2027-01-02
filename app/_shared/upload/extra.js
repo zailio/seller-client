@@ -183,7 +183,7 @@ const ExtrasAttachmentsTab = memo(({
             if (requestKeyRef.current === key) {
                 setAffiliateError(true);
                 if (notifyRef.current) {
-                    notifyRef.current({ h2: 'Affiliation!', desc: 'Could not load the creator payout amount.', tag: 'error' });
+                    notifyRef.current({ h2: 'Affiliation', desc: 'Could not load the creator payout amount.', tag: 'error' });
                 }
             }
         } finally {

@@ -1,9 +1,9 @@
 .wrap {
-    --primary: #4f46e5;
-    --text: #1f2430;
-    --muted: #6b7280;
-    --border: #e8eaf0;
-    --bg-soft: #f6f7fb;
+    --primary: var(--ui-accent);
+    --text: var(--ui-text);
+    --muted: var(--ui-muted);
+    --border: var(--ui-border);
+    --bg-soft: var(--ui-raised);
     margin: 0 auto;
     padding: 24px 24px 120px;
     color: var(--text);
@@ -20,7 +20,7 @@
     gap: 10px;
     margin: 0;
     font-size: 1.6rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .pageTitle svg {
@@ -28,8 +28,8 @@
     width: 38px;
     height: 38px;
     border-radius: 12px;
-    color: #fff;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: var(--ui-surface);
+    background: var(--ui-accent);
 }
 
 .pageSub {
@@ -51,7 +51,7 @@
     align-items: center;
     gap: 14px;
     padding: 16px 18px;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--border);
     border-radius: 16px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
@@ -68,18 +68,18 @@
 }
 
 .iconIndigo {
-    background: #eef2ff;
-    color: #4f46e5;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
 }
 
 .iconGreen {
-    background: #ecfdf3;
-    color: #12a150;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .iconAmber {
-    background: #fff7e6;
-    color: #d97706;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning);
 }
 
 .statLabel {
@@ -101,7 +101,7 @@
     justify-content: space-between;
     padding: 12px 14px;
     margin-bottom: 18px;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--border);
     border-radius: 16px;
 }
@@ -112,12 +112,12 @@
     gap: 10px;
     padding: 8px 14px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--bg-soft);
     font-weight: 600;
     font-size: 0.9rem;
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s;
 }
 
 .selectAll:disabled {
@@ -130,7 +130,7 @@
 }
 
 .selectAllOn {
-    background: #eef2ff;
+    background: var(--ui-accent-soft);
     border-color: var(--primary);
     color: var(--primary);
 }
@@ -141,9 +141,9 @@
     width: 20px;
     height: 20px;
     border-radius: 6px;
-    border: 2px solid #c4c8d4;
-    background: #fff;
-    color: #fff;
+    border: 2px solid var(--ui-border-strong);
+    background: var(--ui-surface);
+    color: var(--ui-surface);
     font-size: 0.8rem;
 }
 
@@ -155,7 +155,7 @@
 .countPill {
     padding: 2px 8px;
     border-radius: 999px;
-    background: #fff;
+    background: var(--ui-surface);
     color: var(--muted);
     font-size: 0.75rem;
 }
@@ -175,15 +175,15 @@
 .select {
     padding: 9px 12px;
     border: 1px solid var(--border);
-    border-radius: 10px;
-    background: #fff;
+    border-radius: 12px;
+    background: var(--ui-surface);
     font-size: 0.88rem;
     color: var(--text);
     cursor: pointer;
 }
 
 .select:focus {
-    outline: 2px solid #c7d2fe;
+    outline: 2px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     border-color: var(--primary);
 }
 
@@ -193,9 +193,9 @@
     gap: 4px;
     padding: 8px 12px;
     border: none;
-    border-radius: 10px;
-    background: #fef2f2;
-    color: #dc2626;
+    border-radius: 12px;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
@@ -212,21 +212,20 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
+    border-radius: 16px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
     transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
 }
 
 .card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.12);
+    box-shadow: var(--ui-shadow);
 }
 
 .cardSelected {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    box-shadow: var(--ui-focus);
 }
 
 .cardSending {
@@ -252,7 +251,7 @@
     position: absolute;
     inset: auto 0 0 0;
     height: 45%;
-    background: linear-gradient(to top, rgba(0, 0, 0, 0.35), transparent);
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.35), transparent); /* keep */
     pointer-events: none;
 }
 
@@ -266,12 +265,12 @@
     width: 26px;
     height: 26px;
     border-radius: 8px;
-    border: 2px solid #fff;
+    border: 2px solid var(--ui-surface);
     background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
-    color: #fff;
+    color: var(--ui-surface);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s, transform 0.15s;
 }
 
 .checkOn {
@@ -291,19 +290,19 @@
     border-radius: 999px;
     font-size: 0.75rem;
     font-weight: 600;
-    background: #fff;
+    background: var(--ui-surface);
 }
 
 .age_new {
-    color: #12a150;
+    color: var(--ui-success);
 }
 
 .age_mid {
-    color: #d97706;
+    color: var(--ui-warning);
 }
 
 .age_old {
-    color: #dc2626;
+    color: var(--ui-danger);
 }
 
 .body {
@@ -317,7 +316,7 @@
 .productTitle {
     margin: 0;
     font-size: 1rem;
-    font-weight: 650;
+    font-weight: 600;
     line-height: 1.35;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -337,7 +336,7 @@
     width: 34px;
     height: 34px;
     border-radius: 50%;
-    background: #eef2ff;
+    background: var(--ui-accent-soft);
     color: var(--primary);
     flex-shrink: 0;
 }
@@ -361,7 +360,7 @@
 .location svg {
     margin-top: 2px;
     flex-shrink: 0;
-    color: #ef4444;
+    color: var(--ui-danger);
 }
 
 .metaRow {
@@ -381,9 +380,7 @@
     display: block;
     margin-bottom: 3px;
     font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .price {
@@ -409,8 +406,8 @@
     padding: 11px 14px;
     border: none;
     border-radius: 12px;
-    background: linear-gradient(135deg, #6366f1, #7c3aed);
-    color: #fff;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
     font-weight: 600;
     font-size: 0.92rem;
     cursor: pointer;
@@ -450,13 +447,13 @@
 }
 
 .tagFailed {
-    background: #fef2f2;
-    color: #b91c1c;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 .tagUnpaid {
-    background: #fffbeb;
-    color: #b45309;
+    background: var(--ui-warning-soft);
+    color: var(--ui-warning);
 }
 
 .sendRow {
@@ -473,8 +470,8 @@
     padding: 11px 14px;
     border: none;
     border-radius: 12px;
-    background: #16a34a;
-    color: #fff;
+    background: var(--ui-success);
+    color: var(--ui-surface);
     font-weight: 600;
     font-size: 0.92rem;
     cursor: pointer;
@@ -495,7 +492,7 @@
 }
 
 .waFailed {
-    background: #dc2626;
+    background: var(--ui-danger);
 }
 
 /* already sent: quiet, still readable */
@@ -507,7 +504,7 @@
 }
 
 .sendAllWa {
-    background: #16a34a;
+    background: var(--ui-success);
 }
 
 /* ---------- empty ---------- */
@@ -517,16 +514,16 @@
     align-items: center;
     gap: 10px;
     padding: 64px 16px;
-    background: #fff;
-    border: 1px dashed #cfd3df;
-    border-radius: 18px;
+    background: var(--ui-surface);
+    border: 1px dashed var(--ui-border-strong);
+    border-radius: 16px;
     color: var(--muted);
     text-align: center;
 }
 
 .emptyIcon {
     font-size: 2.4rem;
-    color: #c4c8d4;
+    color: var(--ui-muted);
 }
 
 /* ---------- sticky bulk bar ---------- */
@@ -542,9 +539,9 @@
     gap: 20px;
     width: min(640px, calc(100% - 24px));
     padding: 12px 14px 12px 20px;
-    background: #111827;
-    color: #fff;
-    border-radius: 18px;
+    background: var(--ui-text);
+    color: var(--ui-surface);
+    border-radius: 16px;
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
     animation: slideUp 0.2s ease-out;
 }
@@ -568,7 +565,7 @@
 
 .actionInfo span {
     font-size: 0.78rem;
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .actionBtns {
@@ -578,10 +575,10 @@
 
 .cancelBtn {
     padding: 10px 16px;
-    border: 1px solid #374151;
-    border-radius: 10px;
+    border: 1px solid var(--ui-text);
+    border-radius: 12px;
     background: transparent;
-    color: #e5e7eb;
+    color: var(--ui-border-strong);
     font-weight: 600;
     cursor: pointer;
 }
@@ -592,9 +589,9 @@
     gap: 8px;
     padding: 10px 18px;
     border: none;
-    border-radius: 10px;
-    background: linear-gradient(135deg, #6366f1, #7c3aed);
-    color: #fff;
+    border-radius: 12px;
+    background: var(--ui-accent);
+    color: var(--ui-surface);
     font-weight: 600;
     cursor: pointer;
 }

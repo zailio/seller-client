@@ -239,7 +239,7 @@ const CommentSection = ({
   const makeReply = (comment) => {
     if (!auth) return addNotification({
       h2: 'Log In',
-      desc: 'Unlock an exclusive discount on all products. Limited time only!',
+      desc: 'An exclusive discount on all products, for a limited time',
       tag: 'authentication',
       actions: [
         {

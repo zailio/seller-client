@@ -11,17 +11,17 @@
     position: sticky;
     left: 0;
     z-index: 2;
-    background: #fff;
-    box-shadow: 1px 0 0 #e5e7eb;
+    background: var(--ui-surface);
+    box-shadow: 1px 0 0 var(--ui-border);
 }
 
 thead .stickyCol {
     z-index: 3;
-    background: #f9fafb;
+    background: var(--ui-raised);
 }
 
 .salesTable tbody tr:hover .stickyCol {
-    background: #fafbff;
+    background: var(--ui-bg);
 }
 
 .profitCell {
@@ -34,11 +34,11 @@ thead .stickyCol {
 .profitTag {
     font-size: 10.5px;
     font-weight: 600;
-    color: #b45309;
+    color: var(--ui-warning);
 }
 
 .profitTag[data-tone='neutral'] {
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .inlineStatus {
@@ -46,27 +46,27 @@ thead .stickyCol {
 }
 
 .inlineStatus[data-tone='success'] {
-    color: #15803d;
+    color: var(--ui-success);
 }
 
 .inlineStatus[data-tone='danger'] {
-    color: #b91c1c;
+    color: var(--ui-danger);
 }
 
 .inlineStatus[data-tone='warning'] {
-    color: #b45309;
+    color: var(--ui-warning);
 }
 
 .inlineStatus[data-tone='info'] {
-    color: #1d4ed8;
+    color: var(--ui-accent);
 }
 
 .viewToggle {
     display: inline-flex;
     padding: 3px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 8px;
-    background: #f9fafb;
+    background: var(--ui-raised);
 }
 
 .viewToggle button {
@@ -75,15 +75,15 @@ thead .stickyCol {
     border: none;
     border-radius: 6px;
     background: transparent;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-size: 12.5px;
-    font-weight: 560;
+    font-weight: 500;
     cursor: pointer;
 }
 
 .viewToggle .viewActive {
-    background: #fff;
-    color: #1f2328;
+    background: var(--ui-surface);
+    color: var(--ui-text);
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
 }
 
@@ -91,7 +91,7 @@ thead .stickyCol {
     list-style: none;
     margin: 0;
     padding: 0 0 0 18px;
-    border-left: 2px solid #e5e7eb;
+    border-left: 2px solid var(--ui-border);
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -109,18 +109,18 @@ thead .stickyCol {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: #fff;
-    border: 2px solid #d1d5db;
+    background: var(--ui-surface);
+    border: 2px solid var(--ui-border-strong);
 }
 
 .timeline li[data-status='completed']::before {
-    background: #15803d;
-    border-color: #15803d;
+    background: var(--ui-success);
+    border-color: var(--ui-success);
 }
 
 .timeline li[data-status='active']::before {
-    background: #2563eb;
-    border-color: #2563eb;
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
 }
 
 .timelineTitle {

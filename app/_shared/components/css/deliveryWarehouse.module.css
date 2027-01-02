@@ -7,7 +7,7 @@
     height: 100vh;
     display: flex;
     justify-content: center;
-    background: linear-gradient(135deg, #f0f9ff 0%, #e0e7ff 100%);
+    background: var(--ui-raised);
 }
 
 .wrapper {
@@ -34,12 +34,12 @@
     display: flex;
     align-items: center;
     gap: 12px;
-    color: #1e293b;
+    color: var(--ui-text);
     margin-bottom: 24px;
 }
 
 .headerIcon {
-    color: #3b82f6;
+    color: var(--ui-accent);
     font-size: 28px;
 }
 
@@ -52,38 +52,37 @@
 .apiInput {
     width: 100%;
     padding: 12px;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--ui-border);
     border-radius: 8px;
     font-size: 16px;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .apiInput:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    border-color: var(--ui-accent);
+    box-shadow: var(--ui-focus);
 }
 
 .connectBtn {
-    background: #3b82f6;
+    background: var(--ui-accent);
     color: white;
     border: none;
     padding: 14px;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     font-size: 16px;
 }
 
 .connectBtn:hover:not(:disabled) {
-    background: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    background: var(--ui-accent);
+    box-shadow: var(--ui-shadow);
 }
 
 .connectBtn:disabled {
-    background: #94a3b8;
+    background: var(--ui-border-strong);
     cursor: not-allowed;
 }
 
@@ -92,17 +91,17 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: #64748b;
+    color: var(--ui-muted);
     text-decoration: none;
     padding: 12px;
     border-radius: 8px;
-    background: #f8fafc;
-    transition: all 0.2s;
+    background: var(--ui-raised);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .tutorialLink:hover {
-    background: #f1f5f9;
-    color: #2563eb;
+    background: var(--ui-raised);
+    color: var(--ui-accent);
 }
 
 .linkIcon {
@@ -122,9 +121,9 @@
 
 .tabHeader {
     display: flex;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--ui-border);
     flex-shrink: 0;
-    background: #fff;
+    background: var(--ui-surface);
     overflow-x: auto;
 }
 
@@ -133,10 +132,10 @@
     padding: 1rem 1.5rem;
     border: none;
     background: white;
-    color: #64748b;
+    color: var(--ui-muted);
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -146,14 +145,14 @@
 }
 
 .tabBtn:hover {
-    background: #f8fafc;
-    color: #334155;
+    background: var(--ui-raised);
+    color: var(--ui-text);
 }
 
 .activeTab {
-    background: #eff6ff !important;
-    color: #2563eb !important;
-    border-bottom: 3px solid #2563eb;
+    background: var(--ui-accent-soft) !important;
+    color: var(--ui-accent) !important;
+    border-bottom: 3px solid var(--ui-accent);
 }
 
 .tabIcon {
@@ -180,21 +179,21 @@
 
 .sectionTitle {
     font-size: 1.5rem;
-    font-weight: 700;
-    color: #1e293b;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0;
 }
 
 /* --- BUTTONS --- */
 .primaryBtn {
-    background: #3b82f6;
+    background: var(--ui-accent);
     color: white;
     border: none;
     padding: 0.75rem 1.5rem;
     border-radius: 0.5rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -202,35 +201,34 @@
 }
 
 .primaryBtn:hover:not(:disabled) {
-    background: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    background: var(--ui-accent);
+    box-shadow: var(--ui-shadow);
 }
 
 .primaryBtn:disabled {
-    background: #94a3b8;
+    background: var(--ui-border-strong);
     cursor: not-allowed;
     transform: none;
     box-shadow: none;
 }
 
 .secondaryBtn {
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #e2e8f0;
+    background: var(--ui-raised);
+    color: var(--ui-text-2);
+    border: 1px solid var(--ui-border);
     padding: 0.75rem 1.5rem;
     border-radius: 0.5rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
 .secondaryBtn:hover {
-    background: #e2e8f0;
-    color: #1e293b;
+    background: var(--ui-border);
+    color: var(--ui-text);
 }
 
 .btnIcon {
@@ -258,16 +256,15 @@
     border-radius: 16px;
     padding: 1.5rem;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    border: 1px solid #f0f0f0;
-    transition: all 0.3s ease;
+    border: 1px solid var(--ui-border);
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     display: flex;
     flex-direction: column;
 }
 
 .warehouseCard:hover {
-    transform: translateY(-4px);
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
-    border-color: #3b82f6;
+    border-color: var(--ui-accent);
 }
 
 .warehouseHeader {
@@ -276,13 +273,13 @@
     align-items: flex-start;
     margin-bottom: 1rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .warehouseName {
     font-size: 1.2rem;
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0;
 }
 
@@ -292,8 +289,8 @@
 }
 
 .actionBtn {
-    background: #fff;
-    border: 1px solid #e2e8f0;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 0.375rem;
@@ -301,14 +298,14 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #64748b;
-    transition: all 0.2s;
+    color: var(--ui-muted);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .actionBtn:hover {
-    border-color: #3b82f6;
-    color: #3b82f6;
-    background: #eff6ff;
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+    background: var(--ui-accent-soft);
 }
 
 .warehouseDetails {
@@ -317,13 +314,13 @@
 
 .warehouseDetails p {
     margin: 0.5rem 0;
-    color: #475569;
+    color: var(--ui-text-2);
     font-size: 0.95rem;
     line-height: 1.6;
 }
 
 .warehouseDetails strong {
-    color: #334155;
+    color: var(--ui-text);
     font-weight: 600;
     min-width: 100px;
     display: inline-block;
@@ -333,10 +330,10 @@
 .pickupSchedule {
     margin: 12px 0;
     padding: 12px;
-    background: #f0f9ff;
+    background: var(--ui-accent-soft);
     border-radius: 8px;
-    border-left: 3px solid #3b82f6;
-    transition: all 0.2s;
+    border-left: 3px solid var(--ui-accent);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .pickupBadge {
@@ -347,19 +344,19 @@
 }
 
 .pickupIcon {
-    color: #3b82f6;
+    color: var(--ui-accent);
     font-size: 14px;
 }
 
 .pickupDays {
     font-weight: 600;
     font-size: 14px;
-    color: #1e293b;
+    color: var(--ui-text);
 }
 
 .pickupTime {
     font-size: 13px;
-    color: #475569;
+    color: var(--ui-text-2);
     margin-left: 22px;
 }
 
@@ -385,11 +382,11 @@
 .label {
     font-weight: 600;
     font-size: 0.9rem;
-    color: #334155;
+    color: var(--ui-text);
 }
 
 .required {
-    color: #ef4444;
+    color: var(--ui-danger);
     margin-left: 2px;
 }
 
@@ -398,11 +395,11 @@
 .select {
     width: 100%;
     padding: 0.75rem;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 0.5rem;
     font-size: 0.95rem;
-    transition: all 0.2s;
-    background: #fff;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
+    background: var(--ui-surface);
     box-sizing: border-box;
 }
 
@@ -410,8 +407,8 @@
 .textarea:focus,
 .select:focus {
     outline: none;
-    border-color: #3b82f6;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    border-color: var(--ui-accent);
+    box-shadow: var(--ui-focus);
 }
 
 .textarea {
@@ -429,31 +426,31 @@
     align-items: center;
     margin: 1rem 0;
     padding-top: 1rem;
-    border-top: 1px dashed #e2e8f0;
+    border-top: 1px dashed var(--ui-border);
 }
 
 .sectionSubtitle {
-    font-weight: 700;
-    color: #334155;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0;
     font-size: 1rem;
 }
 
 .copyBtn {
-    background: #f0f9ff;
-    color: #0284c7;
-    border: 1px solid #b8d9ff;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     padding: 0.5rem 1rem;
-    border-radius: 4px;
+    border-radius: 6px;
     font-weight: 600;
     font-size: 0.85rem;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .copyBtn:hover {
-    background: #e0f2fe;
-    border-color: #0284c7;
+    background: var(--ui-accent-soft);
+    border-color: var(--ui-accent-hover);
 }
 
 .formActions {
@@ -462,16 +459,16 @@
     justify-content: flex-end;
     margin-top: 1.5rem;
     padding-top: 1.5rem;
-    border-top: 1px solid #f1f5f9;
+    border-top: 1px solid var(--ui-border);
 }
 
 /* Pickup Schedule Section in Form */
 .pickupSection {
-    background: #f8fafc;
+    background: var(--ui-raised);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 24px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
 }
 
 .daysGrid {
@@ -490,13 +487,13 @@
     padding: 8px 4px;
     border-radius: 8px;
     background: white;
-    border: 1px solid #e2e8f0;
-    transition: all 0.2s;
+    border: 1px solid var(--ui-border);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .dayCheckbox:hover {
-    border-color: #3b82f6;
-    background: #eff6ff;
+    border-color: var(--ui-accent);
+    background: var(--ui-accent-soft);
 }
 
 .dayCheckbox input[type="checkbox"] {
@@ -504,18 +501,18 @@
     cursor: pointer;
     width: 18px;
     height: 18px;
-    accent-color: #3b82f6;
+    accent-color: var(--ui-accent);
 }
 
 .dayLabel {
     font-size: 12px;
     font-weight: 500;
-    color: #475569;
+    color: var(--ui-text-2);
 }
 
 .dayCheckbox:has(input:checked) {
-    background: #3b82f6;
-    border-color: #3b82f6;
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
 }
 
 .dayCheckbox:has(input:checked) .dayLabel {
@@ -526,7 +523,7 @@
     display: block;
     margin-top: 4px;
     font-size: 12px;
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 /* --- SHIPPING LABEL PREVIEW --- */
@@ -556,10 +553,8 @@
 .previewLabel {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #64748b;
+    color: var(--ui-muted);
     margin-bottom: 1rem;
-    text-transform: uppercase;
-    letter-spacing: 1px;
     flex-shrink: 0;
 }
 
@@ -579,7 +574,7 @@
     border-radius: 12px;
     padding: 1.5rem;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
-    border: 1px solid #f0f0f0;
+    border: 1px solid var(--ui-border);
 }
 
 .cardHeader {
@@ -588,28 +583,28 @@
 
 .cardTitle {
     font-size: 1.2rem;
-    font-weight: 700;
-    color: #1e293b;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0;
 }
 
 .logoUploadArea {
     width: 100%;
     height: 150px;
-    border: 2px dashed #cbd5e1;
+    border: 2px dashed var(--ui-border-strong);
     border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.2s;
-    background: #f8fafc;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
+    background: var(--ui-raised);
     overflow: hidden;
 }
 
 .logoUploadArea:hover {
-    border-color: #3b82f6;
-    background: #eff6ff;
+    border-color: var(--ui-accent);
+    background: var(--ui-accent-soft);
 }
 
 .logoUploadPlaceholder {
@@ -617,12 +612,12 @@
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    color: #64748b;
+    color: var(--ui-muted);
 }
 
 .uploadIcon {
     font-size: 2rem;
-    color: #94a3b8;
+    color: var(--ui-muted);
 }
 
 .uploadText {
@@ -647,18 +642,18 @@
 }
 
 .removeBtn {
-    background: #fee2e2;
-    color: #ef4444;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
     border: none;
     padding: 0.5rem 1rem;
-    border-radius: 4px;
+    border-radius: 6px;
     font-weight: 500;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .removeBtn:hover {
-    background: #fecaca;
+    background: var(--ui-danger-soft);
 }
 
 .saveBranding {
@@ -667,14 +662,14 @@
 
 .saveBtn {
     width: 100%;
-    background: #3b82f6;
+    background: var(--ui-accent);
     color: white;
     border: none;
     padding: 0.75rem;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -682,13 +677,12 @@
 }
 
 .saveBtn:hover:not(:disabled) {
-    background: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    background: var(--ui-accent);
+    box-shadow: var(--ui-shadow);
 }
 
 .saveBtn:disabled {
-    background: #94a3b8;
+    background: var(--ui-border-strong);
     cursor: not-allowed;
 }
 
@@ -698,28 +692,27 @@
     height: 595px;
     background: white;
     padding: 20px;
-    border: 1px solid #94a3b8;
+    border: 1px solid var(--ui-border-strong);
     font-size: 11px;
-    color: #000;
+    color: var(--ui-text);
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .labelHeader {
     text-align: center;
     margin-bottom: 15px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #000;
+    border-bottom: 2px solid var(--ui-text);
 }
 
 .labelHeader h1 {
     margin: 0;
     font-size: 28px;
-    font-weight: 900;
-    color: #000;
-    letter-spacing: 2px;
+    font-weight: 600;
+    color: var(--ui-text);
 }
 
 .labelColumns {
@@ -733,12 +726,11 @@
 }
 
 .labelSection .sectionTitle {
-    font-weight: 800;
+    font-weight: 600;
     font-size: 11px;
     margin-bottom: 4px;
-    text-transform: uppercase;
-    color: #000;
-    border-bottom: 1px dotted #666;
+    color: var(--ui-text);
+    border-bottom: 1px dotted var(--ui-text);
     padding-bottom: 2px;
 }
 
@@ -751,13 +743,13 @@
 .sellerAddress {
     margin: 10px 0;
     padding: 8px;
-    background: #f8fafc;
-    border-radius: 4px;
+    background: var(--ui-raised);
+    border-radius: 6px;
 }
 
 .divider {
     height: 1px;
-    background: #000;
+    background: var(--ui-text);
     margin: 10px 0;
 }
 
@@ -769,16 +761,16 @@
 }
 
 .labelTable th {
-    background: #f1f5f9;
+    background: var(--ui-raised);
     padding: 6px;
     text-align: left;
-    font-weight: 700;
-    border: 1px solid #cbd5e1;
+    font-weight: 600;
+    border: 1px solid var(--ui-border-strong);
 }
 
 .labelTable td {
     padding: 6px;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ui-border-strong);
 }
 
 .returnQrSection {
@@ -786,7 +778,7 @@
     justify-content: space-between;
     margin-top: auto;
     padding-top: 15px;
-    border-top: 1px solid #000;
+    border-top: 1px solid var(--ui-text);
 }
 
 .returnAddress {
@@ -797,19 +789,19 @@
 .labelLogo {
     width: 140px;
     height: 70px;
-    border: 1px dashed #9ca3af;
+    border: 1px dashed var(--ui-border-strong);
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f8fafc;
+    background: var(--ui-raised);
     cursor: pointer;
     overflow: hidden;
     margin-top: 5px;
 }
 
 .labelLogo:hover {
-    background: #f1f5f9;
-    border-color: #3b82f6;
+    background: var(--ui-raised);
+    border-color: var(--ui-accent);
 }
 
 .qrSection {
@@ -820,12 +812,12 @@
 .qrCode {
     width: 100px;
     height: 100px;
-    border: 2px solid #000;
+    border: 2px solid var(--ui-text);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 5px;
-    font-weight: bold;
+    font-weight: 600;
     font-size: 11px;
 }
 
@@ -838,40 +830,39 @@
     text-align: center;
     margin-top: 15px;
     padding-top: 10px;
-    border-top: 1px dashed #000;
+    border-top: 1px dashed var(--ui-text);
 }
 
 .barcode {
-    font-family: 'Courier New', monospace;
-    font-weight: bold;
+    font-family: var(--ui-mono);
+    font-weight: 600;
     font-size: 16px;
-    letter-spacing: 3px;
     margin-bottom: 5px;
 }
 
 .awbNumber {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 11px;
-    font-family: 'Courier New', monospace;
+    font-family: var(--ui-mono);
     margin-bottom: 5px;
 }
 
 .thankYou {
     font-size: 10px;
-    color: #475569;
+    color: var(--ui-text-2);
     margin-top: 5px;
 }
 
 .copyright {
     text-align: center;
     font-size: 8px;
-    color: #94a3b8;
+    color: var(--ui-muted);
     margin-top: 5px;
 }
 
 /* --- WALLET SECTION --- */
 .walletCard {
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    background: #18181b; /* keep */
     border-radius: 16px;
     padding: 2rem;
     margin-bottom: 2rem;
@@ -887,40 +878,39 @@
 
 .balanceLabel {
     font-size: 1rem;
-    color: #94a3b8;
+    color: #a1a1aa; /* keep */
     margin-bottom: 0.5rem;
 }
 
 .balanceAmount {
     font-size: 2.5rem;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .addMoneyBtn {
-    background: #3b82f6;
+    background: var(--ui-accent);
     color: white;
     border: none;
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
     display: flex;
     align-items: center;
     gap: 0.5rem;
 }
 
 .addMoneyBtn:hover {
-    background: #2563eb;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    background: var(--ui-accent);
+    box-shadow: var(--ui-shadow);
 }
 
 .transactionsTitle {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #1e293b;
+    color: var(--ui-text);
     margin: 0;
     flex-shrink: 0;
 }
@@ -940,11 +930,10 @@
 .transactionsTable th {
     text-align: left;
     padding: 12px 15px;
-    background: #f8f9fa;
-    color: #475569;
+    background: var(--ui-raised);
+    color: var(--ui-text-2);
     font-weight: 600;
     font-size: 0.85rem;
-    text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
@@ -958,19 +947,19 @@
 .typeBadge {
     display: inline-block;
     padding: 4px 12px;
-    border-radius: 20px;
+    border-radius: 16px;
     font-size: 0.85rem;
     font-weight: 500;
 }
 
 .credit {
-    background: #dcfce7;
-    color: #166534;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .debit {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 .amount {
@@ -978,11 +967,11 @@
 }
 
 .creditAmount {
-    color: #16a34a;
+    color: var(--ui-success);
 }
 
 .debitAmount {
-    color: #dc2626;
+    color: var(--ui-danger);
 }
 
 /* --- CROPPER MODAL --- */
@@ -1022,12 +1011,12 @@
     justify-content: space-between;
     align-items: center;
     padding: 1.5rem;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .cropperHeader h3 {
     margin: 0;
-    color: #1e293b;
+    color: var(--ui-text);
     font-size: 1.25rem;
 }
 
@@ -1035,14 +1024,14 @@
     background: none;
     border: none;
     font-size: 2rem;
-    color: #64748b;
+    color: var(--ui-muted);
     cursor: pointer;
     padding: 0;
     line-height: 1;
 }
 
 .cropperCloseBtn:hover {
-    color: #1e293b;
+    color: var(--ui-text);
 }
 
 .cropperContainer {
@@ -1054,7 +1043,7 @@
 
 .cropperMain {
     flex: 2;
-    background: #f1f5f9;
+    background: var(--ui-raised);
     border-radius: 8px;
     overflow: hidden;
 }
@@ -1072,15 +1061,15 @@
 }
 
 .previewBox {
-    background: #f8fafc;
+    background: var(--ui-raised);
     border-radius: 8px;
     padding: 1rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
 }
 
 .previewBox h4 {
     margin: 0 0 1rem 0;
-    color: #475569;
+    color: var(--ui-text-2);
     font-size: 0.9rem;
 }
 
@@ -1088,7 +1077,7 @@
     width: 200px;
     height: 100px;
     background: white;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--ui-border-strong);
     margin: 0 auto;
     overflow: hidden;
 }
@@ -1096,16 +1085,16 @@
 .previewInfo {
     margin-top: 1rem;
     font-size: 0.85rem;
-    color: #64748b;
+    color: var(--ui-muted);
     display: flex;
     justify-content: space-between;
 }
 
 .cropperControls {
-    background: #f8fafc;
+    background: var(--ui-raised);
     border-radius: 8px;
     padding: 1rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
 }
 
 .zoomControls {
@@ -1118,20 +1107,20 @@
 .controlBtn {
     width: 36px;
     height: 36px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
     background: white;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #475569;
-    transition: all 0.2s;
+    color: var(--ui-text-2);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .controlBtn:hover {
-    background: #3b82f6;
-    border-color: #3b82f6;
+    background: var(--ui-accent);
+    border-color: var(--ui-accent);
     color: white;
 }
 
@@ -1139,7 +1128,7 @@
     flex: 1;
     height: 4px;
     -webkit-appearance: none;
-    background: #e2e8f0;
+    background: var(--ui-border);
     border-radius: 2px;
 }
 
@@ -1147,7 +1136,7 @@
     -webkit-appearance: none;
     width: 20px;
     height: 20px;
-    background: #3b82f6;
+    background: var(--ui-accent);
     border-radius: 50%;
     cursor: pointer;
 }
@@ -1160,20 +1149,20 @@
 
 .actionBtn {
     padding: 0.5rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
     background: white;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    color: #475569;
-    transition: all 0.2s;
+    color: var(--ui-text-2);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, opacity 0.2s, transform 0.2s;
 }
 
 .actionBtn:hover {
-    background: #f1f5f9;
+    background: var(--ui-raised);
 }
 
 .cropperFooter {
@@ -1181,29 +1170,29 @@
     justify-content: flex-end;
     gap: 1rem;
     padding: 1.5rem;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--ui-border);
 }
 
 .cancelBtn {
     padding: 0.75rem 1.5rem;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--ui-border);
     background: white;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #475569;
+    color: var(--ui-text-2);
     font-weight: 500;
 }
 
 .cancelBtn:hover {
-    background: #f1f5f9;
+    background: var(--ui-raised);
 }
 
 .applyBtn {
     padding: 0.75rem 1.5rem;
-    background: #3b82f6;
+    background: var(--ui-accent);
     color: white;
     border: none;
     border-radius: 8px;
@@ -1215,7 +1204,7 @@
 }
 
 .applyBtn:hover {
-    background: #2563eb;
+    background: var(--ui-accent);
 }
 
 /* --- MODALS --- */
@@ -1273,8 +1262,8 @@
 
 .modalTitle {
     font-size: 1.25rem;
-    font-weight: 700;
-    color: #0f172a;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0;
 }
 
@@ -1283,14 +1272,14 @@
     border: none;
     font-size: 1.75rem;
     line-height: 1;
-    color: #94a3b8;
+    color: var(--ui-muted);
     cursor: pointer;
     padding: 0;
     transition: color 0.2s;
 }
 
 .closeBtn:hover {
-    color: #475569;
+    color: var(--ui-text-2);
 }
 
 /* --- SPINNER --- */

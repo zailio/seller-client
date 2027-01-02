@@ -3,7 +3,7 @@
     background-color: white;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     overflow: hidden;
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    font-family: inherit;
 }
 
 .header {
@@ -30,8 +30,8 @@
     justify-content: space-between;
     align-items: center;
     padding: 20px;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #eaeaea;
+    background-color: var(--ui-raised);
+    border-bottom: 1px solid var(--ui-border);
     flex-wrap: wrap;
     gap: 15px;
 }
@@ -44,13 +44,13 @@
 
 .filterLabel {
     font-weight: 500;
-    color: #555;
+    color: var(--ui-text-2);
     white-space: nowrap;
 }
 
 .filterSelect {
     padding: 8px 12px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--ui-border);
     border-radius: 6px;
     background-color: white;
     font-size: 14px;
@@ -61,11 +61,11 @@
 
 .filterSelect:focus {
     outline: none;
-    border-color: #4b6cb7;
+    border-color: var(--ui-accent);
 }
 
 .resultsCount {
-    color: #666;
+    color: var(--ui-text-2);
     font-size: 14px;
     font-weight: 500;
 }
@@ -76,8 +76,8 @@
     flex-wrap: wrap;
     gap: 15px;
     padding: 20px;
-    background-color: #f8f9fa;
-    border-bottom: 1px solid #eaeaea;
+    background-color: var(--ui-raised);
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .statCard {
@@ -92,21 +92,21 @@
 
 .statValue {
     font-size: 24px;
-    font-weight: 700;
+    font-weight: 600;
     margin: 5px 0;
 }
 
 .profit {
-    color: #2ecc71;
+    color: var(--ui-success);
 }
 
 .loss {
-    color: #e74c3c;
+    color: var(--ui-danger);
 }
 
 .statLabel {
     font-size: 14px;
-    color: #666;
+    color: var(--ui-text-2);
 }
 
 /* Table Styles */
@@ -127,7 +127,7 @@
 }
 
 .tableHead th {
-    background-color: #4b6cb7;
+    background-color: var(--ui-accent);
     color: white;
     font-weight: 600;
     text-align: left;
@@ -138,28 +138,28 @@
 
 .tableBody td {
     padding: 12px 15px;
-    border-bottom: 1px solid #eaeaea;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .tableRow:nth-child(even) {
-    background-color: #f8f9fa;
+    background-color: var(--ui-raised);
 }
 
 .tableRow:hover {
-    background-color: #f0f5ff;
+    background-color: var(--ui-accent-soft);
 }
 
 .totalRow {
-    font-weight: 700;
-    background-color: #e8edff !important;
-    border-top: 2px solid #4b6cb7;
+    font-weight: 600;
+    background-color: var(--ui-accent-soft) !important;
+    border-top: 2px solid var(--ui-accent);
 }
 
 
 .idColumn {
     font-weight: 600;
     text-align: left;
-    color: #4b6cb7;
+    color: var(--ui-accent);
 }
 
 .productName {
@@ -167,18 +167,18 @@
 }
 
 .positive {
-    color: #2ecc71;
+    color: var(--ui-success);
 }
 
 .negative {
-    color: #e74c3c;
+    color: var(--ui-danger);
 }
 
 /* No Data State */
 .noData {
     text-align: center;
     padding: 40px 20px;
-    color: #666;
+    color: var(--ui-text-2);
     font-style: italic;
 }
 
@@ -186,9 +186,9 @@
 .footerNote {
     padding: 15px 20px;
     font-size: 14px;
-    color: #666;
-    background-color: #f8f9fa;
-    border-top: 1px solid #eaeaea;
+    color: var(--ui-text-2);
+    background-color: var(--ui-raised);
+    border-top: 1px solid var(--ui-border);
 }
 
 .footerNote p {

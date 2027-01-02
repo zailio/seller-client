@@ -30,7 +30,7 @@ const ProductAttachmentTab = memo(({
         if (!selectedCategory?.name) {
             addNotification({
                 h2: 'Error',
-                desc: 'first choose a category from "basic" Tab!'
+                desc: 'Choose a category in the Basic tab first'
             })
             return;
         }

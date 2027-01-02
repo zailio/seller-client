@@ -24,17 +24,17 @@
   }
   
   .spinnerRing:nth-child(1) {
-    border-top-color: #00ff9d;
+    border-top-color: var(--ui-success);
     animation-delay: -0.45s;
   }
   
   .spinnerRing:nth-child(2) {
-    border-top-color: #00cc7a;
+    border-top-color: var(--ui-success);
     animation-delay: -0.3s;
   }
   
   .spinnerRing:nth-child(3) {
-    border-top-color: #009959;
+    border-top-color: var(--ui-success);
     animation-delay: -0.15s;
   }
   

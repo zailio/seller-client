@@ -1,12 +1,12 @@
 .container {
     line-height: 1.6;
     margin: 0 auto;
-    color: #333;
+    color: var(--ui-text);
 }
 
 .h1 {
-    color: #2c3e50;
-    border-bottom: 2px solid #eee;
+    color: var(--ui-text);
+    border-bottom: 2px solid var(--ui-border);
     margin: 0;
 }
 
@@ -20,15 +20,15 @@
 
 .section {
     flex: 1;
-    border: 1px solid #ddd;
-    border-radius: 5px;
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
     padding: 15px;
-    background-color: #f9f9f9;
+    background-color: var(--ui-raised);
 }
 
 .sectionTitle {
     margin-top: 0;
-    color: #3498db;
+    color: var(--ui-accent);
 }
 
 .select,
@@ -36,29 +36,29 @@
     width: 100%;
     padding: 8px;
     margin-bottom: 10px;
-    border: 1px solid #ddd;
-    border-radius: 4px;
+    border: 1px solid var(--ui-border);
+    border-radius: 6px;
     box-sizing: border-box;
 }
 
 .button {
-    background-color: #3498db;
+    background-color: var(--ui-accent);
     color: white;
     border: none;
     padding: 10px 15px;
-    border-radius: 4px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 16px;
     width: 100%;
 }
 
 .button:hover {
-    background-color: #2980b9;
+    background-color: var(--ui-accent-hover);
 }
 
 .selectedItems {
     margin-top: 20px;
-    border-top: 2px solid #eee;
+    border-top: 2px solid var(--ui-border);
     padding-top: 20px;
 }
 
@@ -67,11 +67,11 @@
 }
 
 .item {
-    background-color: #e8f4fc;
+    background-color: var(--ui-accent-soft);
     padding: 10px;
     margin-bottom: 10px;
-    border-radius: 4px;
-    border-left: 4px solid #3498db;
+    border-radius: 6px;
+    border-left: 4px solid var(--ui-accent);
 }
 
 .itemHeader {
@@ -81,22 +81,22 @@
 }
 
 .itemLabel {
-    font-weight: bold;
-    color: #2c3e50;
+    font-weight: 600;
+    color: var(--ui-text);
 }
 
 .removeButton {
-    background-color: #e74c3c;
+    background-color: var(--ui-danger);
     color: white;
     border: none;
     padding: 2px 8px;
-    border-radius: 3px;
+    border-radius: 6px;
     cursor: pointer;
     font-size: 12px;
 }
 
 .removeButton:hover {
-    background-color: #c0392b;
+    background-color: var(--ui-danger);
 }
 
 .itemValue {

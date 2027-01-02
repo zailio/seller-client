@@ -12,7 +12,7 @@
 
 .smooth_loading {
   padding: 30px 50px;
-  border-radius: 20px;
+  border-radius: 16px;
   background-color: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(10px);
 }

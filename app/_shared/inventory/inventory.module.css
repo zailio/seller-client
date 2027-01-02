@@ -1,16 +1,16 @@
 .wrap {
-    --border: #e5e7eb;
-    --text: #1f2328;
-    --muted: #6b7280;
-    --accent: #2563eb;
-    --danger: #dc2626;
-    --bg-soft: #f9fafb;
+    --border: var(--ui-border);
+    --text: var(--ui-text);
+    --muted: var(--ui-muted);
+    --accent: var(--ui-accent);
+    --danger: var(--ui-danger);
+    --bg-soft: var(--ui-raised);
 
     max-width: 1100px;
     margin: 0 auto;
     padding: 24px 24px 48px;
     color: var(--text);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 /* ---------------- Top bar ---------------- */
@@ -37,7 +37,7 @@
     gap: 6px;
     padding: 8px 16px;
     background: var(--text);
-    color: #fff;
+    color: var(--ui-surface);
     border: none;
     border-radius: 6px;
     font-size: 13px;
@@ -62,7 +62,7 @@
     padding: 14px 16px;
     border: 1px solid var(--border);
     border-radius: 8px;
-    background: #fff;
+    background: var(--ui-surface);
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -94,7 +94,7 @@
 
 .rangeBtn {
     padding: 6px 12px;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--border);
     border-radius: 6px;
     font-size: 12px;
@@ -110,7 +110,7 @@
 .rangeBtnActive {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 /* ---------------- Toolbar ---------------- */
@@ -150,7 +150,7 @@
 .filterTabActive {
     background: var(--text);
     border-color: var(--text);
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .searchBox {
@@ -162,7 +162,7 @@
     border-radius: 6px;
     min-width: 220px;
     color: var(--muted);
-    background: #fff;
+    background: var(--ui-surface);
 }
 
 .searchBox input {
@@ -180,7 +180,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     overflow-x: auto;
-    background: #fff;
+    background: var(--ui-surface);
 }
 
 .table {
@@ -230,7 +230,7 @@
     width: 36px;
     height: 36px;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: 6px;
     border: 1px solid var(--border);
     display: block;
 }

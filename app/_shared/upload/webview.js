@@ -5,6 +5,7 @@
 'use client';
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { FiVolume2, FiVolumeX } from 'react-icons/fi';
 import shared from './css/extra.module.css';
 import styles from './css/webview.module.css';
 import { webDocument } from '../../../utils/webDocument';
@@ -84,7 +85,9 @@ function Preview({ value, theme }) {
                                 frame.current?.contentWindow?.postMessage({ wv: 'sound', value: on }, '*');
                             }}
                         >
-                            {sound === 'off' ? '🔇 Sound on' : '🔊 ✕'}
+                            {sound === 'off'
+                                ? <><FiVolume2 size={14} aria-hidden="true" /> Sound on</>
+                                : <><FiVolumeX size={14} aria-hidden="true" /> Sound off</>}
                         </button>
                     )}
                 </div>

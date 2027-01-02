@@ -1,13 +1,13 @@
 .container {
     overflow: hidden;
     min-height: 100vh;
-    background-color: #f5f7fa;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background-color: var(--ui-raised);
+    font-family: inherit;
 }
 
 /* Header */
 .header {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
     color: white;
     padding: 1rem 0;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
@@ -43,7 +43,7 @@
 
 .headerTitle {
     font-size: 1.75rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0;
 }
 
@@ -77,7 +77,7 @@
 
 .saveButton {
     background: white;
-    color: #059669;
+    color: var(--ui-success);
     border: none;
     padding: 0.75rem 1.5rem;
     border-radius: 0.5rem;
@@ -86,11 +86,10 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .saveButton:hover:not(:disabled) {
-    transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -107,7 +106,7 @@
     width: 1rem;
     height: 1rem;
     border: 2px solid rgba(5, 150, 105, 0.3);
-    border-top-color: #059669;
+    border-top-color: var(--ui-success);
     border-radius: 50%;
     animation: spin 1s linear infinite;
 }
@@ -144,7 +143,7 @@
 
 .sidebarHeader {
     padding: 1.5rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .sidebarTitle {
@@ -154,7 +153,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #374151;
+    color: var(--ui-text);
 }
 
 /* Shop List */
@@ -169,27 +168,26 @@
 
 .storeCard {
     background: white;
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--ui-border);
     border-radius: 0.75rem;
     padding: 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     position: relative;
 }
 
 .storeCard:hover {
-    border-color: #d1d5db;
-    transform: translateY(-2px);
+    border-color: var(--ui-border-strong);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .storeCardActive {
-    border-color: #10b981;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+    border-color: var(--ui-success);
+    background: var(--ui-success-soft);
 }
 
 .storeCardTypeShop {
-    border-left: 4px solid #10b981;
+    border-left: 4px solid var(--ui-success);
 }
 
 .storeCardHeader {
@@ -211,7 +209,7 @@
     justify-content: center;
     font-size: 1.5rem;
     color: white;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
 }
 
 .locationTypeBadge {
@@ -219,12 +217,12 @@
     top: -0.5rem;
     right: -0.5rem;
     background: white;
-    color: #374151;
+    color: var(--ui-text);
     font-size: 0.625rem;
     font-weight: 600;
     padding: 0.125rem 0.375rem;
     border-radius: 1rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
@@ -244,7 +242,7 @@
     font-size: 0.875rem;
     font-weight: 600;
     margin: 0;
-    color: #111827;
+    color: var(--ui-text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -264,28 +262,28 @@
 }
 
 .statusOpen {
-    background: #d1fae5;
-    color: #065f46;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .statusClosed {
-    background: #fee2e2;
-    color: #991b1b;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 .shopTypeBadge {
-    background: #f0f9ff;
-    color: #0369a1;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
     font-size: 0.625rem;
     font-weight: 600;
     padding: 0.125rem 0.375rem;
     border-radius: 1rem;
-    border: 1px solid #e0f2fe;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 .storeLocation {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     margin: 0 0 0.25rem;
     white-space: nowrap;
     overflow: hidden;
@@ -294,7 +292,7 @@
 
 .shopDescription {
     font-size: 0.75rem;
-    color: #4b5563;
+    color: var(--ui-text-2);
     margin: 0;
     display: -webkit-box;
     line-clamp: 2;
@@ -312,7 +310,7 @@
 
 .contactItem {
     font-size: 0.7rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     display: flex;
     align-items: center;
     gap: 0.25rem;
@@ -323,12 +321,12 @@
     justify-content: space-between;
     align-items: center;
     padding-top: 0.75rem;
-    border-top: 1px solid #f3f4f6;
+    border-top: 1px solid var(--ui-border);
 }
 
 .storePosition {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .storeActionButtons {
@@ -348,7 +346,7 @@
     display: flex;
     align-items: center;
     gap: 0.25rem;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .toggleStatusButton:hover {
@@ -356,77 +354,77 @@
 }
 
 .actionButton {
-    background: #f3f4f6;
-    color: #6b7280;
+    background: var(--ui-raised);
+    color: var(--ui-muted);
     padding: 0.375rem;
 }
 
 .actionButton:hover {
-    background: #e5e7eb;
-    color: #374151;
+    background: var(--ui-border);
+    color: var(--ui-text);
 }
 
 .deleteButton {
-    background: #fee2e2;
-    color: #dc2626;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
     padding: 0.375rem;
 }
 
 .deleteButton:hover {
-    background: #fecaca;
+    background: var(--ui-danger-soft);
 }
 
 .dragHandle {
-    color: #9ca3af;
+    color: var(--ui-muted);
     padding: 0.375rem;
     cursor: move;
 }
 
 .dragHandle:hover {
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 /* Add Shop Card */
 .addShopCard {
     background: white;
-    border: 2px dashed #d1d5db;
+    border: 2px dashed var(--ui-border-strong);
     border-radius: 0.75rem;
     padding: 1.5rem 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .addShopCard:hover {
-    border-color: #9ca3af;
-    background: #f9fafb;
+    border-color: var(--ui-border-strong);
+    background: var(--ui-raised);
 }
 
 .addShopContent {
     display: flex;
     align-items: center;
     gap: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-weight: 500;
 }
 
 .addShopContent svg {
-    color: #10b981;
+    color: var(--ui-success);
     font-size: 1.25rem;
 }
 
 /* Stats */
 .storeStats {
     padding: 1.5rem;
-    border-top: 1px solid #e5e7eb;
+    border-top: 1px solid var(--ui-border);
 }
 
 .statsTitle {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--ui-text);
     margin: 0 0 1rem;
 }
 
@@ -454,36 +452,36 @@
 
 .statItem:nth-child(1) .statIcon {
     background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
+    color: var(--ui-success);
 }
 
 .statItem:nth-child(2) .statIcon {
     background: rgba(245, 158, 11, 0.1);
-    color: #f59e0b;
+    color: var(--ui-warning);
 }
 
 .statValue {
     font-size: 1.25rem;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--ui-text);
     line-height: 1;
 }
 
 .statLabel {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .statsNote {
     margin-top: 1rem;
     padding: 0.75rem;
-    background: #f0f9ff;
+    background: var(--ui-accent-soft);
     border-radius: 0.5rem;
-    border: 1px solid #e0f2fe;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     display: flex;
     gap: 0.5rem;
     font-size: 0.75rem;
-    color: #0369a1;
+    color: var(--ui-accent);
 }
 
 .statsNote svg {
@@ -534,7 +532,7 @@
     justify-content: center;
     font-size: 2.5rem;
     color: white;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
 }
 
 .storeHeaderInfo {
@@ -551,8 +549,8 @@
 
 .storeHeaderName {
     font-size: 1.75rem;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0 0 0.5rem;
     display: flex;
     align-items: center;
@@ -573,26 +571,25 @@
     font-weight: 600;
     padding: 0.125rem 0.375rem;
     border-radius: 1rem;
-    text-transform: uppercase;
 }
 
 .typeShop {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
     color: white;
 }
 
 .shopTypeBadgeHeader {
-    background: #f0f9ff;
-    color: #0369a1;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
     font-size: 0.875rem;
     font-weight: 600;
     padding: 0.25rem 0.75rem;
     border-radius: 1rem;
-    border: 1px solid #e0f2fe;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 .storeHeaderDescription {
-    color: #6b7280;
+    color: var(--ui-muted);
     margin: 0 0 1rem;
     line-height: 1.5;
     max-width: 600px;
@@ -609,7 +606,7 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-size: 0.875rem;
 }
 
@@ -631,11 +628,11 @@
 }
 
 .statusOpen .statusDot {
-    background: #10b981;
+    background: var(--ui-success);
 }
 
 .statusClosed .statusDot {
-    background: #ef4444;
+    background: var(--ui-danger);
 }
 
 .external_urlPreview {
@@ -649,22 +646,22 @@
     align-items: center;
     gap: 0.375rem;
     padding: 0.375rem 0.75rem;
-    background: #f3f4f6;
-    color: #374151;
+    background: var(--ui-raised);
+    color: var(--ui-text);
     border-radius: 0.5rem;
     text-decoration: none;
     font-size: 0.75rem;
     font-weight: 500;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .urlPreview:hover {
-    background: #e5e7eb;
+    background: var(--ui-border);
 }
 
 .moreUrls {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: var(--ui-muted);
     align-self: center;
 }
 
@@ -681,18 +678,17 @@
     border-radius: 0.5rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     white-space: nowrap;
 }
 
 .statusToggleButton:hover {
-    transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
 
 .lastUpdated {
     font-size: 0.75rem;
-    color: #9ca3af;
+    color: var(--ui-muted);
     text-align: right;
 }
 
@@ -707,14 +703,14 @@
 .tabs {
     display: flex;
     overflow-x: auto;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .tab {
     padding: 1rem 1.5rem;
     border: none;
     background: none;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-weight: 500;
     cursor: pointer;
     display: flex;
@@ -722,17 +718,17 @@
     gap: 0.5rem;
     white-space: nowrap;
     position: relative;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .tab:hover {
-    color: #374151;
-    background: #f9fafb;
+    color: var(--ui-text);
+    background: var(--ui-raised);
 }
 
 .tabActive {
-    color: #059669;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+    color: var(--ui-success);
+    background: var(--ui-success-soft);
 }
 
 .tabActive::after {
@@ -742,7 +738,7 @@
     left: 0;
     right: 0;
     height: 2px;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
 }
 
 .tabIcon {
@@ -767,13 +763,13 @@
 
 .sectionTitle {
     font-size: 1.5rem;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0 0 0.5rem;
 }
 
 .sectionSubtitle {
-    color: #6b7280;
+    color: var(--ui-muted);
     margin: 0 0 2rem;
     font-size: 0.875rem;
 }
@@ -798,7 +794,7 @@
 .formLabel {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #374151;
+    color: var(--ui-text);
     margin-bottom: 0.375rem;
     display: flex;
     align-items: center;
@@ -809,24 +805,24 @@
 .formTextarea {
     width: 100%;
     padding: 0.625rem 0.75rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 0.5rem;
     font-size: 0.875rem;
-    color: #374151;
+    color: var(--ui-text);
     background: white;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .formInput:focus,
 .formTextarea:focus {
     outline: none;
-    border-color: #10b981;
-    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+    border-color: var(--ui-success);
+    box-shadow: var(--ui-focus);
 }
 
 .formInput::placeholder,
 .formTextarea::placeholder {
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .formTextarea {
@@ -835,17 +831,17 @@
 }
 
 .inputError {
-    border-color: #ef4444;
-    background: #fef2f2;
+    border-color: var(--ui-danger);
+    background: var(--ui-danger-soft);
 }
 
 .inputError:focus {
-    border-color: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    border-color: var(--ui-danger);
+    box-shadow: var(--ui-focus);
 }
 
 .errorText {
-    color: #ef4444;
+    color: var(--ui-danger);
     font-weight: normal;
     font-size: 0.75rem;
 }
@@ -858,23 +854,22 @@
 }
 
 .shopTypeOption {
-    border: 2px solid #e5e7eb;
+    border: 2px solid var(--ui-border);
     border-radius: 0.75rem;
     padding: 1rem;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     background: white;
 }
 
 .shopTypeOption:hover {
-    border-color: #d1d5db;
-    transform: translateY(-2px);
+    border-color: var(--ui-border-strong);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .shopTypeSelected {
-    border-color: #10b981;
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
+    border-color: var(--ui-success);
+    background: var(--ui-success-soft);
 }
 
 .shopTypeRadio {
@@ -890,13 +885,13 @@
 
 .shopTypeIcon {
     font-size: 1.5rem;
-    color: #10b981;
+    color: var(--ui-success);
 }
 
 .shopTypeName {
     font-size: 0.75rem;
     font-weight: 500;
-    color: #374151;
+    color: var(--ui-text);
     text-align: center;
 }
 
@@ -915,14 +910,14 @@
 
 .dayCard {
     background: white;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     border-radius: 0.75rem;
     padding: 1rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .dayCard:hover {
-    border-color: #d1d5db;
+    border-color: var(--ui-border-strong);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
@@ -941,12 +936,12 @@
 .dayFull {
     font-size: 0.875rem;
     font-weight: 500;
-    color: #374151;
+    color: var(--ui-text);
 }
 
 .dayShort {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .closedToggle {
@@ -964,9 +959,9 @@
     position: relative;
     width: 2.5rem;
     height: 1.25rem;
-    background: #d1d5db;
+    background: var(--ui-border-strong);
     border-radius: 1rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .toggleSlider::before {
@@ -978,11 +973,11 @@
     height: 1rem;
     background: white;
     border-radius: 50%;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .toggleInput:checked+.toggleSlider {
-    background: #10b981;
+    background: var(--ui-success);
 }
 
 .toggleInput:checked+.toggleSlider::before {
@@ -991,7 +986,7 @@
 
 .toggleLabel {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-weight: 500;
 }
 
@@ -1010,20 +1005,20 @@
 
 .timeGroup label {
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .timeInput {
     padding: 0.375rem 0.5rem;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 0.375rem;
     font-size: 0.875rem;
-    color: #374151;
+    color: var(--ui-text);
 }
 
 .timeInput:focus {
     outline: none;
-    border-color: #10b981;
+    border-color: var(--ui-success);
 }
 
 .closedMessage {
@@ -1031,21 +1026,21 @@
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem;
-    background: #f9fafb;
+    background: var(--ui-raised);
     border-radius: 0.5rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-size: 0.875rem;
 }
 
 .hoursNote {
     padding: 1rem;
-    background: #f0f9ff;
+    background: var(--ui-accent-soft);
     border-radius: 0.5rem;
-    border: 1px solid #e0f2fe;
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     display: flex;
     gap: 0.75rem;
     font-size: 0.875rem;
-    color: #0369a1;
+    color: var(--ui-accent);
 }
 
 .hoursNote svg {
@@ -1068,8 +1063,8 @@
 }
 
 .urlItem {
-    background: #f9fafb;
-    border: 1px solid #e5e7eb;
+    background: var(--ui-raised);
+    border: 1px solid var(--ui-border);
     border-radius: 0.75rem;
     padding: 1rem;
 }
@@ -1084,13 +1079,11 @@
 .urlNumber {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    color: var(--ui-muted);
 }
 
 .removeUrlButton {
-    background: #fee2e2;
+    background: var(--ui-danger-soft);
     border: none;
     width: 1.5rem;
     height: 1.5rem;
@@ -1098,13 +1091,13 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #dc2626;
+    color: var(--ui-danger);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .removeUrlButton:hover {
-    background: #fecaca;
+    background: var(--ui-danger-soft);
 }
 
 .urlForm {
@@ -1132,38 +1125,38 @@
 }
 
 .urlActionButton {
-    background: #f3f4f6;
-    border: 1px solid #e5e7eb;
+    background: var(--ui-raised);
+    border: 1px solid var(--ui-border);
     border-radius: 0.375rem;
     padding: 0.5rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .urlActionButton:hover {
-    background: #e5e7eb;
-    color: #374151;
+    background: var(--ui-border);
+    color: var(--ui-text);
 }
 
 .addUrlButton {
     align-self: flex-start;
-    background: #f3f4f6;
-    border: 1px solid #e5e7eb;
+    background: var(--ui-raised);
+    border: 1px solid var(--ui-border);
     border-radius: 0.5rem;
     padding: 0.75rem 1rem;
-    color: #374151;
+    color: var(--ui-text);
     font-weight: 500;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .addUrlButton:hover:not(:disabled) {
-    background: #e5e7eb;
-    border-color: #d1d5db;
+    background: var(--ui-border);
+    border-color: var(--ui-border-strong);
 }
 
 .addUrlButton:disabled {
@@ -1173,11 +1166,11 @@
 
 .urlsNote {
     padding: 1rem;
-    background: #f9fafb;
+    background: var(--ui-raised);
     border-radius: 0.5rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     display: flex;
     gap: 0.75rem;
 }
@@ -1197,14 +1190,14 @@
 
 .overviewCard {
     background: white;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     border-radius: 1rem;
     padding: 1.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .overviewCard:hover {
-    border-color: #d1d5db;
+    border-color: var(--ui-border-strong);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
@@ -1218,7 +1211,7 @@
 .overviewCardTitle {
     font-size: 1rem;
     font-weight: 600;
-    color: #374151;
+    color: var(--ui-text);
     margin: 0;
     display: flex;
     align-items: center;
@@ -1226,23 +1219,23 @@
 }
 
 .editButton {
-    background: #f3f4f6;
-    border: 1px solid #e5e7eb;
+    background: var(--ui-raised);
+    border: 1px solid var(--ui-border);
     border-radius: 0.5rem;
     padding: 0.5rem 0.75rem;
-    color: #374151;
+    color: var(--ui-text);
     font-size: 0.75rem;
     font-weight: 500;
     cursor: pointer;
     display: flex;
     align-items: center;
     gap: 0.375rem;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .editButton:hover {
-    background: #e5e7eb;
-    border-color: #d1d5db;
+    background: var(--ui-border);
+    border-color: var(--ui-border-strong);
 }
 
 .overviewDetails {
@@ -1260,13 +1253,13 @@
 
 .detailLabel {
     font-size: 0.875rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     flex-shrink: 0;
 }
 
 .detailValue {
     font-size: 0.875rem;
-    color: #374151;
+    color: var(--ui-text);
     font-weight: 500;
     text-align: right;
     word-break: break-word;
@@ -1283,7 +1276,7 @@
     justify-content: space-between;
     align-items: center;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--ui-border);
 }
 
 .dayOverview:last-child {
@@ -1293,12 +1286,12 @@
 .dayNameShort,
 .dayHours {
     font-size: 0.875rem;
-    color: #374151;
+    color: var(--ui-text);
     font-weight: 500;
 }
 
 .dayClosed {
-    color: #ef4444;
+    color: var(--ui-danger);
 }
 
 .urlsOverview {
@@ -1309,23 +1302,21 @@
 
 .urlOverviewItem {
     padding: 0.75rem;
-    background: #f9fafb;
+    background: var(--ui-raised);
     border-radius: 0.5rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
 }
 
 .urlHeading {
     font-size: 0.75rem;
     font-weight: 600;
-    color: #6b7280;
+    color: var(--ui-muted);
     margin-bottom: 0.25rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
 }
 
 .urlValue a {
     font-size: 0.875rem;
-    color: #059669;
+    color: var(--ui-success);
     text-decoration: none;
     word-break: break-all;
 }
@@ -1336,7 +1327,7 @@
 
 .noUrls {
     font-size: 0.875rem;
-    color: #9ca3af;
+    color: var(--ui-muted);
     font-style: italic;
     text-align: center;
     padding: 1rem;
@@ -1362,20 +1353,20 @@
     align-items: center;
     justify-content: center;
     font-size: 2.5rem;
-    color: #10b981;
+    color: var(--ui-success);
     margin-bottom: 1.5rem;
 }
 
 .emptyStateTitle {
     font-size: 1.75rem;
-    font-weight: 700;
-    color: #111827;
+    font-weight: 600;
+    color: var(--ui-text);
     margin: 0 0 0.75rem;
 }
 
 .emptyStateDescription {
     font-size: 1rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     max-width: 400px;
     margin: 0 0 2rem;
     line-height: 1.5;
@@ -1389,7 +1380,7 @@
 }
 
 .primaryButton {
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
     color: white;
     border: none;
     padding: 0.875rem 1.75rem;
@@ -1399,12 +1390,11 @@
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .primaryButton:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    box-shadow: var(--ui-shadow);
 }
 
 /* Mobile Menu */
@@ -1418,7 +1408,7 @@
 
 .mobileMenuHeader {
     padding: 1rem;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid var(--ui-border);
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -1427,14 +1417,14 @@
 .mobileMenuHeader h3 {
     margin: 0;
     font-size: 1.25rem;
-    color: #111827;
+    color: var(--ui-text);
 }
 
 .closeMenuButton {
     background: none;
     border: none;
     font-size: 1.25rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     cursor: pointer;
     padding: 0.5rem;
 }
@@ -1448,18 +1438,18 @@
     align-items: center;
     gap: 1rem;
     padding: 1rem;
-    border-bottom: 1px solid #f3f4f6;
+    border-bottom: 1px solid var(--ui-border);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .mobileStoreItem:hover {
-    background: #f9fafb;
+    background: var(--ui-raised);
 }
 
 .mobileStoreActive {
-    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(5, 150, 105, 0.05) 100%);
-    border-left: 4px solid #10b981;
+    background: var(--ui-success-soft);
+    border-left: 4px solid var(--ui-success);
 }
 
 .mobileStoreIcon {
@@ -1471,7 +1461,7 @@
     justify-content: center;
     font-size: 1.5rem;
     color: white;
-    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    background: var(--ui-accent);
 }
 
 .mobileStoreInfo {
@@ -1481,7 +1471,7 @@
 .mobileStoreName {
     font-size: 0.875rem;
     font-weight: 600;
-    color: #111827;
+    color: var(--ui-text);
     margin-bottom: 0.25rem;
     display: flex;
     align-items: center;
@@ -1493,7 +1483,7 @@
     align-items: center;
     gap: 0.375rem;
     font-size: 0.75rem;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .mobileStatusDot {
@@ -1503,20 +1493,20 @@
 }
 
 .mobileStatusDot.statusOpen {
-    background: #10b981;
+    background: var(--ui-success);
 }
 
 .mobileStatusDot.statusClosed {
-    background: #ef4444;
+    background: var(--ui-danger);
 }
 
 .mobileAddButton {
     width: 100%;
-    background: #f3f4f6;
-    border: 2px dashed #d1d5db;
+    background: var(--ui-raised);
+    border: 2px dashed var(--ui-border-strong);
     border-radius: 0.75rem;
     padding: 1rem;
-    color: #6b7280;
+    color: var(--ui-muted);
     font-weight: 500;
     cursor: pointer;
     display: flex;
@@ -1524,12 +1514,12 @@
     justify-content: center;
     gap: 0.5rem;
     margin-top: 1rem;
-    transition: all 0.3s ease;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
 }
 
 .mobileAddButton:hover {
-    border-color: #9ca3af;
-    background: #e5e7eb;
+    border-color: var(--ui-border-strong);
+    background: var(--ui-border);
 }
 
 /* Mobile Selector */
@@ -1566,18 +1556,18 @@
     .mobileSelectorButton {
         width: 100%;
         background: white;
-        border: 1px solid #e5e7eb;
+        border: 1px solid var(--ui-border);
         border-radius: 0.75rem;
         padding: 1rem;
         display: flex;
         justify-content: space-between;
         align-items: center;
         cursor: pointer;
-        transition: all 0.3s ease;
+        transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
     }
 
     .mobileSelectorButton:hover {
-        border-color: #d1d5db;
+        border-color: var(--ui-border-strong);
         box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     }
 
@@ -1595,13 +1585,13 @@
 
     .mobileSelectorLabel {
         font-size: 0.75rem;
-        color: #6b7280;
+        color: var(--ui-muted);
     }
 
     .mobileSelectorStore {
         font-size: 0.875rem;
         font-weight: 600;
-        color: #374151;
+        color: var(--ui-text);
     }
 
     .chevronDown,

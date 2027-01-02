@@ -46,7 +46,6 @@
 }
 
 .card:hover {
-    transform: translateY(-5px);
     
 }
 
@@ -61,68 +60,68 @@
 }
 
 .blue {
-    background-color: #3b82f6;
+    background-color: var(--ui-accent);
     color: white;
 }
 
 .green {
-    background-color: #10b981;
+    background-color: var(--ui-success);
     color: white;
 }
 
 .inventry {
-    background-color: #6366f1;
+    background-color: var(--ui-accent);
     color: white;
 }
 
 .orange {
-    background-color: #f59e0b;
+    background-color: var(--ui-warning);
     color: white;
 }
 
 .emgreen {
-    background-color: #10b981;
+    background-color: var(--ui-success);
     color: white;
 }
 
 .lightblue {
-    background-color: #3b82f6;
+    background-color: var(--ui-accent);
     color: white;
 }
 
 .pinkred {
-    background-color: #f43f5e;
+    background-color: var(--ui-danger);
     color: white;
 }
 
 .purple {
-    background-color: #8b5cf6;
+    background-color: var(--ui-accent);
     color: white;
 }
 
 .freshgreen {
-    background-color: #22c55e;
+    background-color: var(--ui-success);
     color: white;
 }
 
 .card_info h3 {
     font-size: 1.8rem;
     margin-bottom: 5px;
-    color: #1e293b;
+    color: var(--ui-text);
 }
 
 .card_info p {
-    color: #64748b;
+    color: var(--ui-muted);
     font-size: 0.9rem;
     margin-bottom: 5px;
 }
 
 .trend.up {
-    color: #10b981;
+    color: var(--ui-success);
 }
 
 .trend.down {
-    color: #ef4444;
+    color: var(--ui-danger);
 }
 
 @media (max-width: 1400px) {

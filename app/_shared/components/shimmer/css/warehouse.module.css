@@ -4,7 +4,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    background: #f8fafc;
+    background: var(--ui-raised);
 }
 
 /* Loader */
@@ -15,8 +15,8 @@
 .loader {
     width: 50px;
     height: 50px;
-    border: 5px solid #e2e8f0;
-    border-top: 5px solid #2563eb;
+    border: 5px solid var(--ui-border);
+    border-top: 5px solid var(--ui-accent);
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin: 20px auto;

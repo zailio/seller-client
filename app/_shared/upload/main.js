@@ -344,21 +344,21 @@ export default function ProductUploadPage({
                 };
 
                 xhr.onload = () => {
-                    if (xhr.status !== 200) return fail('Error!', `${label} upload failed.`);
+                    if (xhr.status !== 200) return fail('Error', `${label} upload failed.`);
                     try {
                         const res = JSON.parse(xhr.responseText);
-                        if (!res.url) return fail('Error!', `${label} upload failed.`);
+                        if (!res.url) return fail('Error', `${label} upload failed.`);
                         // CDN unreachable: the server answers with a placeholder the product
                         // save would drop, so keep the local image for a retry.
                         if (res.placeholder === true) return fail('Retry this photo', `${label} could not reach the CDN. Press upload again.`);
                         addNotification({
-                            h2: 'Uploaded!',
+                            h2: 'Uploaded',
                             desc: `${label} uploaded successfully.`,
                             tag,
                         });
                         resolve({ url: res.url, ok: true });
                     } catch (_) {
-                        fail('Error!', `${label} upload failed.`);
+                        fail('Error', `${label} upload failed.`);
                     }
                 };
 
@@ -456,7 +456,7 @@ export default function ProductUploadPage({
     const uploadBeforeAfter = useCallback(async () => {
         if (baUploading) return;
         if (!formData.before_img || !formData.after_img) {
-            return addNotification({ h2: 'Before/After!', desc: 'Please add both the before and after image.', tag: 'error' });
+            return addNotification({ h2: 'Before/After', desc: 'Please add both the before and after image.', tag: 'error' });
         }
         setBaUploading(true);
         const [before, after] = await Promise.all([
@@ -466,7 +466,7 @@ export default function ProductUploadPage({
         setFormData(prev => ({ ...prev, before_img: before.url, after_img: after.url }));
         setBaUploading(false);
         if (before.ok && after.ok) {
-            addNotification({ h2: 'Uploaded!', desc: 'Before & After images are ready.', tag: 'done' });
+            addNotification({ h2: 'Uploaded', desc: 'Before & After images are ready.', tag: 'done' });
         }
     }, [baUploading, formData.before_img, formData.after_img, uploadDataUrl, addNotification]);
 
@@ -529,7 +529,7 @@ export default function ProductUploadPage({
         const skuQuery = skuOverride || skuSearch;
         if (!skuQuery) {
             addNotification({
-                h2: 'Need Query!',
+                h2: 'SKU needed',
                 desc: 'Need SKU value.',
                 tag: 'error',
             });
@@ -551,7 +551,7 @@ export default function ProductUploadPage({
             if (!res.ok) throw new Error(`Error: ${res.statusText}`);
             const result = await res.json();
             if (result.data.status) {
-                addNotification({ h2: 'Product available!', desc: `Product "${result.data.data.title}" found.`, tag: 'done' });
+                addNotification({ h2: 'Product found', desc: `Product "${result.data.data.title}" found.`, tag: 'done' });
                 const handleConfirm = () => {
                     // TODO: "add as variant" flow is not implemented yet
                     addNotification({
@@ -663,7 +663,7 @@ export default function ProductUploadPage({
                     block: true,
                 });
             } else {
-                addNotification({ h2: 'Product Not found!', desc: `Invalid SKU.`, tag: 'done' });
+                addNotification({ h2: 'Product not found', desc: `Invalid SKU.`, tag: 'done' });
                 if (loadedSku) { setLoadedSku(false); setPendingUpdate(null); setVideos([]); setRemoveVideoIds([]); }
             }
         } catch (e) {
@@ -675,34 +675,34 @@ export default function ProductUploadPage({
 
     // Upload Action - RESTORED: Exact logic with validations and API call
     const uploadProduct = async () => {
-        if (!selectedWareHouse) return addNotification({ h2: 'Upload!', desc: `Please select a warehouse.`, tag: 'error' });
+        if (!selectedWareHouse) return addNotification({ h2: 'Upload', desc: `Please select a warehouse.`, tag: 'error' });
         if (!loadedSku && brandContext?.brand_mode === 'choose_approved_brand' && !selectedBrandId) {
-            return addNotification({ h2: 'Brand!', desc: `Choose which of your approved brands this product belongs to.`, tag: 'error' });
+            return addNotification({ h2: 'Brand', desc: `Choose which of your approved brands this product belongs to.`, tag: 'error' });
         }
-        if (!imgDon || imgDon !== true) return addNotification({ h2: 'Upload!', desc: `Please Upload Images first.`, tag: 'error' });
-        if (formData.image.length === 0) return addNotification({ h2: 'Upload!', desc: `Please upload at least one product image`, tag: 'error' });
-        if (!formData.color.length) return addNotification({ h2: 'Color!', desc: `Please select at least one color for this product.`, tag: 'error' });
-        if (formData.color.length > MAX_COLORS) return addNotification({ h2: 'Color!', desc: `A product can have at most ${MAX_COLORS} colors.`, tag: 'error' });
-        if (!formData.size || !formData.size.trim()) return addNotification({ h2: 'Size!', desc: `Please enter a size (use "Free Size" if it doesn't apply).`, tag: 'error' });
-        if (formData.size.length > MAX_SIZE_LENGTH) return addNotification({ h2: 'Size!', desc: `Size can be at most ${MAX_SIZE_LENGTH} characters.`, tag: 'error' });
+        if (!imgDon || imgDon !== true) return addNotification({ h2: 'Upload', desc: `Please Upload Images first.`, tag: 'error' });
+        if (formData.image.length === 0) return addNotification({ h2: 'Upload', desc: `Please upload at least one product image`, tag: 'error' });
+        if (!formData.color.length) return addNotification({ h2: 'Color', desc: `Please select at least one color for this product.`, tag: 'error' });
+        if (formData.color.length > MAX_COLORS) return addNotification({ h2: 'Color', desc: `A product can have at most ${MAX_COLORS} colors.`, tag: 'error' });
+        if (!formData.size || !formData.size.trim()) return addNotification({ h2: 'Size', desc: `Please enter a size (use "Free Size" if it doesn't apply).`, tag: 'error' });
+        if (formData.size.length > MAX_SIZE_LENGTH) return addNotification({ h2: 'Size', desc: `Size can be at most ${MAX_SIZE_LENGTH} characters.`, tag: 'error' });
 
-        if (parseFloat(formData.discount) > parseFloat(formData.price)) return addNotification({ h2: 'Price!', desc: `Discount price cannot be greater than MRP`, tag: 'error' });
-        if (!formData.quantity || parseInt(formData.quantity) <= 0) return addNotification({ h2: 'Quantity!', desc: `Please enter a valid quantity`, tag: 'error' });
-        if (variantsIds.length > MAX_VARIANTS) return addNotification({ h2: 'Variants!', desc: `A product can link up to ${MAX_VARIANTS} variants.`, tag: 'error' });
+        if (parseFloat(formData.discount) > parseFloat(formData.price)) return addNotification({ h2: 'Price', desc: `Discount price cannot be greater than MRP`, tag: 'error' });
+        if (!formData.quantity || parseInt(formData.quantity) <= 0) return addNotification({ h2: 'Quantity', desc: `Please enter a valid quantity`, tag: 'error' });
+        if (variantsIds.length > MAX_VARIANTS) return addNotification({ h2: 'Variants', desc: `A product can link up to ${MAX_VARIANTS} variants.`, tag: 'error' });
 
         // Videos (Media tab): every video needs a language; uploads must be finished
-        if (videoUploading) return addNotification({ h2: 'Videos!', desc: `Wait for the video upload to finish.`, tag: 'error' });
-        if (videos.length > MAX_PRODUCT_VIDEOS) return addNotification({ h2: 'Videos!', desc: `A product can have at most ${MAX_PRODUCT_VIDEOS} videos.`, tag: 'error' });
+        if (videoUploading) return addNotification({ h2: 'Videos', desc: `Wait for the video upload to finish.`, tag: 'error' });
+        if (videos.length > MAX_PRODUCT_VIDEOS) return addNotification({ h2: 'Videos', desc: `A product can have at most ${MAX_PRODUCT_VIDEOS} videos.`, tag: 'error' });
         const noLang = videos.findIndex((v) => !v.lang);
-        if (noLang !== -1) return addNotification({ h2: 'Videos!', desc: `Choose the language of video ${noLang + 1} (Media tab).`, tag: 'error' });
+        if (noLang !== -1) return addNotification({ h2: 'Videos', desc: `Choose the language of video ${noLang + 1} (Media tab).`, tag: 'error' });
 
         // Before / After (Extras tab): when have_BA is true both images must exist and be uploaded
         if (formData.have_BA) {
             if (!formData.before_img || !formData.after_img) {
-                return addNotification({ h2: 'Before/After!', desc: `Please add both the before and after image.`, tag: 'error' });
+                return addNotification({ h2: 'Before/After', desc: `Please add both the before and after image.`, tag: 'error' });
             }
             if (!baUploaded) {
-                return addNotification({ h2: 'Before/After!', desc: `Please upload the before & after images first.`, tag: 'error' });
+                return addNotification({ h2: 'Before/After', desc: `Please upload the before & after images first.`, tag: 'error' });
             }
         }
 
@@ -801,7 +801,7 @@ export default function ProductUploadPage({
                 setVideos([]);
                 setRemoveVideoIds([]);
             } else {
-                addNotification({ h2: 'Error!', desc: result.data.message, tag: 'err' });
+                addNotification({ h2: 'Error', desc: result.data.message, tag: 'err' });
                 setOnUpload(false);
             }
         } catch (e) {
