@@ -1,16 +1,16 @@
 /* ---------- tokens (kept local to this module) ---------- */
 .wrapper {
-    --ink: #171a21;
-    --muted: #6b7280;
-    --line: #e4e6ec;
-    --canvas: #fbfbfc;
-    --brand: #2f5d62;
-    --brand-dark: #234548;
-    --amount: #8a4b12;
-    --prepaid-bg: #e4f2ee;
-    --prepaid-fg: #1f6f5c;
-    --cod-bg: #fdf1e3;
-    --cod-fg: #8a4b12;
+    --ink: var(--ui-text);
+    --muted: var(--ui-muted);
+    --line: var(--ui-border);
+    --canvas: var(--ui-bg);
+    --brand: var(--ui-accent);
+    --brand-dark: var(--ui-accent-hover);
+    --amount: var(--ui-text);
+    --prepaid-bg: var(--ui-success-soft);
+    --prepaid-fg: var(--ui-success);
+    --cod-bg: var(--ui-warning-soft);
+    --cod-fg: var(--ui-warning);
 
     display: flex;
     flex-direction: column;
@@ -23,8 +23,8 @@
 .tableScroll {
     overflow-x: auto;
     border: 1px solid var(--line);
-    border-radius: 10px;
-    background: #fff;
+    border-radius: 12px;
+    background: var(--ui-surface);
     max-height: 70vh;
     overflow-y: auto;
 }
@@ -40,7 +40,7 @@
 .tableHead {
     position: sticky;
     top: 0;
-    background: #fff;
+    background: var(--ui-surface);
     z-index: 1;
 }
 
@@ -65,7 +65,7 @@
 }
 
 .row:hover {
-    background: #f7f8fa;
+    background: var(--ui-raised);
 }
 
 .cell {
@@ -127,7 +127,7 @@
 
 .naText {
     font-size: 12.5px;
-    color: #b3b7bf;
+    color: var(--ui-muted);
     font-style: italic;
 }
 
@@ -177,19 +177,19 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #eef2ff;
-    border: 1px solid #e0e7ff;
+    background: var(--ui-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     padding: 6px 10px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    color: #4338ca;
+    color: var(--ui-accent);
     cursor: pointer;
     white-space: nowrap;
 }
 
 .reviewToggleBtn:hover {
-    background: #e0e7ff;
+    background: var(--ui-accent-soft);
 }
 
 .reviewToggleBtn svg {
@@ -197,7 +197,7 @@
 }
 
 .reviewRow {
-    background: #fafbff;
+    background: var(--ui-bg);
 }
 
 .reviewCell {
@@ -237,9 +237,9 @@
 .reviewItem {
     display: flex;
     gap: 10px;
-    background: #ffffff;
+    background: var(--ui-surface);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     padding: 10px;
     max-width: 560px;
 }
@@ -250,7 +250,7 @@
     border-radius: 8px;
     object-fit: cover;
     flex-shrink: 0;
-    background: #f3f4f6;
+    background: var(--ui-raised);
 }
 
 .reviewItemBody {
@@ -269,13 +269,13 @@
 
 .reviewRating {
     font-size: 12px;
-    color: #d97706;
+    color: var(--ui-warning);
     font-weight: 600;
 }
 
 .reviewComment {
     font-size: 12px;
-    color: #4b5563;
+    color: var(--ui-text-2);
     line-height: 1.4;
 }
 
@@ -293,9 +293,7 @@
 
 .sellerReplyLabel {
     font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-weight: 600;
     color: var(--brand);
 }
 
@@ -322,7 +320,7 @@
     font-size: 12.5px;
     font-family: inherit;
     color: var(--ink);
-    background: #fff;
+    background: var(--ui-surface);
 }
 
 .replyInput:focus-visible {
@@ -331,7 +329,7 @@
 }
 
 .replyInput:disabled {
-    background: #f3f4f6;
+    background: var(--ui-raised);
     color: var(--muted);
 }
 
@@ -344,7 +342,7 @@
     border: none;
     border-radius: 8px;
     background: var(--brand);
-    color: #fff;
+    color: var(--ui-surface);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -356,7 +354,7 @@
 }
 
 .replySendBtn:disabled {
-    background: #c7ccd1;
+    background: var(--ui-border-strong);
     cursor: not-allowed;
 }
 
@@ -373,14 +371,14 @@
     gap: 6px;
     padding: 56px 20px;
     border: 1px dashed var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     text-align: center;
     color: var(--muted);
 }
 
 .emptyIcon {
     font-size: 28px;
-    color: #c7ccd1;
+    color: var(--ui-muted);
     margin-bottom: 6px;
 }
 

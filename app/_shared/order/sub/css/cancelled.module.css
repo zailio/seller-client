@@ -14,27 +14,27 @@
     justify-content: center;
     padding: 64px 24px;
     text-align: center;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     border-radius: 12px;
 }
 
 .emptyIcon {
     font-size: 40px;
-    color: #a5b4fc;
+    color: var(--ui-accent-soft);
     margin-bottom: 16px;
 }
 
 .emptyTitle {
     font-size: 16px;
     font-weight: 600;
-    color: #1f2937;
+    color: var(--ui-text);
     margin: 0 0 4px;
 }
 
 .emptyBody {
     font-size: 14px;
-    color: #6b7280;
+    color: var(--ui-muted);
     margin: 0;
     max-width: 360px;
 }
@@ -43,9 +43,9 @@
 
 .tableScroll {
     width: 100%;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     border-radius: 12px;
-    background: #ffffff;
+    background: var(--ui-surface);
     max-height: 70vh;
     overflow-y: auto;
 }
@@ -57,7 +57,7 @@
 }
 
 .tableHead {
-    background: #eef2ff;
+    background: var(--ui-accent-soft);
 }
 
 .headCell {
@@ -65,26 +65,24 @@
     text-align: left;
     font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: #4338ca;
+    color: var(--ui-accent);
     white-space: nowrap;
-    border-bottom: 1px solid #e0e7ff;
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 .row {
-    border-bottom: 1px solid #f1f5f9;
+    border-bottom: 1px solid var(--ui-border);
     transition: background-color 0.15s ease;
 }
 
 .row:hover {
-    background-color: #f8fafc;
+    background-color: var(--ui-raised);
 }
 
 .cell {
     padding: 14px 16px;
     font-size: 13px;
-    color: #374151;
+    color: var(--ui-text);
     vertical-align: top;
 }
 
@@ -101,20 +99,20 @@
     height: 44px;
     border-radius: 8px;
     object-fit: cover;
-    background: #f3f4f6;
+    background: var(--ui-raised);
     flex-shrink: 0;
 }
 
 .orderIdLabel {
     font-size: 12px;
     font-weight: 600;
-    color: #9ca3af;
+    color: var(--ui-muted);
 }
 
 .productName {
     font-size: 13px;
     font-weight: 500;
-    color: #111827;
+    color: var(--ui-text);
     max-width: 220px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -134,15 +132,13 @@
 
 .priceLabel {
     font-size: 10px;
-    color: #9ca3af;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
+    color: var(--ui-muted);
 }
 
 .money {
     font-size: 12px;
     font-weight: 600;
-    color: #111827;
+    color: var(--ui-text);
 }
 
 /* ---------- pills ---------- */
@@ -158,26 +154,26 @@
 }
 
 .pillPrepaid {
-    background: #ecfdf5;
-    color: #059669;
+    background: var(--ui-success-soft);
+    color: var(--ui-success);
 }
 
 .pillCod {
-    background: #fff7ed;
-    color: #c2410c;
+    background: var(--ui-warning-soft);
+    color: var(--ui-danger);
 }
 
 /* ---------- time ago / text ---------- */
 
 .timeAgoText {
     font-size: 13px;
-    color: #4b5563;
+    color: var(--ui-text-2);
     white-space: nowrap;
 }
 
 .naText {
     font-size: 12px;
-    color: #b0b6c2;
+    color: var(--ui-muted);
     font-style: italic;
 }
 
@@ -190,7 +186,7 @@
     padding: 0;
     font-size: 13px;
     font-weight: 600;
-    color: #4f46e5;
+    color: var(--ui-accent);
     cursor: pointer;
 }
 
@@ -204,19 +200,19 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: #eef2ff;
-    border: 1px solid #e0e7ff;
+    background: var(--ui-accent-soft);
+    border: 1px solid color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
     padding: 6px 10px;
     border-radius: 999px;
     font-size: 12px;
     font-weight: 600;
-    color: #4338ca;
+    color: var(--ui-accent);
     cursor: pointer;
     white-space: nowrap;
 }
 
 .reviewToggleBtn:hover {
-    background: #e0e7ff;
+    background: var(--ui-accent-soft);
 }
 
 .reviewToggleBtn svg {
@@ -224,7 +220,7 @@
 }
 
 .reviewRow {
-    background: #fafbff;
+    background: var(--ui-bg);
 }
 
 .reviewCell {
@@ -237,7 +233,7 @@
     align-items: center;
     gap: 8px;
     font-size: 13px;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .spin {
@@ -263,9 +259,9 @@
 .reviewItem {
     display: flex;
     gap: 10px;
-    background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 10px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
     padding: 8px;
     max-width: 520px;
 }
@@ -276,7 +272,7 @@
     border-radius: 8px;
     object-fit: cover;
     flex-shrink: 0;
-    background: #f3f4f6;
+    background: var(--ui-raised);
 }
 
 .reviewItemBody {
@@ -289,18 +285,18 @@
 .reviewItemTitle {
     font-size: 13px;
     font-weight: 600;
-    color: #111827;
+    color: var(--ui-text);
 }
 
 .reviewRating {
     font-size: 12px;
-    color: #d97706;
+    color: var(--ui-warning);
     font-weight: 600;
 }
 
 .reviewComment {
     font-size: 12px;
-    color: #4b5563;
+    color: var(--ui-text-2);
     line-height: 1.4;
 }
 

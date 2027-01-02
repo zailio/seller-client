@@ -1,22 +1,23 @@
 /* AajTeq settlements. Same look as the pre-order and support pages. */
 .wrap {
-    --bg: #f5f6fa;
-    --card: #ffffff;
-    --card-2: #f8f9fc;
-    --text: #1c2030;
-    --muted: #7a8094;
-    --line: #e6e8f0;
-    --primary: #4f46e5;
-    --primary-dark: #4338ca;
-    --primary-soft: #e0e7ff;
-    --ok: #16a34a;
-    --ok-soft: #dcfce7;
-    --warn: #d97706;
-    --warn-soft: #fef3c7;
-    --danger: #dc2626;
-    --danger-soft: #fee2e2;
-    --info: #0284c7;
-    --info-soft: #e0f2fe;
+    /* aliases of the dashboard tokens in styles/globals.css */
+    --bg: var(--ui-bg);
+    --card: var(--ui-surface);
+    --card-2: var(--ui-raised);
+    --text: var(--ui-text);
+    --muted: var(--ui-muted);
+    --line: var(--ui-border);
+    --primary: var(--ui-accent);
+    --primary-dark: var(--ui-accent-hover);
+    --primary-soft: var(--ui-accent-soft);
+    --ok: var(--ui-success);
+    --ok-soft: var(--ui-success-soft);
+    --warn: var(--ui-warning);
+    --warn-soft: var(--ui-warning-soft);
+    --danger: var(--ui-danger);
+    --danger-soft: var(--ui-danger-soft);
+    --info: var(--ui-accent);
+    --info-soft: var(--ui-accent-soft);
 
     /* sits inside the Wallet | Payouts page, which already pads it */
     margin: 0;
@@ -79,9 +80,7 @@
 .sample {
     padding: 4px 10px;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: var(--warn);
     background: var(--warn-soft);
     border-radius: 999px;
@@ -103,7 +102,7 @@
     padding: 14px 16px;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 14px;
+    border-radius: 12px;
 }
 
 .statIcon {
@@ -196,7 +195,7 @@
     color: var(--muted);
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .search:focus-within,
@@ -236,7 +235,7 @@
     color: var(--text);
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
     outline: none;
 }
 
@@ -301,7 +300,7 @@
     line-height: 18px;
     text-align: center;
     color: var(--muted);
-    background: #eef0f6;
+    background: var(--ui-border);
     border-radius: 999px;
 }
 
@@ -330,9 +329,7 @@
 .listHeader {
     padding: 12px 18px;
     font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-weight: 600;
     color: var(--muted);
     background: var(--card-2);
     border-bottom: 1px solid var(--line);
@@ -407,7 +404,7 @@
 }
 
 .cNet {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .cDate {
@@ -457,7 +454,7 @@
     display: inline-block;
     padding: 2px 9px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     white-space: nowrap;
     border-radius: 999px;
 }
@@ -496,12 +493,12 @@
     font-weight: 600;
     white-space: nowrap;
     cursor: pointer;
-    border-radius: 10px;
+    border-radius: 12px;
     transition: background 0.15s ease, opacity 0.15s ease;
 }
 
 .primaryBtn {
-    color: #fff;
+    color: var(--ui-surface);
     background: var(--primary);
     border: 1px solid var(--primary);
 }
@@ -553,7 +550,7 @@
 .skelChart {
     display: block;
     height: 16px;
-    background: linear-gradient(90deg, #eef0f6 25%, #f8f9fc 50%, #eef0f6 75%);
+    background: linear-gradient(90deg, var(--ui-raised) 25%, var(--ui-bg) 50%, var(--ui-raised) 75%); /* keep */
     background-size: 200% 100%;
     border-radius: 6px;
     animation: shimmer 1.3s infinite;
@@ -561,7 +558,7 @@
 
 .skelChart {
     height: 120px;
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 @keyframes shimmer {
@@ -577,17 +574,15 @@
     gap: 6px;
     grid-column: 1 / -1;
     padding: 18px;
-    color: #fff;
-    background: linear-gradient(135deg, #1c2030 0%, #312e81 100%);
+    color: #fafafa; /* keep */
+    background: #18181b; /* keep */
     border-radius: 16px;
 }
 
 .nextLabel {
     font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #aab0c5;
+    color: #a1a1aa; /* keep */
 }
 
 .nextAmount {
@@ -600,7 +595,7 @@
     align-items: center;
     gap: 6px;
     font-size: 13px;
-    color: #d6d9e8;
+    color: #d4d4d8; /* keep */
 }
 
 .nextBtn {
@@ -613,11 +608,11 @@
     font: inherit;
     font-size: 13px;
     font-weight: 600;
-    color: #fff;
+    color: #fafafa; /* keep */
     cursor: pointer;
     background: rgba(255, 255, 255, 0.14);
     border: 1px solid rgba(255, 255, 255, 0.25);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .nextBtn:hover {
@@ -670,7 +665,7 @@
     padding: 10px 12px;
     background: var(--card-2);
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .bankMeta dt {
@@ -711,7 +706,7 @@
     width: 100%;
     max-width: 34px;
     min-height: 6px;
-    border-radius: 6px 6px 3px 3px;
+    border-radius: 6px 6px 6px 6px;
     transition: opacity 0.15s ease;
 }
 
@@ -785,10 +780,10 @@
     padding: 12px 14px;
     font-size: 13px;
     line-height: 1.5;
-    color: #3730a3;
-    background: #f5f6ff;
-    border: 1px dashed #c7cbf5;
-    border-radius: 14px;
+    color: var(--ui-accent);
+    background: var(--ui-raised);
+    border: 1px dashed color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
+    border-radius: 12px;
 }
 
 .infoBox svg {
@@ -817,7 +812,7 @@
     width: min(560px, 100%);
     height: 100%;
     color: var(--text);
-    background: #fff;
+    background: var(--ui-surface);
     box-shadow: -24px 0 70px rgba(0, 0, 0, 0.25);
     animation: slideIn 0.25s ease;
 }
@@ -873,7 +868,7 @@
     cursor: pointer;
     background: none;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 12px;
 }
 
 .closeBtn:hover {
@@ -903,9 +898,9 @@
     gap: 4px;
     margin-bottom: 16px;
     padding: 16px 18px;
-    background: #f5f6ff;
-    border: 1px dashed #c7cbf5;
-    border-radius: 14px;
+    background: var(--ui-raised);
+    border: 1px dashed color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
+    border-radius: 12px;
 }
 
 .netCard span {
@@ -930,7 +925,7 @@
     align-items: flex-start;
     margin-bottom: 16px;
     padding: 12px 14px;
-    color: #991b1b;
+    color: var(--ui-danger);
     background: var(--danger-soft);
     border-radius: 12px;
 }
@@ -1068,7 +1063,7 @@
     height: 28px;
     color: var(--text);
     cursor: pointer;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--line);
     border-radius: 8px;
 }

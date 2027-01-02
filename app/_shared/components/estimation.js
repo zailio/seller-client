@@ -1,29 +1,45 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import styles from './css/estimated-profit.module.css';
-import Loader from '../../../components/wait';
-import {
-    FaSearch,
-    FaChevronRight,
-    FaChevronLeft
-} from 'react-icons/fa';
-import { MdClose } from 'react-icons/md';
+import { useEffect, useMemo, useState } from 'react';
+import { FiSearch, FiX, FiTrendingUp } from 'react-icons/fi';
+import ui from '../ui/ui.module.css';
+import { Empty, SkeletonRows, cx } from '../ui/parts';
+import { rupees } from '../ui/format';
 import config from '../../../utils/config';
 
+const COLS = 10;
 
-const EstimatedProduct = ({
-    auth,
-    session,
-    addNotification,
-    setFullPageLoading
-}) => {
-    const [timeFilter, setTimeFilter] = useState('all');
-    const [productData, setProductData] = useState(false);
-    const [filter, setFilter] = useState(false);
+// One product row: price, every cost that comes out of it, and what is left.
+function ProfitRow({ p }) {
+    return (
+        <tr>
+            <td>
+                <span className={ui.cellTitle}>{p.title}</span>
+                <span className={ui.cellSub}>ID {p.id}</span>
+            </td>
+            <td className={ui.num}>{rupees(p.price)}</td>
+            <td className={ui.num}>{rupees(p.discount)}</td>
+            <td className={ui.num}>{rupees(p.cost)}</td>
+            <td className={ui.num}>{rupees(p.delivery_charge)}</td>
+            <td className={ui.num}>
+                {rupees(p.gateway_fee, { decimals: 2 })}
+                <span className={ui.cellSub}>{p.gateway_fee_percent}%</span>
+            </td>
+            <td className={ui.num}>{rupees(p.marketplace_fee)}</td>
+            <td className={ui.num}>
+                {rupees(p.affiliate_commission)}
+                <span className={ui.cellSub}>{p.affiliate_percent ? `${p.affiliate_percent}%` : 'Off'}</span>
+            </td>
+            <td className={ui.num}>{rupees(p.total_cost, { decimals: 2 })}</td>
+            <td className={cx(ui.num, p.profit >= 0 ? ui.positive : ui.negative)}>{rupees(p.profit, { decimals: 2 })}</td>
+        </tr>
+    );
+}
+
+const EstimatedProduct = ({ auth, session, addNotification, setFullPageLoading }) => {
+    const [productData, setProductData] = useState(false); // false = loading, 'error', or the list
     const [skuSearch, setSkuSearch] = useState('');
     const [loadedSku, setLoadedSku] = useState(false);
-    const [currentPage, setCurrentPage] = useState(1);
 
     useEffect(() => {
         if (productData && productData !== 'error') return;
@@ -31,260 +47,152 @@ const EstimatedProduct = ({
             try {
                 const res = await fetch(config.SERVER_URL + '/seller/product-estimation', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${auth}`
-
-                    },
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
                     body: JSON.stringify({ session_id: session }),
                 });
-                if (!res.ok) {
-                    throw new Error(`Error: ${res.statusText}`);
-                };
+                if (!res.ok) throw new Error(`Error: ${res.statusText}`);
                 const result = await res.json();
-                if (result.data.status) {
-                    setProductData(result.data.list);
-                } else throw Error('error');
+                if (result.data.status) setProductData(result.data.list);
+                else throw Error('error');
             } catch (e) {
                 console.log(e);
                 setProductData('error');
             }
-        };
+        }
         serverData();
     }, []);
 
     const loadSKUProduct = async (e) => {
         e.preventDefault();
         if (!skuSearch) {
-            addNotification({
-                h2: 'Need Query!',
-                desc: 'Need SKU value, you can get it from "PRODUCT MANAGE" tab',
-                tag: 'error',
-            });
+            addNotification({ h2: 'SKU needed', desc: 'Copy a SKU from the Products tab', tag: 'error' });
             return;
-        };
+        }
         setFullPageLoading(true);
         try {
             const res = await fetch(config.SERVER_URL + '/seller/search-by-sku', {
                 method: 'POST',
-                body: JSON.stringify({
-                    session_id: session,
-                    sku: skuSearch
-                }),
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${auth}`
-                }
+                body: JSON.stringify({ session_id: session, sku: skuSearch }),
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
             });
-            if (!res.ok) {
-                throw new Error(`Error: ${res.statusText}`);
-            };
+            if (!res.ok) throw new Error(`Error: ${res.statusText}`);
             const result = await res.json();
             if (result.data.status) {
-                addNotification({
-                    h2: 'Product available!',
-                    desc: `an product "${result.data.data.title}" found.`,
-                    tag: 'done',
-                });
+                addNotification({ h2: 'Product found', desc: result.data.data.title, tag: 'done' });
                 setLoadedSku(result.data.data);
             } else {
-                addNotification({
-                    h2: 'Product Not found!',
-                    desc: `given SKU is invalid, copy an valid one from "MANAGE PRODUCTS" tab.`,
-                    tag: 'done',
-                });
+                addNotification({ h2: 'No product with this SKU', desc: 'Copy a valid SKU from the Products tab', tag: 'error' });
                 if (loadedSku) setLoadedSku(false);
             }
-        } catch (e) {
-            console.log(e);
+        } catch (err) {
+            console.log(err);
         } finally {
             setFullPageLoading(false);
         }
     };
 
-    const averageProfitMargin = 98;
-    const totalPages = 5;
+    const clearSku = () => {
+        setLoadedSku(false);
+        setSkuSearch('');
+    };
+
+    const list = Array.isArray(productData) ? productData : [];
+    const rows = loadedSku ? [loadedSku] : list;
+
+    // average margin = profit as a share of the selling price, across the listed products
+    const avgMargin = useMemo(() => {
+        const priced = list.filter((p) => Number(p.discount) > 0);
+        if (!priced.length) return null;
+        return priced.reduce((sum, p) => sum + (p.profit / p.discount) * 100, 0) / priced.length;
+    }, [list]);
+    const lossCount = list.filter((p) => p.profit < 0).length;
+
     return (
-        <div className={styles.container}>
-            <div className={styles.titleHeader}>
-                <h1>Estimated Profit</h1>
-                <form onSubmit={loadSKUProduct} className={styles.skuSearch}>
-                    <input
-                        type="text"
-                        required
-                        value={skuSearch}
-                        onChange={(e) => {
-                            const value = e.target.value;
-                            if (!value) return;
-                            setSkuSearch(value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase());
-                        }}
-                        placeholder='to update a product search by SKU'
-                    />
-                    {
-                        loadedSku
-                            ? <MdClose size={20} onClick={() => setLoadedSku(false)} />
-                            : <FaSearch size={20} onClick={loadSKUProduct} />
-                    }
-                </form>
-            </div>
-            {/* Dashboard Stats */}
-            <div className={styles.dashboardStats}>
-                <div className={styles.statCard}>
-                    <div className={styles.statLabel}>Total Products</div>
-                    <div className={styles.statValue}>5</div>
+        <div className={ui.page}>
+            <div className={ui.header}>
+                <div>
+                    <h1 className={ui.title}>Estimated profit</h1>
+                    <p className={ui.subtitle}>What you keep from one sale of each product, after courier and fees</p>
                 </div>
-                <div className={styles.statCard}>
-                    <div className={styles.statLabel}>Avg. Profit Margin</div>
-                    <div className={`${styles.statValue} ${averageProfitMargin >= 0 ? styles.profit : styles.loss}`}>
-                        {averageProfitMargin}%
+            </div>
+
+            <div className={ui.cards}>
+                <div className={ui.card}>
+                    <span className={ui.cardLabel}>Products</span>
+                    <span className={ui.cardValue}>{productData === false ? '…' : list.length}</span>
+                </div>
+                <div className={ui.card}>
+                    <span className={ui.cardLabel}>Average margin</span>
+                    <span className={cx(ui.cardValue, avgMargin != null && (avgMargin >= 0 ? ui.positive : ui.negative))}>
+                        {avgMargin == null ? '—' : `${avgMargin.toFixed(1)}%`}
+                    </span>
+                    <span className={ui.cardHint}>Profit as a share of selling price</span>
+                </div>
+                <div className={ui.card}>
+                    <span className={ui.cardLabel}>Selling at a loss</span>
+                    <span className={cx(ui.cardValue, lossCount > 0 && ui.negative)}>{productData === false ? '…' : lossCount}</span>
+                </div>
+            </div>
+
+            <div className={ui.panel}>
+                <form onSubmit={loadSKUProduct} className={ui.toolbar}>
+                    <div className={ui.search}>
+                        <FiSearch size={16} aria-hidden="true" />
+                        <input
+                            type="text"
+                            className={ui.input}
+                            value={skuSearch}
+                            onChange={(e) => setSkuSearch(e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase())}
+                            placeholder="Search by SKU"
+                            aria-label="Search by SKU"
+                        />
                     </div>
-                </div>
-            </div>
-
-            <div className={styles.tableContainer}>
-                {
-                    productData === false ? (
-                        <Loader />
-                    ) : productData === 'error' ? (
-                        <h3 id={styles.error}>Internal Server Errror</h3>
-                    ) : (
-                        <>
-                            {loadedSku ? (
-                                <table className={styles.table}>
-                                    <thead className={styles.tableHead}>
-                                        <tr>
-                                            <th>ID</th>
-                                            <th>Product Name</th>
-                                            <th className={styles.currency}>Direct Price</th>
-                                            <th className={styles.currency}>Price (MRP)</th>
-                                            <th className={styles.currency}>Selling Price</th>
-                                            <th className={styles.currency}>Courier Charge</th>
-                                            <th className={styles.currency}>Extra Charges</th>
-                                            <th className={styles.currency}>Total Cost</th>
-                                            <th className={styles.currency}>Profit</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className={styles.tableBody}>
-                                        <tr className={styles.tableRow}>
-                                            <td className={styles.idColumn}>{loadedSku.id}</td>
-                                            <td className={styles.productName}>{loadedSku.title}</td>
-                                            <td className={styles.currency}>{loadedSku.cost}</td>
-                                            <td className={styles.currency}>{loadedSku.price}</td>
-                                            <td className={styles.currency}>{loadedSku.discount}</td>
-                                            <td className={styles.currency}>{loadedSku.delivery_charge}</td>
-                                            <td className={styles.currency}>0%</td>
-                                            <td className={styles.currency}>{loadedSku.total_cost}</td>
-                                            <td className={`${styles.currency} ${loadedSku.profit >= 0 ? styles.positive : styles.negative}`}>
-                                                {loadedSku.profit}
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            ) : (
-                                <>
-                                    <table className={styles.table}>
-                                        <thead className={styles.tableHead}>
-                                            <tr>
-                                                <th>ID</th>
-                                                <th>Product Name</th>
-                                                <th className={styles.currency}>Direct Price</th>
-                                                <th className={styles.currency}>Price (MRP)</th>
-                                                <th className={styles.currency}>Selling Price</th>
-                                                <th className={styles.currency}>Courier Charge</th>
-                                                <th className={styles.currency}>Extra Charges</th>
-                                                <th className={styles.currency}>Total Cost</th>
-                                                <th className={styles.currency}>Profit</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody className={styles.tableBody}>
-                                            {productData.map((product) => (
-                                                <tr key={product.id} className={styles.tableRow}>
-                                                    <td className={styles.idColumn}>{product.id}</td>
-                                                    <td className={styles.productName}>{product.title}</td>
-                                                    <td className={styles.currency}>{product.cost}</td>
-                                                    <td className={styles.currency}>{product.price}</td>
-                                                    <td className={styles.currency}>{product.discount}</td>
-                                                    <td className={styles.currency}>{product.delivery_charge}</td>
-                                                    <td className={styles.currency}>0%</td>
-                                                    <td className={styles.currency}>{product.total_cost}</td>
-                                                    <td className={`${styles.currency} ${product.profit >= 0 ? styles.positive : styles.negative}`}>
-                                                        {product.profit}
-                                                    </td>
-                                                    <td className={styles.currency}>{product.totalRevenue}</td>
-                                                </tr>
-                                            ))}
-                                            {/* {productData.length > 0 && (
-                                        <tr className={styles.totalRow}>
-                                            <td colSpan="2">TOTAL</td>
-                                            <td className={styles.currency}>{totals.directPrice}</td>
-                                            <td className={styles.currency}>{totals.mrp}</td>
-                                            <td className={styles.currency}>{totals.sellingPrice}</td>
-                                            <td className={styles.currency}>{totals.couponOff}</td>
-                                            <td className={styles.currency}>{totals.courierCharge}</td>
-                                            <td className={styles.currency}>{totals.extraCharges}</td>
-                                            <td className={styles.currency}>{totals.totalCost}</td>
-                                            <td className={`${styles.currency} ${totals.profit >= 0 ? styles.positive : styles.negative}`}>
-                                                {totals.profit}
-                                            </td>
-                                            <td className={styles.currency}>{totals.totalRevenue}</td>
-                                        </tr>
-                                    )} */}
-                                        </tbody>
-                                    </table>
-
-                                    {productData.length === 0 && (
-                                        <div className={styles.noData}>
-                                            No products found for the selected time period.
-                                        </div>
-                                    )}
-                                </>
-                            )}
-                        </>
-                    )
-                }
-            </div>
-            <div className={styles.paginationContainer}>
-                <div className={styles.paginationText}>
-                    Showing <span>{currentPage}</span> of{" "}
-                    <span>{filter ? totalPages[filter] : totalPages.all}</span> Pages
-                </div>
-                <div className={styles.paginationControls}>
-                    <button
-                        disabled={currentPage === 1}
-                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
-                        className={styles.paginationButton}
-                    >
-                        <FaChevronLeft />
-                    </button>
-
-                    {Array.from({
-                        length: filter
-                            ? totalPages[filter]
-                            : totalPages.all
-                    }).map((_, idx) => (
-                        <button
-                            key={idx + 1}
-                            className={`${styles.paginationButton} ${idx + 1 === currentPage ? styles.paginationButtonActive : ''
-                                }`}
-                            onClick={() => setCurrentPage(idx + 1)}
-                        >
-                            {idx + 1}
+                    <button type="submit" className={ui.btn}>Search</button>
+                    {loadedSku && (
+                        <button type="button" className={cx(ui.btn, ui.btnLink)} onClick={clearSku}>
+                            <FiX size={16} aria-hidden="true" /> Show all
                         </button>
-                    ))}
+                    )}
+                </form>
 
-                    <button
-                        disabled={currentPage === (filter ? totalPages[filter] : totalPages.all)}
-                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
-                        className={styles.paginationButton}
-                    >
-                        <FaChevronRight />
-                    </button>
-                </div>
+                {productData === 'error' ? (
+                    <Empty title="Could not load products">Refresh the page to try again</Empty>
+                ) : (
+                    <div className={ui.tableWrap}>
+                        <table className={ui.table}>
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th className={ui.num}>MRP</th>
+                                    <th className={ui.num}>Selling price</th>
+                                    <th className={ui.num}>Product cost</th>
+                                    <th className={ui.num}>Courier</th>
+                                    <th className={ui.num}>Gateway fee</th>
+                                    <th className={ui.num}>Marketplace fee</th>
+                                    <th className={ui.num}>Affiliate</th>
+                                    <th className={ui.num}>Total cost</th>
+                                    <th className={ui.num}>Profit</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {productData === false
+                                    ? <SkeletonRows rows={5} cols={COLS} />
+                                    : rows.map((p) => <ProfitRow key={p.id} p={p} />)}
+                            </tbody>
+                        </table>
+                        {Array.isArray(productData) && rows.length === 0 && (
+                            <Empty icon={FiTrendingUp} title="No products yet">Upload a product to see its profit here</Empty>
+                        )}
+                    </div>
+                )}
             </div>
-            <div className={styles.footerNote}>
-                <p><strong>Formulas:</strong> Total Cost = Direct Price + Courier Charge + Extra Charges | Profit = (Selling Price - Coupon Off) - Total Cost | Total Revenue = Selling Price - Coupon Off</p>
-            </div>
-        </div >
+
+            <p className={ui.notice}>
+                Gateway fee is 2% of the selling price. Marketplace fee is ₹5 per order. Affiliate commission is the
+                category’s % of (selling price − product cost), only when affiliation is on. Profit = selling price −
+                (product cost + courier + gateway fee + marketplace fee + affiliate commission).
+            </p>
+        </div>
     );
 };
 

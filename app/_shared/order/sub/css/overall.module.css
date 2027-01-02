@@ -23,30 +23,30 @@
 .statValue {
     font-size: 1.5rem;
     font-weight: 600;
-    color: #2a6496;
+    color: var(--ui-accent);
     margin: 0;
 }
 
 .statLabel {
-    color: #666;
+    color: var(--ui-text-2);
     font-size: 0.9rem;
 }
 
 .pendingOrders {
-    border-top: 4px solid #f39c12;
+    border-top: 4px solid var(--ui-warning);
 }
 
 .trackedOrders {
-    border-top: 4px solid #3498db;
+    border-top: 4px solid var(--ui-accent);
 }
 
 .completedOrders {
-    border-top: 4px solid #2ecc71;
+    border-top: 4px solid var(--ui-success);
 }
 
 .cancelledOrders {
-    border-top: 4px solid #e74c3c;
+    border-top: 4px solid var(--ui-danger);
 }
 .rtoOrders {
-    border-top: 4px solid #e65100;
+    border-top: 4px solid var(--ui-warning);
 }

@@ -1,16 +1,17 @@
 /* Dashboard frame: sign-in form, sidebar, top bar. Shared by seller, brand and distributor. */
 
 .body {
-    --s-bg: #f7f8fa;
-    --s-surface: #ffffff;
-    --s-border: #e5e7eb;
-    --s-text: #111827;
-    --s-muted: #6b7280;
-    --s-faint: #9ca3af;
-    --s-accent: #2563eb;
-    --s-accent-soft: #eff6ff;
-    --s-hover: #f3f4f6;
-    --s-danger: #dc2626;
+    /* aliases of the dashboard tokens in styles/globals.css */
+    --s-bg: var(--ui-bg);
+    --s-surface: var(--ui-surface);
+    --s-border: var(--ui-border);
+    --s-text: var(--ui-text);
+    --s-muted: var(--ui-muted);
+    --s-faint: var(--ui-muted);
+    --s-accent: var(--ui-accent);
+    --s-accent-soft: var(--ui-accent-soft);
+    --s-hover: var(--ui-raised);
+    --s-danger: var(--ui-danger);
     --s-sidebar: 248px;
 
     background-color: var(--s-bg);
@@ -22,7 +23,7 @@
 }
 
 .body button {
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif !important;
+    font-family: inherit;
 }
 
 /* ───────── sign in ───────── */
@@ -47,9 +48,9 @@
     box-sizing: border-box;
     background: var(--s-surface);
     border: 1px solid var(--s-border);
-    border-radius: 14px;
+    border-radius: 12px;
     box-shadow: 0 8px 24px rgba(17, 24, 39, 0.06);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .authContainer * {
@@ -61,7 +62,7 @@
     color: var(--s-text);
     text-align: center;
     font-size: 22px;
-    font-weight: 650;
+    font-weight: 600;
 }
 
 .authForm {
@@ -78,13 +79,13 @@
 
 .label {
     font-weight: 500;
-    color: #374151;
+    color: var(--ui-text);
     font-size: 13.5px;
 }
 
 .input {
     padding: 11px 12px;
-    border: 1px solid #d1d5db;
+    border: 1px solid var(--ui-border-strong);
     border-radius: 8px;
     font-size: 15px;
     transition: border-color 0.15s, box-shadow 0.15s;
@@ -93,7 +94,7 @@
 .input:focus {
     outline: none;
     border-color: var(--s-accent);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    box-shadow: var(--ui-focus);
 }
 
 .errorMessage {
@@ -108,7 +109,7 @@
     gap: 8px;
     padding: 11px;
     background-color: var(--s-accent);
-    color: #fff;
+    color: var(--ui-surface);
     border: none;
     border-radius: 8px;
     font-size: 15px;
@@ -121,7 +122,7 @@
     margin: 16px 0 0;
     font-size: 14px;
     text-align: center;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 
 .applyNote a {
@@ -131,11 +132,11 @@
 }
 
 .submitBtn:hover {
-    background-color: #1d4ed8;
+    background-color: var(--ui-accent-hover);
 }
 
 .submitBtn:disabled {
-    background-color: #9ca3af;
+    background-color: var(--ui-border-strong);
     cursor: not-allowed;
 }
 
@@ -153,9 +154,9 @@
     display: grid;
     place-items: center;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     background: none;
-    color: #374151;
+    color: var(--ui-text);
     cursor: pointer;
     overflow: visible !important;
 }
@@ -175,7 +176,7 @@
     background: var(--s-surface);
     border-right: 1px solid var(--s-border);
     z-index: 40;
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .sidebar * {
@@ -195,11 +196,11 @@
     flex-shrink: 0;
     display: grid;
     place-items: center;
-    border-radius: 9px;
+    border-radius: 8px;
     background: var(--s-text);
-    color: #fff;
+    color: var(--ui-surface);
     font-size: 15px;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .brandText {
@@ -211,7 +212,7 @@
 
 .brandText strong {
     font-size: 14px;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--s-text);
     white-space: nowrap;
     overflow: hidden;
@@ -251,7 +252,7 @@
     border: none;
     border-radius: 8px;
     background: none;
-    color: #4b5563;
+    color: var(--ui-text-2);
     font-size: 13.5px;
     font-weight: 500;
     text-align: left;
@@ -293,9 +294,9 @@
     box-sizing: border-box;
     border-radius: 999px;
     background: var(--s-danger);
-    color: #fff;
+    color: var(--ui-surface);
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 20px;
     text-align: center;
 }
@@ -323,8 +324,8 @@
 }
 
 .logoutItem:hover {
-    background: #fef2f2;
-    color: #b91c1c;
+    background: var(--ui-danger-soft);
+    color: var(--ui-danger);
 }
 
 .logoutItem[aria-disabled='true'] {
@@ -359,13 +360,13 @@
     background: rgba(255, 255, 255, 0.9);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--s-border);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .topbarTitle {
     font-family: inherit !important;
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
     color: var(--s-text);
 }
 
@@ -387,12 +388,12 @@
     flex-wrap: wrap;
     gap: 8px 12px;
     padding: 10px 24px;
-    background: #fff7e6;
-    border-bottom: 1px solid #f3d9a4;
-    color: #7a4b00;
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--ui-warning-soft);
+    border-bottom: 1px solid color-mix(in srgb, var(--ui-warning) 24%, var(--ui-surface));
+    color: var(--ui-warning);
+    font-family: inherit;
     font-size: 13.5px;
-    font-weight: 550;
+    font-weight: 500;
 }
 
 .vacationBar span {
@@ -405,16 +406,16 @@
     align-items: center;
     gap: 6px;
     padding: 5px 12px;
-    border: 1px solid #e0b860;
+    border: 1px solid var(--ui-warning);
     border-radius: 6px;
-    background: #fff;
-    color: #7a4b00;
+    background: var(--ui-surface);
+    color: var(--ui-warning);
     font: inherit;
     cursor: pointer;
 }
 
 .vacationOff:hover:not(:disabled) {
-    background: #fff1d1;
+    background: var(--ui-warning-soft);
 }
 
 .vacationOff:focus-visible {
@@ -445,7 +446,7 @@
     padding: 0 12px;
     background: var(--s-surface);
     border-bottom: 1px solid var(--s-border);
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .mbTitle {
@@ -453,7 +454,7 @@
     min-width: 0;
     font-family: inherit !important;
     font-size: 15px;
-    font-weight: 650;
+    font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -467,7 +468,7 @@
     height: 8px;
     border-radius: 50%;
     background: var(--s-danger);
-    border: 2px solid #fff;
+    border: 2px solid var(--ui-surface);
 }
 
 @media only screen and (max-width: 768px) {
@@ -536,11 +537,11 @@
     max-width: 440px;
     margin: 12vh auto 0;
     padding: 28px;
-    background: #fff;
+    background: var(--ui-surface);
     border: 1px solid var(--s-border);
     border-radius: 12px;
     text-align: center;
-    font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: inherit;
 }
 
 .wrongRole * {
@@ -563,7 +564,7 @@
     padding: 10px 18px;
     border-radius: 8px;
     background: var(--s-accent);
-    color: #fff;
+    color: var(--ui-surface);
     font-weight: 600;
     text-decoration: none;
 }

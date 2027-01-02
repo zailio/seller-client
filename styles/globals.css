@@ -1,80 +1,82 @@
+/* Dashboard-wide design tokens (seller / brand / distributor). Every screen reads these,
+   directly as var(--ui-*) or through the aliases in app/_shared/ui/ui.module.css and
+   app/_dashboard/shell.module.css. Grey surfaces, one blue accent, muted status colors. */
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --ui-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --ui-bg: #f7f7f8;            /* page */
+  --ui-surface: #ffffff;       /* cards, panels, inputs */
+  --ui-raised: #f4f4f5;        /* hover rows, table heads, soft fills */
+  --ui-border: #e7e7ea;        /* hairlines */
+  --ui-border-strong: #d4d4d8; /* inputs, secondary buttons */
+
+  --ui-text: #18181b;          /* primary */
+  --ui-text-2: #52525b;        /* secondary */
+  --ui-muted: #71717a;         /* meta, captions, icons */
+
+  --ui-accent: #2563eb;
+  --ui-accent-hover: #1d4ed8;
+  --ui-accent-soft: #eff4ff;
+  --ui-focus: 0 0 0 3px rgba(37, 99, 235, 0.16);
+
+  --ui-success: #15803d;
+  --ui-success-soft: #f0fdf4;
+  --ui-warning: #b45309;
+  --ui-warning-soft: #fffbeb;
+  --ui-danger: #b91c1c;
+  --ui-danger-soft: #fef2f2;
+
+  --ui-r-sm: 6px;              /* tags, small buttons */
+  --ui-r: 8px;                 /* inputs, buttons, rows */
+  --ui-r-card: 12px;           /* cards, panels, dialogs */
+
+  --ui-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+  --ui-shadow-float: 0 8px 24px rgba(24, 24, 27, 0.08);
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 body {
-  background: #FAFDFF;
+  background: var(--ui-bg);
+  color: var(--ui-text);
   user-select: none;
   -webkit-user-select: none;
   -moz-user-select: none;
   -ms-user-select: none;
   margin: 0;
-  font-family: "Nunito", sans-serif;
-  /* Use Nunito */
+  font-family: var(--ui-font);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-@font-face {
-  font-family: "cabin";
-  src: url("/fonts/Cabin-Regular.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "c800";
-  src: url("/fonts/C800.ttf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-}
-
-
-@font-face {
-  font-family: "zag";
-  src: url("/fonts/Zag Regular.otf") format("truetype");
-  font-weight: normal;
-  font-style: normal;
-}
-
-
-@font-face {
-  font-family: "gaeilgeKids";
-  src: url("/fonts/GaeilgeKids.otf") format("opentype");
-  font-weight: normal;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: "gaboed";
-  src: url("/fonts/GABOED Thin.otf") format("opentype");
-  font-weight: 400;
-  letter-spacing: 1px;
-  font-style: normal;
-}
-
 p,
-span {
-  font-family: "cabin", sans-serif;
-}
-
-div {
-  font-family: "baars", sans-serif;
+span,
+div,
+h1,
+h3,
+h4,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 del,
 h2 {
-  font-family: "gaeilgeKids", sans-serif;
-  text-transform: uppercase;
+  font-family: inherit;
   font-size: 14px;
   margin: 0;
 }
 
 h4 {
-  font-family: "zag", sans-serif;
-  letter-spacing: 0.3px;
+  font-family: inherit;
   margin: 5px 0;
 }
 
 button,
 button * {
-  font-family: "gaboed", sans-serif !important;
+  font-family: inherit;
   max-width: 100%;
   overflow: hidden;
   white-space: nowrap;

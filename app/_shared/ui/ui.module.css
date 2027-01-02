@@ -3,28 +3,30 @@
    the existing seller pages (slate text, blue accent, 8px radius, light surfaces). */
 
 .page {
-    --border: #e5e7eb;
-    --border-strong: #d1d5db;
-    --text: #1f2328;
-    --muted: #6b7280;
-    --faint: #9ca3af;
-    --accent: #2563eb;
-    --accent-soft: #eff6ff;
-    --surface: #ffffff;
-    --surface-soft: #f9fafb;
-    --success: #15803d;
-    --success-soft: #f0fdf4;
-    --warning: #b45309;
-    --warning-soft: #fffbeb;
-    --danger: #b91c1c;
-    --danger-soft: #fef2f2;
-    --info: #1d4ed8;
-    --info-soft: #eff6ff;
+    /* aliases of the dashboard tokens in styles/globals.css */
+    --border: var(--ui-border);
+    --border-strong: var(--ui-border-strong);
+    --text: var(--ui-text);
+    --text-2: var(--ui-text-2);
+    --muted: var(--ui-muted);
+    --faint: var(--ui-muted);
+    --accent: var(--ui-accent);
+    --accent-soft: var(--ui-accent-soft);
+    --surface: var(--ui-surface);
+    --surface-soft: var(--ui-raised);
+    --success: var(--ui-success);
+    --success-soft: var(--ui-success-soft);
+    --warning: var(--ui-warning);
+    --warning-soft: var(--ui-warning-soft);
+    --danger: var(--ui-danger);
+    --danger-soft: var(--ui-danger-soft);
+    --info: var(--ui-accent);
+    --info-soft: var(--ui-accent-soft);
 
     margin: 0 auto;
     padding: 24px 24px 64px;
     color: var(--text);
-    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    font-family: var(--ui-font);
     font-size: 14px;
     line-height: 1.5;
 }
@@ -54,12 +56,6 @@
     letter-spacing: normal;
 }
 
-/* section titles keep their small-caps look */
-.page h4.sectionTitle {
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
 /* ───────── header ───────── */
 
 .header {
@@ -74,7 +70,7 @@
 .title {
     margin: 0;
     font-size: 22px;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: -0.01em;
     display: flex;
     align-items: center;
@@ -107,7 +103,7 @@
     background: var(--surface);
     color: var(--text);
     font-size: 13.5px;
-    font-weight: 550;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
     transition: background 0.15s, border-color 0.15s;
@@ -125,16 +121,16 @@
 .btnPrimary {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .btnPrimary:hover {
-    background: #1d4ed8;
+    background: var(--ui-accent-hover);
 }
 
 .btnDanger {
     color: var(--danger);
-    border-color: #fecaca;
+    border-color: color-mix(in srgb, var(--ui-danger) 24%, var(--ui-surface));
 }
 
 .btnDanger:hover {
@@ -153,7 +149,7 @@
     padding: 0;
     height: auto;
     color: var(--accent);
-    font-weight: 550;
+    font-weight: 500;
     cursor: pointer;
 }
 
@@ -186,7 +182,7 @@
 .card {
     padding: 14px 16px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--surface);
     min-width: 0;
 }
@@ -202,7 +198,7 @@
     display: block;
     margin-top: 4px;
     font-size: 22px;
-    font-weight: 650;
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -218,15 +214,14 @@
 }
 
 .cardAccent {
-    border-color: #bfdbfe;
-    background: linear-gradient(180deg, #f8fbff, #fff);
+    border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 /* ───────── panels ───────── */
 
 .panel {
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--surface);
     margin-bottom: 20px;
     min-width: 0;
@@ -245,7 +240,7 @@
 .panelTitle {
     margin: 0;
     font-size: 15px;
-    font-weight: 620;
+    font-weight: 600;
 }
 
 .panelBody {
@@ -343,7 +338,7 @@
 .field > span {
     color: var(--muted);
     font-size: 12px;
-    font-weight: 550;
+    font-weight: 500;
 }
 
 .field .select {
@@ -369,7 +364,7 @@
     background: var(--surface);
     color: var(--muted);
     font-size: 12.5px;
-    font-weight: 550;
+    font-weight: 500;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -383,11 +378,11 @@
 .chipActive {
     background: var(--text);
     border-color: var(--text);
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .chipActive:hover {
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .chipCount {
@@ -412,7 +407,7 @@
     background: none;
     color: var(--muted);
     font-size: 14px;
-    font-weight: 560;
+    font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
     display: inline-flex;
@@ -447,7 +442,7 @@
     background: var(--danger-soft);
     color: var(--danger);
     font-size: 11.5px;
-    font-weight: 650;
+    font-weight: 600;
     display: inline-grid;
     place-items: center;
 }
@@ -475,9 +470,7 @@
     border-bottom: 1px solid var(--border);
     color: var(--muted);
     font-size: 11.5px;
-    font-weight: 650;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
+    font-weight: 600;
     text-align: left;
     white-space: nowrap;
 }
@@ -498,7 +491,7 @@
 }
 
 .rowClickable:hover td {
-    background: #fafbff;
+    background: var(--ui-bg);
 }
 
 .rowSelected td {
@@ -545,7 +538,7 @@
 
 .cellTitle {
     display: block;
-    font-weight: 560;
+    font-weight: 500;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -561,18 +554,18 @@
 }
 
 .mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-family: var(--ui-mono) !important;
     font-size: 12.5px;
 }
 
 .positive {
     color: var(--success);
-    font-weight: 620;
+    font-weight: 600;
 }
 
 .negative {
     color: var(--danger);
-    font-weight: 620;
+    font-weight: 600;
 }
 
 .mutedText {
@@ -589,7 +582,7 @@
     padding: 0 8px;
     border-radius: 999px;
     font-size: 11.5px;
-    font-weight: 620;
+    font-weight: 600;
     white-space: nowrap;
     background: var(--surface-soft);
     color: var(--muted);
@@ -599,25 +592,25 @@
 .success {
     background: var(--success-soft);
     color: var(--success);
-    border-color: #bbf7d0;
+    border-color: color-mix(in srgb, var(--ui-success) 24%, var(--ui-surface));
 }
 
 .warning {
     background: var(--warning-soft);
     color: var(--warning);
-    border-color: #fde68a;
+    border-color: color-mix(in srgb, var(--ui-warning) 24%, var(--ui-surface));
 }
 
 .danger {
     background: var(--danger-soft);
     color: var(--danger);
-    border-color: #fecaca;
+    border-color: color-mix(in srgb, var(--ui-danger) 24%, var(--ui-surface));
 }
 
 .info {
     background: var(--info-soft);
     color: var(--info);
-    border-color: #bfdbfe;
+    border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
 }
 
 .neutral {}
@@ -672,9 +665,7 @@
     margin: 0 0 10px;
     color: var(--muted);
     font-size: 11.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-weight: 600;
 }
 
 .kv {
@@ -721,7 +712,7 @@
     border-bottom: none;
     border-top: 2px solid var(--text);
     padding-top: 10px;
-    font-weight: 700;
+    font-weight: 600;
     font-size: 15px;
 }
 
@@ -737,8 +728,8 @@
 
 .noticeWarn {
     background: var(--warning-soft);
-    border-color: #fde68a;
-    color: #92400e;
+    border-color: color-mix(in srgb, var(--ui-warning) 24%, var(--ui-surface));
+    color: var(--ui-warning);
 }
 
 /* ───────── states ───────── */
@@ -757,7 +748,7 @@
 .emptyTitle {
     display: block;
     color: var(--text);
-    font-weight: 620;
+    font-weight: 600;
     font-size: 15px;
     margin-bottom: 4px;
 }
@@ -794,8 +785,8 @@
     gap: 10px;
     padding: 10px 16px;
     background: var(--text);
-    color: #fff;
-    border-radius: 10px 10px 0 0;
+    color: var(--ui-surface);
+    border-radius: 12px 12px 0 0;
     flex-wrap: wrap;
 }
 
@@ -803,7 +794,7 @@
     height: 30px;
     background: rgba(255, 255, 255, 0.1);
     border-color: rgba(255, 255, 255, 0.25);
-    color: #fff;
+    color: var(--ui-surface);
 }
 
 .bulkBar .btn:hover {
@@ -852,11 +843,11 @@
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    background: #e0e7ff;
-    color: #3730a3;
+    background: var(--ui-accent-soft);
+    color: var(--ui-accent);
     display: grid;
     place-items: center;
-    font-weight: 700;
+    font-weight: 600;
     flex-shrink: 0;
     overflow: hidden;
     font-size: 14px;
@@ -901,7 +892,7 @@
     display: block;
     color: var(--info);
     font-size: 11.5px;
-    font-weight: 620;
+    font-weight: 600;
     margin-bottom: 2px;
 }
 
@@ -920,8 +911,7 @@
 }
 
 .stars {
-    color: #f59e0b;
-    letter-spacing: 1px;
+    color: var(--ui-warning);
     font-size: 13px;
 }
 

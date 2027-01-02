@@ -46,15 +46,15 @@ export default function Reason({
             const result = await res.json();
             if (result.data.status) {
                 addNotification({
-                    h2: 'Order removed!',
-                    desc: 'order has been removed',
+                    h2: 'Order removed',
+                    desc: 'The order has been removed',
                     tag: 'error',
                 });
             } else throw Error('error');
         } catch (e) {
             addNotification({
-                h2: 'Error!',
-                desc: 'there was a problem with your order',
+                h2: 'Could not remove the order',
+                desc: 'Please try again',
                 tag: 'error',
             });
             console.log(e);

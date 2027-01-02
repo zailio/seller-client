@@ -37,10 +37,10 @@
     max-height: 82vh;
     overflow: hidden;
     z-index: 1001;
-    background-color: #f7f7f9;
+    background-color: var(--ui-raised);
     padding: 10px;
-    border-radius: 20px;
-    border: 1px solid #ececec;
+    border-radius: 16px;
+    border: 1px solid var(--ui-border);
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
@@ -85,15 +85,15 @@
 
 .commonTopPopUp:hover {
     transform: scale(1.06);
-    background-color: #ffffff;
+    background-color: var(--ui-surface);
 }
 
 .closePopUp {
-    color: #DC3545;
+    color: var(--ui-danger);
 }
 
 .copyPopUp {
-    color: #4338ca;
+    color: var(--ui-accent);
     padding: 2px;
 }
 
@@ -103,7 +103,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    border-radius: 10px;
+    border-radius: 12px;
     padding-right: 4px;
 }
 
@@ -116,24 +116,24 @@
 }
 
 .popUpDatas::-webkit-scrollbar-thumb {
-    background: #d0d0d5;
+    background: var(--ui-border-strong);
     border-radius: 999px;
 }
 
 .popUpDatas::-webkit-scrollbar-thumb:hover {
-    background: #b8b8bf;
+    background: var(--ui-border-strong);
 }
 
 .popUpHead {
     margin: 3px 0;
-    color: #666;
+    color: var(--ui-text-2);
     font-size: 15px;
 }
 
 .popUpData {
-    background-color: #fff;
-    border: 1px solid #e2e2e5;
-    border-radius: 10px;
+    background-color: var(--ui-surface);
+    border: 1px solid var(--ui-border);
+    border-radius: 12px;
     width: 100%;
     display: flex;
     align-items: center;
@@ -154,20 +154,20 @@
 .productData {
     display: flex;
     gap: 10px;
-    border: 1px solid #e2e2e5;
+    border: 1px solid var(--ui-border);
     overflow: hidden;
     width: 100%;
-    border-radius: 11px;
+    border-radius: 12px;
     padding: 5px;
-    background-color: #fff;
+    background-color: var(--ui-surface);
     box-sizing: border-box;
 }
 
 .imgPart {
     width: 30%;
     aspect-ratio: 1 / 1;
-    border: 1px solid #e2e2e5;
-    border-radius: 7px;
+    border: 1px solid var(--ui-border);
+    border-radius: 8px;
     overflow: hidden;
     flex-shrink: 0;
 }
@@ -195,16 +195,16 @@
 .popUpTable {
     border-collapse: collapse;
     width: 100%;
-    border-radius: 10px;
+    border-radius: 12px;
     margin: 5px 0;
-    background-color: #fff;
+    background-color: var(--ui-surface);
     overflow: hidden;
 }
 
 .popUpTable th,
 .popUpTable td {
-    color: #222;
-    border: 1px solid #e2e2e5;
+    color: var(--ui-text);
+    border: 1px solid var(--ui-border);
     text-align: center;
     padding: 6px 8px;
 }
@@ -221,7 +221,7 @@
 
 .timelineUpdated {
     font-size: 11px;
-    color: #888;
+    color: var(--ui-muted);
 }
 
 .timeline {
@@ -250,11 +250,11 @@
     top: 26px;
     bottom: 0;
     width: 2px;
-    background: #d8d8d8;
+    background: var(--ui-border-strong);
 }
 
 .timelineStepCompleted:not(:last-child)::before {
-    background: #4CAF50;
+    background: var(--ui-success);
 }
 
 .timelineIcon {
@@ -265,26 +265,26 @@
     display: grid;
     place-content: center;
     font-size: 12px;
-    background: #fff;
-    border: 2px solid #d8d8d8;
-    color: #b0b0b0;
+    background: var(--ui-surface);
+    border: 2px solid var(--ui-border-strong);
+    color: var(--ui-muted);
     z-index: 1;
 }
 
 .timelineStepCompleted .timelineIcon {
-    border-color: #4CAF50;
-    color: #4CAF50;
+    border-color: var(--ui-success);
+    color: var(--ui-success);
 }
 
 .timelineStepActive .timelineIcon {
-    border-color: #4338ca;
-    color: #4338ca;
-    background: #eef2ff;
+    border-color: var(--ui-accent);
+    color: var(--ui-accent);
+    background: var(--ui-accent-soft);
 }
 
 .timelineStepPending .timelineIcon {
-    border-color: #d8d8d8;
-    color: #c2c2c2;
+    border-color: var(--ui-border-strong);
+    color: var(--ui-muted);
 }
 
 .timelineBody {
@@ -297,15 +297,15 @@
     display: block;
     font-size: 13px;
     font-weight: 600;
-    color: #333;
+    color: var(--ui-text);
 }
 
 .timelineStepPending .timelineTitle {
-    color: #999;
+    color: var(--ui-muted);
 }
 
 .timelineStepActive .timelineTitle {
-    color: #4338ca;
+    color: var(--ui-accent);
 }
 
 .timelineEvents {
@@ -320,21 +320,21 @@
 .timelineEvent {
     font-size: 12px;
     line-height: 1.4;
-    color: #666;
-    background: #fff;
-    border: 1px solid #eee;
+    color: var(--ui-text-2);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-border);
     border-radius: 8px;
     padding: 5px 8px;
     user-select: text;
 }
 
 .timelineEvent strong {
-    color: #333;
+    color: var(--ui-text);
 }
 
 .timelineStepActive .timelineEvent:last-child {
-    border-color: #c7d2fe;
-    background: #eef2ff;
+    border-color: color-mix(in srgb, var(--ui-accent) 24%, var(--ui-surface));
+    background: var(--ui-accent-soft);
 }
 
 /* ---------- responsive ---------- */

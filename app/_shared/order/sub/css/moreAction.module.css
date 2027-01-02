@@ -6,7 +6,7 @@
     width: 13rem;
     background-color: white;
     border-radius: 0.25rem;
-    border: 1px solid #e5e7eb;
+    border: 1px solid var(--ui-border);
     z-index: 10;
 }
 
@@ -15,19 +15,19 @@
     align-items: center;
     width: 100%;
     padding: 0.5rem 1rem;
-    color: #374151;
+    color: var(--ui-text);
     background-color: transparent;
     border: none;
     cursor: pointer;
 }
 
 .moreActionsOption:hover {
-    background-color: #f3f4f6;
+    background-color: var(--ui-raised);
 }
 
 .moreActionsIcon {
     margin-right: 0.5rem;
-    color: #6b7280;
+    color: var(--ui-muted);
 }
 .flexBtn {
     display: flex;
