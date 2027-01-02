@@ -14,8 +14,6 @@
 // Payouts: one row per payout day (orders count, amount). Clicking a day opens a right
 // drawer with short info about each order in it. Lives in ./payouts.js (sample data
 // until POST /seller/payouts exists).
-//
-// Backend contract: wallet-payouts-api.txt (project root).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
     FiCreditCard, FiArrowDownLeft, FiArrowUpRight, FiClock, FiSend, FiRefreshCw, FiInfo,

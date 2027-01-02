@@ -14,6 +14,7 @@ import { ITEMS } from './items';
 import { ROLES, isRole, dashboardUrl } from './roles';
 import NotificationBell from './NotificationBell';
 import { useNotificationSummary } from './notifications';
+import { useVacationMode } from './vacation';
 import { parseRoute, detectBasePath, currentSegments, buildPath } from './route';
 
 import FullPageLoading from '../../components/FullPageLoading';
@@ -66,6 +67,8 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [warehouse, setWareHouse] = useState(result?.data?.warehouse);
     const [store, setStore] = useState(result?.data?.store || false);
+    // Vacation mode: shared by the top banner and Profile → Vacation mode.
+    const vacation = useVacationMode({ auth: result?.auth, session, initial: result?.data?.seller?.vacation_mode });
 
     // CDN token for direct reel uploads (data.cdn from /seller/login; null = feature off).
     // Memory / React state only — never cookies, storage, URLs or logs.
@@ -243,6 +246,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
                 setAccountRole(isRole(data.data.account_type) ? data.data.account_type : 'seller');
                 setWareHouse(data.data.warehouse);
                 setStore(data.data.store);
+                vacation.receive(data.data.seller?.vacation_mode);
             } else {
                 setErrors(data?.data?.message || data?.message || 'Invalid credentials');
             }
@@ -282,6 +286,11 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
         } catch (_) { /* ignore */ }
         setLoggingOut(false);
         endLocalSession();
+    };
+
+    const turnOffVacation = async () => {
+        const ok = await vacation.save(false);
+        if (!ok) addNotification({ h2: 'Not saved', desc: 'Could not change vacation mode. Please try again.', tag: 'error' });
     };
 
     const confirmLogout = () => genAlert({
@@ -387,7 +396,7 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
             case 'analytics':
                 return <ProductAnalytics auth={result?.auth} session={session} />;
             case 'profile':
-                return <SellerProfileEdit {...common} subTab={sub} onSubTabChange={setSubTab} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} store={store} setStore={setStore} />;
+                return <SellerProfileEdit {...common} subTab={sub} onSubTabChange={setSubTab} genAlert={genAlert} formData={formData} setFormData={setFormData} onLogout={logout} store={store} setStore={setStore} vacation={vacation} />;
             default:
                 return <SupportCenter {...common} genAlert={genAlert} formData={formData} setFormData={setFormData} />;
         }
@@ -503,6 +512,14 @@ export default function DashboardShell({ result, role, nav, renderRoleView, init
                                 <span className={styles.roleChip}>{meta.label}</span>
                                 <NotificationBell auth={result.auth} session={session} summary={notif} onNavigate={navigate} onViewAll={openNotifications} />
                             </div>
+                            {vacation.on && (
+                                <div className={styles.vacationBar} role="status">
+                                    <span>Vacation mode is on. Customers can&apos;t order from you.</span>
+                                    <button type="button" className={styles.vacationOff} onClick={turnOffVacation} disabled={vacation.saving}>
+                                        {vacation.saving && <Spinner />} Turn off
+                                    </button>
+                                </div>
+                            )}
                             {renderView()}
                         </main>
                     </div>

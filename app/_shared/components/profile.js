@@ -1,11 +1,11 @@
 'use client';
 
 // Seller profile: account details, the public store info (description, business details,
-// location, hours — shown on aajteq.com/store-info/<id>), privacy and sessions.
+// location, hours — shown on aajteq.com/store-info/<id>), vacation mode and sessions.
 // Notifications live in the top-bar bell, so there is no notifications tab here.
 import { useEffect, useMemo, useState } from 'react';
 import {
-  FiUser, FiShoppingBag, FiLock, FiShield, FiExternalLink, FiCopy, FiCamera,
+  FiUser, FiShoppingBag, FiSun, FiShield, FiExternalLink, FiCopy, FiCamera,
   FiCheckCircle, FiXCircle, FiMapPin, FiClock, FiBriefcase, FiFileText,
 } from 'react-icons/fi';
 import ui from '../ui/ui.module.css';
@@ -17,7 +17,7 @@ import config from '../../../utils/config';
 const TABS = [
   { key: 'profile', label: 'Profile', icon: FiUser },
   { key: 'store', label: 'Store info', icon: FiShoppingBag },
-  { key: 'privacy', label: 'Privacy', icon: FiLock },
+  { key: 'vacation', label: 'Vacation mode', icon: FiSun },
   { key: 'security', label: 'Security', icon: FiShield },
 ];
 
@@ -86,9 +86,11 @@ const DOMAIN_STATE = {
 export default function SellerProfile({
   auth, session, addNotification, genAlert, formData, setFormData, onLogout, store, setStore,
   subTab, onSubTabChange, // tab from the URL (/profile/security)
+  vacation, // shared vacation-mode state from the dashboard (app/_dashboard/vacation.js)
 }) {
   const creds = useMemo(() => ({ auth, session }), [auth, session]);
-  const urlTab = TABS.some((t) => t.key === subTab) ? subTab : 'profile';
+  const wantedTab = subTab === 'privacy' ? 'vacation' : subTab; // old /profile/privacy links
+  const urlTab = TABS.some((t) => t.key === wantedTab) ? wantedTab : 'profile';
   const [tab, setTabState] = useState(urlTab);
   useEffect(() => { setTabState(urlTab); }, [urlTab]);
   const setTab = (key) => { setTabState(key); onSubTabChange?.(key); };
@@ -98,7 +100,6 @@ export default function SellerProfile({
   const [dom, setDom] = useState(0);
   const [domain, setDomain] = useState('');
   const [savedDomain, setSavedDomain] = useState('');
-  const [visibility, setVisibility] = useState('publicAccount');
   const [revokingAll, setRevokingAll] = useState(false);
 
   // store info
@@ -124,7 +125,7 @@ export default function SellerProfile({
         setDomain(sub);
         setSavedDomain(sub);
         setFormData(result.data.data);
-        setVisibility(result.data.account_isibility || 'publicAccount');
+        vacation?.receive(result.data.vacation_mode);
         if (result.data.seller_id) setSellerId(result.data.seller_id);
       } catch (e) {
         console.log(e);
@@ -341,46 +342,28 @@ export default function SellerProfile({
     }
   };
 
-  /* ───────── privacy & security ───────── */
+  /* ───────── vacation mode & security ───────── */
 
-  const changeVisibility = (next) => {
-    if (next === visibility) return;
-    const previous = visibility;
-    const toPrivate = next === 'privateAccount';
-    setVisibility(next);
+  const changeVacation = (next) => {
+    if (!vacation || !vacation.loaded || vacation.saving || next === vacation.on) return;
+    const save = async () => {
+      const ok = await vacation.save(next);
+      if (!ok) addNotification({ h2: 'Not saved', desc: 'Could not change vacation mode. Please try again.', tag: 'error' });
+    };
+    if (!next) { save(); return; }
     genAlert({
-      title: toPrivate ? 'Make your account private?' : 'Make your account public?',
-      message: toPrivate ? (
+      title: 'Turn on vacation mode?',
+      message: (
         <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-          <li>Only approved followers see your profile and products.</li>
-          <li>New visitors must request to follow you.</li>
-          <li>Your products stop appearing in public search.</li>
-        </ul>
-      ) : (
-        <ul style={{ margin: '8px 0 0', paddingLeft: 18 }}>
-          <li>Anyone can see your profile and products.</li>
-          <li>Your products appear in public search.</li>
+          <li>Your products will show as unavailable.</li>
+          <li>Customers can&apos;t place new orders.</li>
+          <li>Orders you already have must still be shipped.</li>
         </ul>
       ),
-      confirmText: toPrivate ? 'Make private' : 'Make public',
+      confirmText: 'Turn on',
       cancelText: 'Cancel',
       block: true,
-      onClose: () => setVisibility(previous),
-      onConfirm: async () => {
-        try {
-          const res = await fetch(`${config.SERVER_URL}/seller/change-account-type`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${auth}` },
-            body: JSON.stringify({ session_id: session, update: next }),
-          });
-          const response = await res.json();
-          if (!response?.data?.status) throw new Error('failed');
-          addNotification({ h2: 'Saved', desc: toPrivate ? 'Your account is now private.' : 'Your account is now public.' });
-        } catch (_) {
-          setVisibility(previous);
-          addNotification({ h2: 'Not saved', desc: 'Could not change the account visibility. Please try again.', tag: 'error' });
-        }
-      },
+      onConfirm: save,
     });
   };
 
@@ -652,28 +635,27 @@ export default function SellerProfile({
         </form>
       )}
 
-      {/* Privacy */}
-      {tab === 'privacy' && (
+      {/* Vacation mode */}
+      {tab === 'vacation' && (
         <section className={ui.panel}>
           <div className={ui.panelHead}>
             <div>
-              <h3 className={ui.panelTitle}>Account visibility</h3>
-              <p className={styles.hint}>Who can see your profile and products.</p>
+              <h3 className={ui.panelTitle} id="vacation-title">Vacation mode</h3>
+              <p className={styles.hint} id="vacation-hint">
+                Going away? Customers can still see your products but can&apos;t order until you turn this off.
+              </p>
+              {!vacation?.loaded && (
+                <p className={styles.hint}>{loading ? 'Loading…' : 'Could not load vacation mode. Reload the page to try again.'}</p>
+              )}
             </div>
-          </div>
-          <div className={cx(ui.panelBody, styles.choices)}>
-            {[
-              ['publicAccount', 'Public', 'Anyone can see your profile and products. Recommended for selling.'],
-              ['privateAccount', 'Private', 'Only followers you approve can see your profile and products.'],
-            ].map(([value, title, text]) => (
-              <label key={value} className={styles.choice} data-checked={visibility === value}>
-                <input type="radio" name="visibility" checked={visibility === value} onChange={() => changeVisibility(value)} />
-                <span>
-                  <strong>{title}</strong>
-                  <small>{text}</small>
-                </span>
-              </label>
-            ))}
+            <Switch
+              checked={Boolean(vacation?.on)}
+              disabled={!vacation?.loaded || vacation?.saving}
+              busy={vacation?.saving}
+              onChange={changeVacation}
+              labelledBy="vacation-title"
+              describedBy="vacation-hint"
+            />
           </div>
         </section>
       )}
@@ -705,6 +687,29 @@ function Field({ label, htmlFor, help, wide, children }) {
       {children}
       {help && <small className={styles.help}>{help}</small>}
     </div>
+  );
+}
+
+// A real switch: a <button role="switch"> (Space / Enter toggle it, it takes focus).
+function Switch({ checked, disabled, busy, onChange, labelledBy, describedBy }) {
+  return (
+    <span className={styles.toggle}>
+      {busy && <Spinner />}
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-labelledby={labelledBy}
+        aria-describedby={describedBy}
+        aria-busy={busy || undefined}
+        disabled={disabled}
+        className={styles.switchBtn}
+        onClick={() => onChange(!checked)}
+      >
+        <span className={styles.track} aria-hidden="true" />
+      </button>
+      <span aria-hidden="true">{checked ? 'On' : 'Off'}</span>
+    </span>
   );
 }
 

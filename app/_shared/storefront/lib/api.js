@@ -1,5 +1,5 @@
 // Storefront persistence layer.
-//   SERVER mode -> Express endpoints documented in docs/BACKEND_API.md
+//   SERVER mode -> Express endpoints on the API server
 //   LOCAL  mode -> automatic fallback (backend not deployed yet / demo): draft + published copies
 //                  live in this browser's localStorage so the Studio is fully usable.
 

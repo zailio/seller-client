@@ -260,42 +260,33 @@
     font-size: 12.5px;
 }
 
-/* ───────── privacy choices ───────── */
+/* ───────── vacation mode switch ───────── */
 
-.choices {
-    display: grid;
-    gap: 10px;
-}
-
-.choice {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
+.switchBtn {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: none;
     cursor: pointer;
+    border-radius: 999px;
 }
 
-.choice[data-checked='true'] {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+.switchBtn[aria-checked='true'] .track {
+    background: var(--accent);
 }
 
-.choice input {
-    margin-top: 3px;
-    accent-color: var(--accent);
+.switchBtn[aria-checked='true'] .track::after {
+    transform: translateX(14px);
 }
 
-.choice span {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+.switchBtn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
-.choice small {
-    color: var(--muted);
-    font-size: 12.5px;
+.switchBtn:disabled {
+    cursor: default;
+    opacity: 0.55;
 }
 
 /* ───────── sticky save bar (store info) ───────── */

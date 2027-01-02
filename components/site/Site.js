@@ -18,6 +18,7 @@ export function SiteShell({ rc, children, previewBar = false }) {
       <div className={s.store}>
         {previewBar && <div className={s.previewBar} role="status">Preview of unpublished changes · only you can see this link</div>}
         <a className={s.skip} href="#main">Skip to content</a>
+        {rc.vacation && <div className={s.vacationBar} role="status">We&apos;re on a break. You can browse, but ordering is paused.</div>}
         <Announcement rc={rc} />
         <Header rc={rc} themeStyle={vars} />
         <main id="main" className={s.main}>{children}</main>

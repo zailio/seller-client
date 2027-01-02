@@ -11,7 +11,7 @@ import styles from './payouts.module.css';
 /* ------------------------------------------------------------------ */
 /* MOCK DATA — Payouts tab of Wallet | Payouts                         */
 /* One payout per day. Replace `api.getPayouts` with the real          */
-/*   POST /seller/payouts   (see wallet-payouts-api.txt)               */
+/*   POST /seller/payouts                                              */
 /* and keep the row shape below.                                       */
 /*                                                                     */
 /* Row shape (after build()):                                          */

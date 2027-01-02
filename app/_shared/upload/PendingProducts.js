@@ -9,7 +9,7 @@ import { Badge, Drawer, Empty, Pager, SkeletonRows, Spinner, Thumb, cx, useDebou
 import { fieldLabel } from './fields';
 
 // Products the seller submitted that are still waiting for (or failed) admin approval.
-// Every amount comes from the server (POST /seller/products/pending — see needed-api.txt),
+// Every amount comes from the server (POST /seller/products/pending),
 // so this list always matches what the customer will actually pay once it goes live.
 // Changes to a live product are here too (status "pending", is_update: true, changed_fields):
 // the live product stays as it is until approved. A rejected update is not listed — the seller

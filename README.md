@@ -43,7 +43,7 @@ Crawlers never carry the `AUTH-T` cookie, so each subdomain's public, indexable 
 - **Templates** – 6 starting looks (Aurora, Boutique, Midnight, Fresh, Bold, Luxe).
 - Desktop / tablet / mobile preview, undo / redo (Ctrl+Z / Ctrl+Shift+Z), autosave drafts, Ctrl+S, full-screen preview, Publish.
 
-The config is one JSON document (see `app/_shared/storefront/lib/schema.js`). The renderer in `app/_shared/storefront/renderer/` has no seller-panel dependencies — copy it into the customer app to render published shops. Backend contract: `docs/BACKEND_API.md`.
+The config is one JSON document (see `app/_shared/storefront/lib/schema.js`). The renderer in `app/_shared/storefront/renderer/` has no seller-panel dependencies — copy it into the customer app to render published shops.
 
 ## Other
 - `npm run build:obfuscated` builds with JS obfuscation (`OBFUSCATE=1`).

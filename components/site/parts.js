@@ -83,7 +83,7 @@ export function ProductCard({ rc, product, eager = false, list = false }) {
       {...fieldAttrs(rc)('products')}
     >
       <div className={s.cardMedia}>
-        {!product.in_stock && <span className={s.soldOut}>Sold out</span>}
+        {rc.vacation ? <span className={s.soldOut}>Unavailable</span> : !product.in_stock && <span className={s.soldOut}>Sold out</span>}
         <Img src={product.image} alt={product.title} eager={eager} />
       </div>
       <div className={s.cardBody}>
