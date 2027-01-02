@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { FiSearch, FiX, FiTrendingUp } from 'react-icons/fi';
 import ui from '../ui/ui.module.css';
-import { Empty, SkeletonRows, cx } from '../ui/parts';
+import { Empty, SkeletonRows, Thumb, cx } from '../ui/parts';
 import { rupees } from '../ui/format';
 import config from '../../../utils/config';
 
@@ -11,11 +11,18 @@ const COLS = 10;
 
 // One product row: price, every cost that comes out of it, and what is left.
 function ProfitRow({ p }) {
+    // list rows send one image URL; the SKU search sends the product's image array
+    const image = Array.isArray(p.image) ? p.image[0] : p.image;
     return (
         <tr>
             <td>
-                <span className={ui.cellTitle}>{p.title}</span>
-                <span className={ui.cellSub}>ID {p.id}</span>
+                <div className={ui.productCell}>
+                    <Thumb src={image} alt="" />
+                    <div style={{ minWidth: 0 }}>
+                        <span className={ui.cellTitle} title={p.title}>{p.title}</span>
+                        <span className={cx(ui.cellSub, ui.mono)}>{p.sku || `ID ${p.id}`}</span>
+                    </div>
+                </div>
             </td>
             <td className={ui.num}>{rupees(p.price)}</td>
             <td className={ui.num}>{rupees(p.discount)}</td>
